@@ -50,6 +50,13 @@ BACKEND_MARK = f"--site {WALK_SITE} serve --port {BACKEND_PORT}"
 VITE_MARK = "/.crm-walk/vite.config.mjs"
 
 
+def self_safe(mark: str) -> str:
+    """A pgrep/pkill -f pattern matching `mark` but not the shell running pkill: that shell's command line holds the
+    pattern text itself, so a plain pattern kills its own shell before the next command runs. "[x]rest" matches "xrest"
+    while the literal "[x]rest" in the shell's command line does not."""
+    return f"[{mark[0]}]{mark[1:]}"
+
+
 # ── locations ────────────────────────────────────────────────────────────────
 
 
@@ -203,10 +210,10 @@ def link_node_modules(checkout: Path) -> None:
 
 
 def stop(_args: list[str] | None = None) -> None:
-    frappe_sh(f"pkill -f -- {shlex.quote(BACKEND_MARK)}; pkill -f -- {shlex.quote(VITE_MARK)}; true", check=False)
+    backend, vite = shlex.quote(self_safe(BACKEND_MARK)), shlex.quote(self_safe(VITE_MARK))
+    frappe_sh(f"pkill -f -- {backend}; pkill -f -- {vite}; true", check=False)
     for _ in range(20):
-        if not frappe_sh(f"pgrep -f -- {shlex.quote(BACKEND_MARK)} || pgrep -f -- {shlex.quote(VITE_MARK)}",
-                         check=False).stdout.strip():
+        if not frappe_sh(f"pgrep -f -- {backend} || pgrep -f -- {vite}", check=False).stdout.strip():
             break
         time.sleep(0.5)
     if STATE.exists():
@@ -332,7 +339,7 @@ def doctor(_args: list[str]) -> None:
         line(head == s["commit"], f"served code is {checkout.name} @ {s['commit']}", warn=True)
         if head != s["commit"]:
             print(f"     the checkout moved to {head} since serve; Python changes need `serve` again")
-        pid = frappe_sh(f"pgrep -f -- {shlex.quote(BACKEND_MARK)} | head -1", check=False).stdout.strip()
+        pid = frappe_sh(f"pgrep -f -- {shlex.quote(self_safe(BACKEND_MARK))} | head -1", check=False).stdout.strip()
         envv = frappe_sh(f"tr '\\0' '\\n' < /proc/{pid}/environ | grep ^PYTHONPATH=", check=False).stdout.strip() if pid else ""
         line(bool(pid) and envv.endswith(in_container(checkout)), "backend process imports the served checkout")
         holder = port_holder(FRONTEND_PORT)

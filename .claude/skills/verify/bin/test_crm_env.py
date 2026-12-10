@@ -81,6 +81,17 @@ class DriveRefusesTheDevSite(unittest.TestCase):
                 drive.base_url()
 
 
+class StopPatterns(unittest.TestCase):
+    """pkill -f must not match the shell running it (that shell's command line contains the pattern)."""
+
+    def test_the_pattern_matches_the_process_but_not_its_own_text(self):
+        import re
+        for mark in (crm_env.BACKEND_MARK, crm_env.VITE_MARK):
+            pattern = crm_env.self_safe(mark)
+            self.assertTrue(re.search(pattern, f"node vite --config /workspace/x{mark} > log"))
+            self.assertIsNone(re.search(pattern, f"bash -c pkill -f -- '{pattern}'"))
+
+
 class MapFreshness(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
