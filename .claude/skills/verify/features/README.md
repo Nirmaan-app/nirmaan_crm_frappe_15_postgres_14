@@ -3,7 +3,8 @@
 This folder is the maintained source for verifying what Nirmaan CRM's users see and do. Read this index before
 driving the app, then use the matching feature file as the recipe.
 
-Last maintained: 2026-12-10 (created; login and roles, Companies and Projects proven live on develop 14f3da9).
+Last maintained: 2026-12-10 (eight features mapped and walked live on develop: login and roles, Home, Companies,
+Contacts, Projects, Tasks, Reports, My Team and Packages).
 
 Upkeep: update a feature file in the same commit as a change that alters how that feature is reached or what proves
 it works. A feature walk stamps its file with `Last walked (<script>): <date> UTC at <commit>, passed.` (or
@@ -58,10 +59,19 @@ or to `skip: <reason>`.
 
 - [Login and roles](./login-and-roles.md): sign-in, landing page, sidebar and page access per role. Walked by
   `bin/walk_login_and_roles.py`.
+- [Home](./home.md): the review tabs per role, Admin's four tabs, the header buttons. Walked by `bin/walk_home.py`.
 - [Companies](./companies.md): the companies table, Sales' own-companies default, search, export, role access.
   Walked by `bin/walk_companies.py`.
+- [Contacts](./contacts.md): the contacts list, Sales' Assigned to Me and All. Walked by `bin/walk_contacts.py`.
 - [Projects](./projects.md): the projects table per role, search, expanded estimations, BCS filter, export.
   Walked by `bin/walk_projects.py`.
+- [Tasks](./tasks.md): the All / Pending / Completed counters per role, what Pending counts, the Calendar. Walked by
+  `bin/walk_tasks.py`.
+- [Reports](./reports.md): the Reports page, Sales Cohort and Flow reports, no Reports for Estimations. Walked by
+  `bin/walk_reports.py`.
+- [My Team and Packages](./team.md): team members, Specialization Management (packages), Admin only. Walked by
+  `bin/walk_team.py`.
 
-Not mapped yet: Home dashboards, Contacts, Tasks, Calendar, Reports (Sales Cohort, Flow), My Team and Packages,
-a company's page, a project's page, mobile layout.
+Not mapped yet: a company's page, a contact's page, a project's page (BOQ details, estimations editing), a task's
+page and the task forms, the Tasks variant pages (All / Pending / Completed), a member's details, the report figures,
+mobile layout.
