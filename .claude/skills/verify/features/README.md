@@ -21,13 +21,19 @@ it works. A feature walk stamps its file with `Last walked (<script>): <date> UT
 
 ## Roles and the users walks use
 
-| Role | Walk user | Why |
+Walks pick each role's user at run time on the walk site (`feature_walk.pick_user`), never from a fixed list:
+
+| Role | Rule | On the 2026-12-10 copy |
 |---|---|---|
-| Admin | `qa.admin@nirmaan.test` | sees all data; never walk as Administrator |
-| Sales | `harshitha@nirmaan.app` | owns data (the qa sales logins own nothing); pick another with `crm_env.py users` |
-| Estimations User | `qa.estuser@nirmaan.test` | |
-| Estimations Lead | `qa.estlead@nirmaan.test` | |
-| No CRM role | `qa.norole@nirmaan.test` | a login with no CRM profile |
+| Admin | the seeded qa login if present, else the first enabled Admin by name | `qa.admin@nirmaan.test` |
+| Sales | the sales user who owns the most companies and sees projects (the qa sales logins own nothing) | `harshitha@nirmaan.app` |
+| Estimations User | the seeded qa login if present, else the first by name | `qa.estuser@nirmaan.test` |
+| Estimations Lead | the seeded qa login if present, else the first by name | `qa.estlead@nirmaan.test` |
+| No CRM role | a CRM Users record with no role whose Frappe user has no role profile | `qa.norole@nirmaan.test` |
+
+A pick that is not a seeded qa login gets the qa password on the walk site only (`crm_env.py set-password`). Force a
+user with `CRM_WALK_USER_<ROLE>` (e.g. `CRM_WALK_USER_SALES=ranjan@nirmaan.app`); it must be an enabled user of that
+role. Each run saves its picks in `<out dir>/db/users.txt`. Never walk as Administrator.
 
 ## Driving conventions
 

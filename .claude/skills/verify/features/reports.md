@@ -5,7 +5,7 @@ Admin and Sales users open Reports from Home's header. The Reports page lists tw
 months: won, lost, in negotiation). The backend limits a non-admin caller to their own data. Estimations users have
 no Reports.
 
-Last walked (walk_reports.py): 2026-12-10 UTC at 999f7c760, passed.
+Last walked (walk_reports.py): 2026-12-10 UTC at 799d84013, passed.
 
 ## Sub-features
 

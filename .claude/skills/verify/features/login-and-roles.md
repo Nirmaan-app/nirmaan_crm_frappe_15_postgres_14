@@ -4,7 +4,7 @@ A user signs in on the login page with their email and password and lands on Hom
 depends on their CRM role profile (the `nirmaan_role_name` on their CRM Users record): the sidebar entries, the Home
 tabs, and which pages they may open. A page a role may not open sends them back to Home.
 
-Last walked (walk_login_and_roles.py): 2026-12-10 UTC at c308b1e11, passed.
+Last walked (walk_login_and_roles.py): 2026-12-10 UTC at 799d84013, passed.
 
 ## Sub-features
 

@@ -28,17 +28,23 @@ site `crm-walk.localhost`, a copy made by `ENV create`, served at `http://localh
    (git-ignored). Ask the team for it.
 3. `python3 ENV serve <checkout> --wait`: serves that checkout's code against the walk site (backend on container
    port 8002, Vite on 8081). One checkout at a time: 8081 is the container's only free published port.
-4. Pick users who see the walk's data: `python3 ENV users ["<role profile>"]` lists each profile's enabled users with
-   the companies, projects and tasks each one sees. The qa Sales logins own nothing, so Sales walks use a real sales
-   user. Give a user the qa password on the walk site only: `python3 ENV set-password <email>`.
+4. Users: feature walks pick each role's user at run time (see `features/README.md`, "Roles and the users walks
+   use") and set its password on the walk site only. For a hand-written drive, `python3 ENV users ["<role
+   profile>"]` lists each profile's enabled users with the companies, projects and tasks each one sees, and
+   `python3 ENV set-password <email>` gives one the qa password on the walk site only.
 5. After a Python change in the served checkout: `python3 ENV serve <checkout> --wait` again. Vite reloads the
    frontend by itself.
 
 ## Doctor
 
 `python3 ENV doctor` is read-only. It checks that the walk site exists with its own database, that the served code
-is the checkout and the backend imports it, that port 8081 is held by the frontend `serve` started, and that the app
-answers. Run it first, and again whenever a page looks wrong. Stop on any `FAIL` line.
+is the checkout and the backend imports it, that port 8081 is held by the frontend `serve` started, that the app
+answers, and that the qa password is available. Run it first, and again whenever a page looks wrong. Stop on any
+`FAIL` line.
+
+It also warns (never fails) when the feature map is stale: `features/README.md`'s `Last maintained:` date over 30
+days old, or a feature file whose last walk failed, is missing, or is over 30 days old. Then re-check every feature
+file against the code and the live app (re-run its walk, fix what changed), and move the `Last maintained:` date.
 
 ## Drive
 
@@ -89,9 +95,18 @@ A proof is good when:
 
 ## Feature walks
 
-`BIN/walk_<feature>.py <out dir>` walks one feature for every role it concerns, reads its expected numbers from the
-walk site at the start, and stamps its feature file `Last walked (<script>): <date> UTC at <commit>, passed.` (or
-`failed.`). They share `BIN/feature_walk.py`. Run them with `PY`, after `serve`.
+`BIN/walk_<feature>.py <out dir> [function ...]` walks one feature for every role it concerns, picks each role's user
+at run time, reads its expected numbers from the walk site at the start, and stamps its feature file
+`Last walked (<script>): <date> UTC at <commit>, passed.` (or `failed.`) when every function ran. They share
+`BIN/feature_walk.py`. Run them with `PY`, after `serve`.
+
+## Tests
+
+No browser, Docker or DB needed: `cd BIN && PY -m unittest test_feature_walk test_crm_env` (user picking, the
+password lookup, the destroy / set-password / dev-site guards, the map freshness check) and
+`cd .claude/skills/pr-walk/bin && PY -m unittest test_pr_walk test_record_finish` (the page builder, the recorder's
+boxes and stamps, and that the three copied tools still equal Nirmaan Stack's when its checkout is on the machine).
+Run them after changing any file in `BIN` or the pr-walk tools.
 
 ## PR walk page
 

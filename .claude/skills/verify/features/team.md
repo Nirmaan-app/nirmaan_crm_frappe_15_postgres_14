@@ -5,7 +5,7 @@ label: Admin User, Sales User, Estimate User, Estimate Lead, No Role) and opens 
 CRM users. Specialization Management (Packages) lists the BOQ packages with their assigned lead, and adds, edits or
 deletes them. Only Admin has these pages.
 
-Last walked (walk_team.py): 2026-12-10 UTC at 999f7c760, passed.
+Last walked (walk_team.py): 2026-12-10 UTC at 799d84013, passed.
 
 ## Sub-features
 

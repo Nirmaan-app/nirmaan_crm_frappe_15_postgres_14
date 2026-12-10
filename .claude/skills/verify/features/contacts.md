@@ -4,7 +4,7 @@ Admin and Sales users list contact persons as cards (name, company, last meeting
 A Sales user chooses between `Assigned to Me` (the default: contacts whose `assigned_sales` is them) and `All`. Admin
 sees every contact and can filter by user. Estimations users have no Contacts page.
 
-Last walked (walk_contacts.py): 2026-12-10 UTC at 999f7c760, passed.
+Last walked (walk_contacts.py): 2026-12-10 UTC at 799d84013, passed.
 
 ## Sub-features
 

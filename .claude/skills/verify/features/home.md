@@ -5,7 +5,7 @@ tabs per role: Admin sees all four (Sales Review, Estimations Review, BOQ/BCS Re
 only Sales Review, Estimations users Estimations Review and BOQ/BCS Review. Admin and Sales also get the `Reports`
 and `Calendar` buttons in the header; Estimations users get `Calendar`.
 
-Last walked (walk_home.py): 2026-12-10 UTC at 999f7c760, passed.
+Last walked (walk_home.py): 2026-12-10 UTC at 799d84013, passed.
 
 ## Sub-features
 

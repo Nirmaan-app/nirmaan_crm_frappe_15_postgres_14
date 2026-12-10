@@ -4,7 +4,7 @@ Every role lists tasks for a date range (default: the last 30 days) with three c
 and the groups Today, Tomorrow and Upcoming 7 Days, and can add a task. What a user sees is limited by the server:
 Sales and Estimations users see only tasks assigned to them; Admin sees every task. The Calendar shows tasks by day.
 
-Last walked (walk_tasks.py): 2026-12-10 UTC at 999f7c760, passed.
+Last walked (walk_tasks.py): 2026-12-10 UTC at 799d84013, passed.
 
 ## Sub-features
 

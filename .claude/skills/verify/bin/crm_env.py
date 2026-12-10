@@ -267,6 +267,45 @@ def status(_args: list[str]) -> None:
     print(f"{s['url']}  ←  {s['checkout']} @ {s['commit']} ({s['branch']}), site {WALK_SITE}, since {s['started_at']}")
 
 
+MAP_MAX_AGE_DAYS = 30
+
+
+def map_freshness(features: Path, today) -> list[tuple[str, str]]:
+    """(level, text) lines on how current the feature map is: level is "ok" or "WARN", never "FAIL".
+
+    WARN when features/README.md's `Last maintained:` date is over MAP_MAX_AGE_DAYS old (or missing), and per feature
+    file when its `Last walked (...)` stamp is missing, says failed, or is over MAP_MAX_AGE_DAYS old.
+    """
+    import datetime
+    import re
+    out = []
+    readme = features / "README.md"
+    m = re.search(r"^Last maintained: (\d{4}-\d{2}-\d{2})", readme.read_text(), re.M) if readme.exists() else None
+    if not m:
+        out.append(("WARN", "feature map: no `Last maintained: <date>` line in features/README.md"))
+    else:
+        age = (today - datetime.date.fromisoformat(m.group(1))).days
+        out.append(("WARN" if age > MAP_MAX_AGE_DAYS else "ok",
+                    f"feature map last maintained {m.group(1)} ({age} days ago)"
+                    + (": re-check every feature file against the code and the live app, then move the date"
+                       if age > MAP_MAX_AGE_DAYS else "")))
+    for md in sorted(features.glob("*.md")):
+        if md.name == "README.md":
+            continue
+        stamps = re.findall(r"^Last walked \((\S+)\): (\d{4}-\d{2}-\d{2}) UTC at (\w+), (passed|failed)\.$",
+                            md.read_text(), re.M)
+        if not stamps:
+            out.append(("WARN", f"{md.name}: never walked (no Last walked stamp)"))
+            continue
+        for script, day, commit, result in stamps:
+            age = (today - datetime.date.fromisoformat(day)).days
+            if result == "failed":
+                out.append(("WARN", f"{md.name}: last walk failed ({script} on {day} at {commit})"))
+            elif age > MAP_MAX_AGE_DAYS:
+                out.append(("WARN", f"{md.name}: last walked {age} days ago ({script} on {day}); walk it again"))
+    return out
+
+
 def doctor(_args: list[str]) -> None:
     """Read-only. Every line is ok, WARN or FAIL."""
     fails = 0
@@ -307,6 +346,10 @@ def doctor(_args: list[str]) -> None:
     vpy = WALK_DIR / "venv" / "bin" / "python"
     line(vpy.exists() and run([str(vpy), "-c", "import playwright, yaml"], check=False).returncode == 0,
          f"host Playwright venv at {WALK_DIR}/venv (python -m venv; pip install playwright==1.60.0 pyyaml pillow)")
+    import datetime
+    features = Path(__file__).resolve().parents[1] / "features"
+    for level, text in map_freshness(features, datetime.datetime.now(datetime.timezone.utc).date()):
+        line(level == "ok", text, warn=True)
     if STATE.exists():
         print(f"     URL: {FRONTEND}/")
     sys.exit(1 if fails else 0)
