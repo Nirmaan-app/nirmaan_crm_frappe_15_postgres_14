@@ -6,18 +6,20 @@ import { CRMProjectEstimation } from "./ProjectEstimationsTable";
 import { toast } from "@/hooks/use-toast";
 import { useUserRoleLists } from "@/hooks/useUserRoleLists";
 import { cn } from "@/lib/utils";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 interface BoqBcsTaskExportProps {
     projectId?: string;
     companyId?: string;
     projectIds?: string[];
+    // Fetches the project IDs at click time (server-side paginated tables only hold one page).
+    fetchProjectIds?: () => Promise<string[]>;
     data?: CRMProjectEstimation[];
     customFileName?: string;
     className?: string;
 }
 
-export const BoqBcsTaskExport = ({ projectId, companyId, projectIds, data, customFileName, className }: BoqBcsTaskExportProps) => {
+export const BoqBcsTaskExport = ({ projectId, companyId, projectIds: projectIdsProp, fetchProjectIds, data, customFileName, className }: BoqBcsTaskExportProps) => {
     const { getUserFullNameByEmail } = useUserRoleLists();
     const [isExporting, setIsExporting] = useState(false);
 
@@ -38,6 +40,15 @@ export const BoqBcsTaskExport = ({ projectId, companyId, projectIds, data, custo
     const handleExport = async () => {
         setIsExporting(true);
         try {
+            const projectIds = fetchProjectIds ? await fetchProjectIds() : projectIdsProp;
+            if (fetchProjectIds && projectIds && projectIds.length === 0) {
+                toast({
+                    title: "No data found",
+                    description: "No projects match the current filters.",
+                    variant: "destructive"
+                });
+                return;
+            }
             let finalData = data;
 
             if (!finalData) {

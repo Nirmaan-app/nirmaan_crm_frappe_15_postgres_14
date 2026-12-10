@@ -2,15 +2,16 @@
 // Redesigned with minimalist UI - consolidated columns for better scannability
 
 import React, { useMemo } from 'react';
-import { useFrappeGetCall } from 'frappe-react-sdk';
 import { ColumnFiltersState, Row } from '@tanstack/react-table';
 import { DataTable } from '@/components/table/data-table';
 import { useDataTableLogic } from '@/components/table/hooks/useDataTableLogic';
+import { useServerTableState } from '@/components/table/hooks/useServerTableState';
+import { useServerList, useServerFilterOptions } from '@/components/table/hooks/useServerList';
 import { DataTableColumnDef } from '@/components/table/utils/table-filters';
 import { formatDateWithOrdinal } from '@/utils/FormatDate';
 import { useUserRoleLists } from '@/hooks/useUserRoleLists';
 import { Link } from 'react-router-dom';
-import { DataTableExportButton } from '@/components/table/data-table-export-button';
+import { DataTableServerExportButton } from '@/components/table/data-table-server-export-button';
 
 // Cell components
 import { MeetingStatusBadge, BOQsCell, PriorityBadge, RemarksCell } from './cells';
@@ -63,55 +64,38 @@ interface CompanyTableOptions {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Hook: Extract filter options from data
+// API
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const useCompanyTableOptions = (companies: CRMCompany[]): CompanyTableOptions => {
+const COMPANY_LIST_API = 'nirmaan_crm.api.companies_list.get_companies_list';
+const COMPANY_FILTER_OPTIONS_API = 'nirmaan_crm.api.companies_list.get_company_filter_options';
+
+type CompanyFilterOptionsResponse = Record<'assigned_sales' | 'company_city' | 'company_type' | 'priority', string[]>;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Hook: Column filter options (distinct values across all companies, from the backend)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const useCompanyTableOptions = (): CompanyTableOptions => {
   const { getUserFullNameByEmail } = useUserRoleLists();
+  // Key starts with "all-companies-" so existing create/update flows refresh it.
+  const raw = useServerFilterOptions<CompanyFilterOptionsResponse>(
+    COMPANY_FILTER_OPTIONS_API,
+    'all-companies-filter-options'
+  );
 
   const options = useMemo(() => {
-    if (!companies || companies.length === 0) {
-      return {
-        assignedSalesOptions: [],
-        companyCityOptions: [],
-        companyTypeOptions: [],
-        companyPriorityOptions: [],
-      };
-    }
-
-    const uniqueValues: { [key: string]: Set<string> } = {
-      assigned_sales: new Set(),
-      company_city: new Set(),
-      company_type: new Set(),
-      priority: new Set(),
-    };
-
-    companies.forEach(c => {
-      c.assigned_sales && uniqueValues.assigned_sales.add(c.assigned_sales);
-      c.company_city && uniqueValues.company_city.add(c.company_city);
-      c.company_type && uniqueValues.company_type.add(c.company_type);
-      c.priority && uniqueValues.priority.add(c.priority);
-    });
-
+    const toOptions = (values?: string[]) => (values || []).map(v => ({ label: v, value: v }));
     return {
-      assignedSalesOptions: Array.from(uniqueValues.assigned_sales).map(email => ({
+      assignedSalesOptions: (raw?.assigned_sales || []).map(email => ({
         label: getUserFullNameByEmail(email)?.split(' ')[0] || email,
         value: email,
       })),
-      companyCityOptions: Array.from(uniqueValues.company_city).map(name => ({
-        label: name,
-        value: name,
-      })),
-      companyTypeOptions: Array.from(uniqueValues.company_type).map(name => ({
-        label: name,
-        value: name,
-      })),
-      companyPriorityOptions: Array.from(uniqueValues.priority).map(name => ({
-        label: name,
-        value: name,
-      })),
+      companyCityOptions: toOptions(raw?.company_city),
+      companyTypeOptions: toOptions(raw?.company_type),
+      companyPriorityOptions: toOptions(raw?.priority),
     };
-  }, [companies, getUserFullNameByEmail]);
+  }, [raw, getUserFullNameByEmail]);
 
   return { ...options, getUserFullNameByEmail };
 };
@@ -123,15 +107,36 @@ export const useCompanyTableOptions = (companies: CRMCompany[]): CompanyTableOpt
 export const CompanyTableView = () => {
   const currentUserEmail = localStorage.getItem('userId');
   const role = localStorage.getItem('role');
-  const swrKey = 'all-companies-list_modified';
 
-  const { data, isLoading, error } = useFrappeGetCall<CRMCompany[]>(
-    'nirmaan_crm.api.get_modified_crm_company.get_modified_crm_companies',
-    undefined,
-    swrKey
-  );
+  // Sales users start filtered to their own companies (they can clear it).
+  const initialFilters: ColumnFiltersState = useMemo(() => {
+    if (currentUserEmail && role === 'Nirmaan Sales User Profile') {
+      return [{ id: 'assigned_sales', value: [currentUserEmail] }];
+    }
+    return [];
+  }, [currentUserEmail, role]);
 
-  const companies = data?.message || [];
+  // Search, filters, sorting and pagination are handled by the backend.
+  const serverState = useServerTableState({
+    initialSorting: [{ id: 'next_meeting_date', desc: true }],
+    initialColumnFilters: initialFilters,
+  });
+
+  // Cache keys start with "all-companies-" so existing create/update flows refresh the table.
+  const swrKey = 'all-companies';
+
+  const {
+    rows: companies,
+    totalCount,
+    isLoading,
+    isFetching,
+    error,
+    fetchAllRows: fetchAllCompaniesForExport,
+  } = useServerList<CRMCompany>({
+    method: COMPANY_LIST_API,
+    params: serverState.queryParams,
+    cacheKeyPrefix: swrKey,
+  });
 
   const {
     assignedSalesOptions,
@@ -139,7 +144,7 @@ export const CompanyTableView = () => {
     companyPriorityOptions,
     companyTypeOptions,
     getUserFullNameByEmail,
-  } = useCompanyTableOptions(companies);
+  } = useCompanyTableOptions();
 
   // ─────────────────────────────────────────────────────────────────────────
   // Column Definitions - 9 columns
@@ -300,21 +305,11 @@ export const CompanyTableView = () => {
   // Table Configuration
   // ─────────────────────────────────────────────────────────────────────────
 
-  const initialSorting = [{ id: 'next_meeting_date', desc: true }];
-
-  const initialFilters: ColumnFiltersState = useMemo(() => {
-    if (currentUserEmail && role === 'Nirmaan Sales User Profile') {
-      return [{ id: 'assigned_sales', value: [currentUserEmail] }];
-    }
-    return [];
-  }, [currentUserEmail, role]);
-
   const tableLogic = useDataTableLogic<CRMCompany>({
     data: companies,
     columns,
-    initialSorting,
-    initialColumnFilters: initialFilters,
-    customGlobalFilterFn: ['company_name', 'company_nick', 'company_city', 'assigned_sales', 'priority', 'company_type'],
+    serverSide: { state: serverState, totalCount },
+    getRowId: (company) => company.name,
   });
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -466,6 +461,7 @@ export const CompanyTableView = () => {
     <DataTable
       tableLogic={tableLogic}
       isLoading={isLoading}
+      isFetching={isFetching}
       renderMobileRow={renderMobileRow}
       headerTitle={<span className="tracking-tight">Companies</span>}
       noResultsMessage="No companies match your filters."
@@ -475,11 +471,12 @@ export const CompanyTableView = () => {
       // Grid: Company | Type | City | Sales | Freq | Last Met | Next Meet | BOQs | Remarks
       gridColsClass="grid-cols-[minmax(140px,1.8fr),100px,90px,80px,90px,120px,120px,minmax(120px,1fr),minmax(130px,1.2fr)]"
       minWidth="1140px"
-      renderToolbarActions={filteredData => (
-        <DataTableExportButton
-          data={filteredData}
+      renderToolbarActions={() => (
+        <DataTableServerExportButton
+          fetchAllRows={fetchAllCompaniesForExport}
           columns={companyExportFields}
           fileName="Companies_Export"
+          disabled={totalCount === 0}
         />
       )}
     />
