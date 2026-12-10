@@ -38,7 +38,7 @@ from playwright.sync_api import Page, sync_playwright
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from crm_env import FRONTEND, QA_DIR, STATE  # noqa: E402
+from crm_env import FRONTEND, QA_DIR, STATE, qa_password  # noqa: E402
 
 DEV_SITE_PORT = 8001
 
@@ -52,7 +52,7 @@ def role_user(role: str) -> tuple[str, str]:
     cfg = qa_config()
     if role not in cfg["users"]:
         sys.exit(f"drive: unknown role {role!r}; one of {', '.join(cfg['users'])}")
-    return cfg["users"][role]["email"], cfg["auth"]["password"]
+    return cfg["users"][role]["email"], qa_password()
 
 
 def base_url() -> str:

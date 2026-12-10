@@ -23,7 +23,9 @@ site `crm-walk.localhost`, a copy made by `ENV create`, served at `http://localh
 1. `python3 ENV create` once (about 30 s): copies `crm.localhost`'s database into `crm-walk.localhost`, with emails
    muted and the scheduler paused. It prints the companies and projects it copied.
 2. `python3 ENV seed-users`: the qa role logins (`qa.admin@`, `qa.sales@`, `qa.estuser@`, `qa.estlead@`,
-   `qa.norole@` …`nirmaan.test`) from `qa/config/env.before.yaml`, via `qa/tools/seed_users.py`.
+   `qa.norole@` …`nirmaan.test`) from this checkout's `qa/config/env.before.yaml`, via `qa/tools/seed_users.py`.
+   Their shared password is never committed: export `QA_PASSWORD`, or put `QA_PASSWORD=<pw>` in `qa/.env`
+   (git-ignored). Ask the team for it.
 3. `python3 ENV serve <checkout> --wait`: serves that checkout's code against the walk site (backend on container
    port 8002, Vite on 8081). One checkout at a time: 8081 is the container's only free published port.
 4. Pick users who see the walk's data: `python3 ENV users ["<role profile>"]` lists each profile's enabled users with
@@ -112,7 +114,8 @@ A review page for one PR, built from walks driven with this skill: see the `pr-w
 - **No realtime.** Socket.IO is not proxied for the walk frontend; reload a screen that waits for a live update.
 - **A login with no CRM role** gets no sidebar but can still open several pages by address (recorded in
   `features/login-and-roles.md`).
-- `qa/` (role logins and seeder) must be present in the main checkout, or set `CRM_QA_DIR`.
+- The qa password comes from `$QA_PASSWORD` or `qa/.env`; `doctor` fails without it. `CRM_QA_DIR` points at another
+  `qa/` folder if needed.
 
 ## Feature map
 

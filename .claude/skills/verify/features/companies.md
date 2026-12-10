@@ -4,7 +4,7 @@ Admin and Sales users list the CRM's companies in a table (Company, Type, City, 
 BOQs, Remarks), search it, filter and sort its columns, export it to CSV, and open a company's page. A Sales user
 starts filtered to the companies assigned to them. Estimations users have no Companies page.
 
-Last walked (walk_companies.py): 2026-12-10 UTC at 14f3da93c, passed.
+Last walked (walk_companies.py): 2026-12-10 UTC at c308b1e11, passed.
 
 ## Sub-features
 

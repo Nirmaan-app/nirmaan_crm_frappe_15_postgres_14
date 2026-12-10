@@ -1,0 +1,366 @@
+# User stories for Nirmaan CRM, written from how the CRM works today (checked against the code
+# and the baseline run), and linked to the test cases that prove them.
+#
+# Fit is computed by tools/story_fit.py from a results.json:
+#   fits            every linked automated case passes, no known gap
+#   fits_with_gaps  automated cases pass, but a known gap contradicts part of the story
+#   broken          a linked automated case failed or errored in this run
+#   manual_only     only manual cases are linked; verify by hand
+# `gaps` names cases whose CURRENT behaviour contradicts the story (security/defects found while
+# writing the tests). They pass in the baseline because the baseline records today's behaviour.
+
+stories:
+# ------------------------------------------------------------------ access
+- id: US-AUTH-01
+  role: Any CRM user
+  story: As a CRM user I want to sign in with my email and password so that I reach my CRM workspace.
+  acceptance:
+    - "Valid credentials land on CRM Home with my role loaded (LOGIN-001)"
+    - "A wrong password shows an error and keeps me on the login page (LOGIN-002)"
+    - "Opening any CRM link while signed out sends me to the login page (LOGIN-003, LOGIN-004)"
+  cases: [LOGIN-001, LOGIN-002, LOGIN-003, LOGIN-004, LOGIN-006]
+  merge_note: "Phase 1: one login page (Stack's); /crm/login redirects; people in both apps get a choice screen."
+
+- id: US-AUTH-02
+  role: Any CRM user
+  story: As a CRM user I want to see only the menus and pages meant for my role so that I am not confused by tools I cannot use.
+  acceptance:
+    - "Sidebar per role: Admin 6 items, Sales 5, Estimations 3 (RBAC-NAV-001)"
+    - "Pages outside my role silently return me to Home (RBAC-ROUTE-*)"
+  cases: [RBAC-ROUTE-001, RBAC-ROUTE-015, RBAC-ROUTE-019, RBAC-NAV-001, FEAT-MOB-001]
+  gaps:
+    RBAC-ROUTE-019: "The guard reads the role before it is stored, so the very first page after login can let a Sales user into an Admin page."
+
+- id: US-AUTH-03
+  role: Business owner
+  story: As the business owner I want CRM data visible only to people with a CRM role so that sales data stays inside the sales team.
+  acceptance:
+    - "A login with no CRM roles gets no CRM data (SEC-ROLE-005)"
+    - "A login whose CRM role is missing does not see everyone's tasks (SEC-ROLE-003)"
+    - "CRM roles cannot read system tables (SEC-SYS-001)"
+  cases: [LOGIN-007, SEC-ROLE-003, SEC-SYS-001, SEC-DESK-001, SEC-ROLE-005]
+  gaps:
+    SEC-ROLE-003: "The task filter fails open: an empty CRM role field shows every task."
+    SEC-SYS-001: "Estimations profiles carry System Manager and can read system tables."
+  merge_note: "Phase 0 removes System Manager; Phase 1 hides the CRM from Stack-only people."
+
+- id: US-AUTH-04
+  role: Any CRM user
+  story: As a CRM user I want to log out so that nobody else can use my session on a shared device.
+  acceptance: ["Log out returns to the login page, clears stored role data, and later deep links ask for login (LOGIN-005)"]
+  cases: [LOGIN-005]
+
+# ------------------------------------------------------------------ companies
+- id: US-COMP-01
+  role: Sales
+  story: As a salesperson I want a list of companies, starting with mine, so that I can plan whom to meet.
+  acceptance:
+    - "Admin and Sales open the Company list; Estimations cannot (RBAC-ROUTE-002)"
+    - "Sales can see all companies but the table starts filtered to their own (API-LIST-001, FEAT-COMP-005)"
+  cases: [RBAC-ROUTE-002, API-LIST-001, API-CALL-010, FEAT-COMP-005]
+
+- id: US-COMP-02
+  role: Sales, Admin
+  story: As a salesperson I want a company page with its details, progress, stats, projects, contacts and tasks so that I see the whole relationship in one place.
+  acceptance: ["Company page shows details, progress, stats and the three lists (FEAT-COMP-002)", "+ offers new project, contact and task for this company (RBAC-FAB-002)"]
+  cases: [RBAC-ROUTE-003, RBAC-FAB-002, FEAT-COMP-002]
+
+- id: US-COMP-03
+  role: Sales, Admin
+  story: As a salesperson I want to add a new company so that I can start tracking a lead.
+  acceptance:
+    - "Company Name, City and Type are required; names are unique (FEAT-COMP-001, INT-DUP-001)"
+    - "A company I create is assigned to me; Admin can assign anyone (INT-OWN-001)"
+  cases: [RBAC-FAB-001, FEAT-COMP-001, INT-OWN-001, INT-DUP-001]
+
+- id: US-COMP-04
+  role: Admin
+  story: As an admin I want to reassign a company to another salesperson so that its contacts, projects and tasks move with it.
+  acceptance: ["Changing the company's salesperson moves the previous owner's contacts, projects and tasks; others' tasks stay (INT-COMP-001)"]
+  cases: [API-REC-003, INT-COMP-001]
+  gaps:
+    API-REC-003: "Any role (even Sales and Estimations) can edit any company, including its salesperson."
+
+- id: US-COMP-05
+  role: Admin, Sales
+  story: As a user I want to correct a company's name so that it is spelled the same everywhere.
+  acceptance: ["Renaming the company ID updates every linked project and task (INT-REN-001)"]
+  cases: [FEAT-COMP-004, INT-REN-001]
+  merge_note: "Phase 2 renames CRM companies to the linked Stack customer's name and blocks renaming linked companies in the CRM."
+
+- id: US-COMP-06
+  role: Sales
+  story: As a salesperson I want to record a company's meeting priority and expected projects so that my follow-up rhythm is visible.
+  acceptance: ["Add/Update Progress saves priority and expected count (FEAT-COMP-003)"]
+  cases: [FEAT-COMP-003]
+
+# ------------------------------------------------------------------ contacts
+- id: US-CONT-01
+  role: Sales, Admin
+  story: As a salesperson I want a contact list so that I can find the right person quickly.
+  acceptance: ["Admin and Sales open Contacts; Estimations cannot (RBAC-ROUTE-004)", "All contacts are listed; Sales can switch to 'Assigned to Me' (API-LIST-002)"]
+  cases: [RBAC-ROUTE-004, API-LIST-002]
+
+- id: US-CONT-02
+  role: Sales, Admin
+  story: As a salesperson I want a contact page with details, projects and tasks so that I can prepare for a call.
+  acceptance: ["Contact page shows details, company and lists (FEAT-CONT-002)"]
+  cases: [RBAC-ROUTE-005, FEAT-CONT-002]
+
+- id: US-CONT-03
+  role: Sales, Admin
+  story: As a salesperson I want to add a contact under a company so that tasks and projects can name the person.
+  acceptance: ["Name, Mobile, Email, Company required; Sales becomes the owner (FEAT-CONT-001)"]
+  cases: [FEAT-CONT-001]
+
+# ------------------------------------------------------------------ projects
+- id: US-BOQ-01
+  role: Sales, Estimations, Admin
+  story: As a user I want a list of projects so that I can follow every enquiry.
+  acceptance:
+    - "Sales see only their own projects; Admin and Estimations see all (API-LIST-003)"
+    - "Admin and Estimations see a Sales column (RBAC-LIST-001)"
+  cases: [RBAC-ROUTE-006, RBAC-LIST-001, API-LIST-003, API-REC-001, FEAT-BOQ-007]
+  gaps:
+    API-REC-001: "The 'own projects only' rule applies to lists; a Sales user can still open another person's project by its name."
+
+- id: US-BOQ-02
+  role: Sales, Estimations, Admin
+  story: As a user I want a project page with value, status, deal status, estimation rows and history so that I know where the project stands.
+  acceptance: ["Controls per role as in RBAC-BOQ-001 (e.g. Sales see no Margin and no history; Estimations see no deal status)"]
+  cases: [RBAC-ROUTE-007, RBAC-BOQ-001]
+
+- id: US-BOQ-03
+  role: Sales, Estimations Lead, Admin
+  story: As a salesperson I want to create a project with its packages so that estimators automatically get the work.
+  acceptance:
+    - "Project needs name, company, packages, deadline and city (FEAT-BOQ-001, INT-BOQ-005)"
+    - "Each package creates a BOQ row (and a BCS row if ticked) assigned to the package lead (INT-BOQ-001)"
+  cases: [RBAC-FAB-001, API-LIST-006, FEAT-BOQ-001, INT-BOQ-001, INT-BOQ-005, INT-DUP-001, RULE-NEWBOQ-001, RULE-NEWBOQ-002, RULE-NEWBOQ-003]
+  gaps:
+    RULE-NEWBOQ-003: "Re-using an existing project name is not caught by the form; the user gets a generic error instead of 'Duplicate BOQ'."
+
+- id: US-BOQ-04
+  role: Admin, Estimations Lead
+  story: As a project owner I want to change a project's packages, BCS option and deadline so that the estimation work matches the enquiry.
+  acceptance: ["Removed packages delete their rows; BCS off deletes BCS rows; deadline cascades only on 'Yes, update all' (INT-BOQ-004)"]
+  cases: [FEAT-BOQ-005, FEAT-BOQ-006, INT-BOQ-004]
+  gaps:
+    RULE-BOQ-014: "Choosing 'No, keep as is' after changing the deadline discards the whole edit (confirmed in the UI)."
+    FEAT-BOQ-005: "Choosing 'No, keep as is' discards the whole save instead of saving without cascading."
+
+- id: US-BOQ-05
+  role: Sales, Admin
+  story: As a salesperson I want to record the deal status and the final outcome (Won/Lost) so that the pipeline is accurate.
+  acceptance: ["Deal status Hot/Warm/Cold saves (FEAT-BOQ-002)", "Won/Lost forces deal status Cold and stops auto status changes (INT-BOQ-002)"]
+  cases: [RBAC-BOQ-001, FEAT-BOQ-002, FEAT-BOQ-004, INT-BOQ-002]
+  merge_note: "Phase 3: Won in the CRM hands over to Stack's Won setup."
+  gaps:
+    RULE-BOQ-005: "Once Won/Lost/Hold/Dropped/Negotiation, the UI offers no way back to an automatic status."
+    RULE-BOQ-006: "Confirm without a status gives no message at all."
+
+- id: US-BOQ-06
+  role: Any CRM user
+  story: As a user I want to add remarks to a project so that the team shares context.
+  acceptance: ["Remark saved as a note on the project and shown on the page (FEAT-BOQ-003, INT-NOTE-001)"]
+  cases: [FEAT-BOQ-003, INT-NOTE-001]
+
+# ------------------------------------------------------------------ estimations
+  gaps:
+    RULE-REM-001: "An empty Title shows 'Remark content cannot be empty.' (wrong field named)."
+
+- id: US-EST-01
+  role: Estimations Lead
+  story: As an estimations lead I want new projects' package work routed to me so that I can allocate it.
+  acceptance: ["Rows for my packages are assigned to me when the project is created (INT-BOQ-001, FEAT-BOQ-001)", "I see every project (API-LIST-003)"]
+  cases: [API-LIST-003, FEAT-BOQ-001, INT-BOQ-001]
+  merge_note: "Today estimators see all projects only through System Manager; Phase 0 must replace that."
+
+- id: US-EST-02
+  role: Estimations User / Lead
+  story: As an estimator I want to update a package row's status, value and link so that sales know what was submitted.
+  acceptance:
+    - "Only Admin and Estimations get the edit pencil (RBAC-BOQ-003)"
+    - "Submitting needs a value above 0 (INT-BOQ-003)"
+  cases: [RBAC-BOQ-001, RBAC-BOQ-003, API-LIST-005, FEAT-EST-001, INT-BOQ-003]
+  gaps:
+    RULE-EST-004: "Submitting a BOQ row silently clears its deadline and sub-status."
+
+- id: US-EST-03
+  role: Sales, Estimations
+  story: As a team member I want the project status and value to follow the package rows so that nobody has to update them twice.
+  acceptance: ["New -> In-Progress -> Partially Submitted -> Submitted, value = sum of BOQ rows (INT-BOQ-002, FEAT-EST-001)"]
+  cases: [FEAT-EST-001, INT-BOQ-002]
+
+- id: US-EST-04
+  role: Estimations User / Lead
+  story: As an estimator I want my own task list and estimation tasks so that I track my follow-ups.
+  acceptance: ["'Add New Task' opens the estimation task form (RBAC-TASKNEW-001)", "I see only my own tasks (API-LIST-004)"]
+  cases: [RBAC-TASKNEW-001, API-LIST-004, FEAT-TASK-004]
+
+- id: US-EST-06
+  role: Estimations User / Lead
+  story: As an estimator I want to work only with projects and tasks so that sales-only screens stay out of my way.
+  acceptance: ["No Company/Contact menu or pages (RBAC-NAV-001, RBAC-ROUTE-002/004)"]
+  cases: [RBAC-ROUTE-002, RBAC-ROUTE-004, RBAC-NAV-001]
+
+# ------------------------------------------------------------------ home
+- id: US-HOME-01
+  role: Sales, Admin
+  story: As a salesperson I want a Sales Review home tab so that I start the day with my numbers.
+  acceptance: ["Sales Review tab (RBAC-HOME-001)", "Admin sees team sections, Sales sees own pending tasks (RBAC-HOME-003)"]
+  cases: [RBAC-HOME-001, RBAC-HOME-003]
+
+- id: US-HOME-02
+  role: Admin, Sales
+  story: As an admin I want team performance, an exception report and all sales tasks on Home so that I can coach the team.
+  acceptance: ["Sales Performance, Exception Report, Sales Tasks sections for Admin (RBAC-HOME-003)", "Their APIs answer (API-CALL-007..009)"]
+  cases: [RBAC-HOME-003, API-CALL-007, API-CALL-008, API-CALL-009, FEAT-HOME-001]
+  gaps:
+    API-CALL-008: "Performance and exception APIs have no role check; any CRM role can call them."
+
+- id: US-HOME-03
+  role: Estimations Lead / User, Admin
+  story: As an estimations lead I want to see each member's open rows and overdue work so that I can balance load.
+  acceptance: ["Lead/Admin: 'Team Task Allocation Overview'; User: 'My Task Overview' (RBAC-HOME-004)"]
+  cases: [RBAC-HOME-001, RBAC-HOME-004, FEAT-EST-002]
+
+- id: US-HOME-04
+  role: Admin
+  story: As an admin I want a Project Review tab of projects still in estimation so that I can chase delays.
+  acceptance: ["Admin alone has 'Project Review' (RBAC-HOME-001)"]
+  cases: [RBAC-HOME-001]
+
+# ------------------------------------------------------------------ tasks
+- id: US-TASK-01
+  role: Any CRM user
+  story: As a user I want a task list of my tasks by day so that I know what to do today.
+  acceptance: ["Tasks pages open for every role (RBAC-ROUTE-008/009)", "Non-admins see only their own tasks (API-LIST-004)"]
+  cases: [RBAC-ROUTE-008, RBAC-ROUTE-009, API-LIST-004]
+
+- id: US-TASK-02
+  role: Sales, Admin
+  story: As a salesperson I want to schedule a meeting or call with a contact so that follow-ups are not forgotten.
+  acceptance:
+    - "Sales get the sales task form; Admin first chooses Sales or Estimation (RBAC-TASKNEW-001)"
+    - "Only Admin picks the salesperson (RBAC-TASKNEW-002); the task is Scheduled and owned by the salesperson (FEAT-TASK-001, INT-OWN-001)"
+  cases: [RBAC-FAB-001, RBAC-TASKNEW-001, RBAC-TASKNEW-002, FEAT-TASK-001, INT-OWN-001]
+
+- id: US-TASK-03
+  role: Sales
+  story: As a salesperson I want to mark a task Completed or Incomplete with remarks so that my history is accurate.
+  acceptance: ["Update Status -> Completed saves status and remark (FEAT-TASK-002)"]
+  cases: [RBAC-ROUTE-010, API-REC-002, FEAT-TASK-002]
+  gaps:
+    RULE-TASK-004: "A 'Pending' task shows no actions on its page, while Home lists it with an Update button."
+    STATE-TASK-001: "The server accepts any status move (e.g. re-opening a Completed task); only the screens restrict it."
+    API-REC-002: "A Sales user can edit another salesperson's task by its id."
+
+- id: US-TASK-04
+  role: Sales
+  story: As a salesperson I want to reschedule or add a follow-up from a task or project so that the chain of meetings continues.
+  acceptance: ["Follow-up task from a project (RBAC-FAB-003, RBAC-BOQ-002)", "Incomplete + reschedule creates a new Scheduled task (FEAT-TASK-003)"]
+  cases: [RBAC-FAB-003, RBAC-BOQ-002, FEAT-TASK-003]
+
+- id: US-TASK-05
+  role: Sales, Admin
+  story: As a salesperson I want a completed in-person meeting to update the company's and contact's last meeting date so that meeting frequency is tracked.
+  acceptance: ["Only In Person Meeting changing to Completed sets last_meeting (INT-TASK-001)"]
+  cases: [INT-TASK-001]
+  gaps:
+    INT-TASK-001: "A meeting created already Completed does not update the last meeting date."
+
+- id: US-TASK-06
+  role: Any CRM user
+  story: As a user I want a calendar of my tasks so that I can see my week.
+  acceptance: ["Calendar opens for all roles and lists tasks per day (RBAC-ROUTE-011, FEAT-TASK-006)"]
+  cases: [RBAC-ROUTE-011, FEAT-TASK-006]
+
+- id: US-TASK-07
+  role: Sales
+  story: As a salesperson I want to log a task even when I do not know the contact yet, and fix it later.
+  acceptance: ["The shared 'Unknown' contact exists (INT-UNK-001)", "Resolve Contact links the real person (FEAT-TASK-005)"]
+  cases: [FEAT-TASK-005, INT-UNK-001]
+
+# ------------------------------------------------------------------ team
+- id: US-TEAM-01
+  role: Admin
+  story: As an admin I want a My Team page so that I can see every CRM member.
+  acceptance: ["Only Admin opens /team (RBAC-ROUTE-016)", "Team Members and Specialization Management shown (RBAC-TEAM-001)"]
+  cases: [RBAC-ROUTE-016, RBAC-TEAM-001, API-LIST-007]
+
+- id: US-TEAM-02
+  role: Admin
+  story: As an admin I want a member's detail page with their performance so that I can review them.
+  acceptance: ["Only Admin opens member details (RBAC-ROUTE-018)"]
+  cases: [RBAC-ROUTE-018]
+
+- id: US-TEAM-03
+  role: Admin
+  story: As an admin I want to add a new CRM user with a role so that they can start working.
+  acceptance: ["Only Admin can create users; a CRM people row with the role is created (API-CALL-003)"]
+  cases: [API-CALL-003, FEAT-TEAM-001]
+  merge_note: "Decision 11: Admin profile only; PMO/HR create Stack logins but not CRM access."
+
+- id: US-TEAM-04
+  role: Admin
+  story: As an admin I want to map each package to an estimations lead so that new work is routed automatically.
+  acceptance: ["Only Admin opens package management (RBAC-ROUTE-017)", "New projects use the current lead; old rows keep theirs (INT-PKG-001)"]
+  cases: [RBAC-ROUTE-017, RBAC-TEAM-001, API-LIST-006, FEAT-TEAM-002, INT-BOQ-001, INT-PKG-001]
+
+- id: US-TEAM-05
+  role: Admin
+  story: As an admin I want to be the only one who changes a member's role so that nobody can give themselves more access.
+  acceptance:
+    - "Admin changes a member's designation and both login profile and CRM role follow (INT-TEAM-001)"
+    - "Sales cannot change roles (API-CALL-004 sales=denied)"
+  cases: [RBAC-TASKNEW-002, API-CALL-004, SEC-ROLE-001, SEC-ROLE-002, SEC-ROLE-004, FEAT-TEAM-003, INT-OWN-001, INT-TEAM-001]
+  gaps:
+    API-CALL-004: "Estimations users can call the member-update API and promote anyone, including themselves."
+    SEC-ROLE-001: "Sales can write their own CRM role field directly through the API."
+    SEC-ROLE-002: "Sales can change another person's CRM role field."
+    SEC-ROLE-004: "Sales can delete another person's CRM people row."
+  merge_note: "Phase 0 locks the role field; Phase 1 moves it to Nirmaan Users.crm_profile (Admin only)."
+
+# ------------------------------------------------------------------ search / reports
+- id: US-SRCH-01
+  role: Sales, Admin
+  story: As a salesperson I want one search box across companies, contacts, projects and tasks so that I find anything fast - but only what I am allowed to see.
+  acceptance: ["Search returns grouped results (API-CALL-001, FEAT-SRCH-001)", "Sales only find their own records (API-CALL-002)"]
+  cases: [API-CALL-001, API-CALL-002, SEC-SEARCH-001, FEAT-SRCH-001]
+  gaps:
+    SEC-SEARCH-001: "The server trusts the role the browser sends; a Sales user can claim Admin and search everyone's companies and contacts."
+
+- id: US-REP-01
+  role: Sales, Admin
+  story: As a sales manager I want a cohort report of projects by month added so that I see conversion over time; salespeople see only their own.
+  acceptance: ["Admin and Sales only (RBAC-ROUTE-013, API-CALL-005)", "Sales are forced to their own data (API-CALL-005)", "Only Admin picks salespeople (RBAC-REP-001)"]
+  cases: [RBAC-ROUTE-012, RBAC-ROUTE-013, RBAC-HOME-002, RBAC-REP-001, API-CALL-005, FEAT-REP-002]
+  gaps:
+    SEC-ROLE-001: "The report's role check reads the CRM role field, which Sales can overwrite."
+
+- id: US-REP-02
+  role: Sales, Admin
+  story: As a sales manager I want a flow report of projects received and moved in a window so that I see pipeline movement.
+  acceptance: ["Admin and Sales only; Sales forced to own (API-CALL-006)", "Tiles render (FEAT-REP-001)"]
+  cases: [RBAC-ROUTE-014, API-CALL-006, FEAT-REP-001]
+
+# ------------------------------------------------------------------ integration with Stack
+- id: US-INT-01
+  role: Sales
+  story: As a salesperson I want to link a project to its Nirmaan Stack project so that estimators and project teams open the same thing.
+  acceptance: ["The Stack link must be an http(s) link (INT-BOQ-005)"]
+  cases: [INT-BOQ-005]
+  merge_note: "Phase 3 replaces the typed link with a real project record created from the deal."
+
+- id: US-INT-02
+  role: Admin
+  story: As an admin I want a company to carry the same name as its Stack customer so that both apps agree.
+  acceptance: ["Company rename keeps all links intact (INT-REN-001) - the mechanism Phase 2 uses"]
+  cases: [FEAT-COMP-004, INT-REN-001]
+
+- id: US-INT-03
+  role: Sales, Billing
+  story: As a salesperson I want marking a deal Won to start Stack's Won setup so that the project and billing customer are created without retyping.
+  acceptance: ["Not built yet - Phase 3. FEAT-BOQ-004 records today's Won behaviour."]
+  cases: [FEAT-BOQ-004]

@@ -5,7 +5,7 @@ Date, Last Updated, Deal Status. A row's arrow expands its estimations (the BOQ/
 BOQ Status and BCS Status filters (estimation statuses), search, Export Projects List and the BOQ/BCS task export.
 What a user sees is limited by the server: Sales users see only projects assigned to them.
 
-Last walked (walk_projects.py): 2026-12-10 UTC at 14f3da93c, passed.
+Last walked (walk_projects.py): 2026-12-10 UTC at c308b1e11, passed.
 
 ## Sub-features
 

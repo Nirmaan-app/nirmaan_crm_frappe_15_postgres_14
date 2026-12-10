@@ -70,7 +70,8 @@ SITES = BENCH / "sites"
 WALK_DIR = ROOT / ".crm-walk"  # vite config, node_modules link, venv; outside every repo
 STATE = WALK_DIR / "serve.json"
 MAIN_NODE_MODULES = BENCH / "apps" / "nirmaan_crm" / "crm" / "node_modules"
-QA_DIR = Path(os.environ.get("CRM_QA_DIR", BENCH / "apps" / "nirmaan_crm" / "qa"))
+REPO = Path(__file__).resolve().parents[4]
+QA_DIR = Path(os.environ.get("CRM_QA_DIR", REPO / "qa"))  # this checkout's qa/
 
 
 def container_root() -> str:
@@ -301,6 +302,8 @@ def doctor(_args: list[str]) -> None:
         line(http_ok(f"{FRONTEND}/api/method/ping"), f"backend answers through {FRONTEND}")
         line(http_ok(f"{FRONTEND}/src/main.tsx"), "frontend (Vite) serves the checkout's source")
     line((QA_DIR / "config" / "env.before.yaml").exists(), f"qa role logins config at {QA_DIR}/config")
+    has_pw = bool(os.environ.get("QA_PASSWORD")) or ((QA_DIR / ".env").exists() and "QA_PASSWORD=" in (QA_DIR / ".env").read_text())
+    line(has_pw, "qa password available ($QA_PASSWORD or qa/.env)")
     vpy = WALK_DIR / "venv" / "bin" / "python"
     line(vpy.exists() and run([str(vpy), "-c", "import playwright, yaml"], check=False).returncode == 0,
          f"host Playwright venv at {WALK_DIR}/venv (python -m venv; pip install playwright==1.60.0 pyyaml pillow)")
@@ -358,13 +361,15 @@ def users(args: list[str]) -> None:
 
 
 def qa_password() -> str:
-    """The shared qa password from qa/config/env.before.yaml (read without PyYAML: one `password:` under auth:)."""
-    text = (QA_DIR / "config" / "env.before.yaml").read_text()
-    block = text.split("auth:", 1)[1]
-    for raw in block.splitlines()[1:]:
-        if raw.strip().startswith("password:"):
-            return raw.split(":", 1)[1].split("#", 1)[0].strip().strip("'\"")
-    sys.exit("crm_env: no auth.password in the qa config")
+    """The shared qa password, never committed: $QA_PASSWORD, else QA_PASSWORD=<pw> in qa/.env (git-ignored)."""
+    if os.environ.get("QA_PASSWORD"):
+        return os.environ["QA_PASSWORD"]
+    env_file = QA_DIR / ".env"
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            if line.strip().startswith("QA_PASSWORD="):
+                return line.split("=", 1)[1].strip().strip("'\"")
+    sys.exit(f"crm_env: no qa password: set QA_PASSWORD or add QA_PASSWORD=<pw> to {env_file}")
 
 
 def set_password(args: list[str]) -> None:

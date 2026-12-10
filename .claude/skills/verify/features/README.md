@@ -13,6 +13,7 @@ it works. A feature walk stamps its file with `Last walked (<script>): <date> UT
 
 - The walk site exists (`crm_env.py create`) and a checkout is served (`crm_env.py serve <checkout> --wait`).
 - `crm_env.py doctor` prints no `FAIL` line.
+- The qa password is available (`QA_PASSWORD`, or `QA_PASSWORD=<pw>` in the git-ignored `qa/.env`).
 - The qa role logins are seeded (`crm_env.py seed-users`), and each walk user has the qa password on the walk site
   (`crm_env.py set-password <email>`).
 - Never drive the developer's own site (`crm.localhost`, port 8001).

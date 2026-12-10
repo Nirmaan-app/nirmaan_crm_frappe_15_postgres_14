@@ -1,0 +1,506 @@
+suite: FEAT
+description: >
+  What a user does, end to end through the screens: open the form, fill it, save, and check
+  what the server stored. Automated cases (check: flow / ui_*) run in the browser; manual cases
+  list exact steps and the result to record by hand (status "manual" in the results).
+
+cases:
+# ---------------------------------------------------------------- Companies
+- id: FEAT-COMP-001
+  title: Create a company from the + button
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["Logged in"]
+  steps:
+    - "Home -> + -> 'Add New Company'"
+    - "Company Name 'QA-UI-Co-<role>', City 'Delhi', Company Type 'End Client'"
+    - "Confirm"
+  expected:
+    admin: {toast: true, dialog_closed: true, saved: true, city: Delhi, assigned_sales: "", priority: Meet Once Every 2 Weeks}
+    sales: {toast: true, dialog_closed: true, saved: true, city: Delhi, assigned_sales: "{email:sales}", priority: Meet Once Every 2 Weeks}
+  check: flow
+  params: {name: ui_create_company}
+  merge: keep
+  notes: "Sales are stamped as owner; an Admin who does not pick a salesperson leaves it empty."
+  stories: [US-COMP-03]
+
+- id: FEAT-COMP-002
+  title: Company page shows details, progress, stats and Projects/Contacts/Tasks
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions: ["QA-Co-Sales with one contact, project, task"]
+  steps: ["Open /crm/companies/company?id=QA-Co-Sales"]
+  expected: {all: {Company Details: true, Company Progress: true, Hot Deals: true, Projects Received: true, Assigned Sales: true, Add Progress: true}}
+  check: flow
+  params: {name: ui_company_detail, texts: [Company Details, Company Progress, Hot Deals, Projects Received, Assigned Sales, Add Progress]}
+  merge: keep
+  stories: [US-COMP-02]
+
+- id: FEAT-COMP-003
+  title: Update company progress (priority, expected projects)
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["QA-Co-Sales open"]
+  steps:
+    - "Click 'Add Progress'"
+    - "Priority 'Meet Every Week', Expected BOQ Count 3, Confirm"
+    - "Expect toast 'Company progress updated.' and the card to show the new priority"
+  expected: {sales: "toast shown; Priority shows Meet Every Week; Expected Projects in 15 days: 3"}
+  check: manual
+  merge: keep
+  stories: [US-COMP-06]
+
+- id: FEAT-COMP-004
+  title: Rename a company ID from its page
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["A throw-away company QA-Co-Ren exists with one project"]
+  steps:
+    - "Open the company, click the pencil next to Company Name"
+    - "New Document ID 'QA-Co-Ren2', click 'Rename Company'"
+    - "Expect a redirect to ?id=QA-Co-Ren2 and the project still listed"
+  expected: {admin: "page reloads on the new ID; project still linked"}
+  check: manual
+  merge: change
+  after_expected: {admin: "blocked for a company linked to a Stack customer (Phase 2); allowed otherwise"}
+  phase: 2
+  notes: "API side is automated in INT-REN-001."
+  stories: [US-COMP-05, US-INT-02]
+
+- id: FEAT-COMP-005
+  title: Sales company table opens filtered to 'my companies'
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: ["Desktop width"]
+  steps: ["Open /crm/companies", "Expect only companies assigned to you; the Sales filter shows your name"]
+  expected: {sales: "only own companies listed"}
+  check: manual
+  merge: keep
+  stories: [US-COMP-01]
+
+# ---------------------------------------------------------------- Contacts
+- id: FEAT-CONT-001
+  title: Create a contact from the + button
+  area: feature
+  feature: Contacts
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["QA-Co-Sales exists"]
+  steps:
+    - "Home -> + -> 'Add New Contact'"
+    - "Name 'QA-UI-Contact', Mobile 9000000011, Email qa-ui-<role>@nirmaan.test, Company QA-Co-Sales"
+    - "Confirm"
+  expected:
+    admin: {toast: true, dialog_closed: true, saved: true, company: QA-Co-Sales, assigned_sales: ""}
+    sales: {toast: true, dialog_closed: true, saved: true, company: QA-Co-Sales, assigned_sales: "{email:sales}"}
+  check: flow
+  params: {name: ui_create_contact}
+  merge: keep
+  stories: [US-CONT-03]
+
+- id: FEAT-CONT-002
+  title: Contact page shows details and its Projects / Tasks
+  area: feature
+  feature: Contacts
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions: ["QA contact with one project and task"]
+  steps: ["Open /crm/contacts/contact?id=qa-contact-sales@nirmaan.test"]
+  expected: {all: {Contact Details: true, Phone Number: true, Company Name: true, Assigned Sales: true}}
+  check: flow
+  params: {name: ui_company_detail, route: contact, texts: [Contact Details, Phone Number, Company Name, Assigned Sales]}
+  merge: keep
+  stories: [US-CONT-02]
+
+# ---------------------------------------------------------------- Projects
+- id: FEAT-BOQ-001
+  title: Create a project with a package; estimation rows are created for the package lead
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_lead]
+  preconditions: ["QA-Package (lead qa.estlead) exists"]
+  steps:
+    - "Home -> + -> 'Add New Project'"
+    - "Project Name, Company QA-Co-Sales, Packages QA-Package, deadline in 7 days, City Delhi"
+    - "Confirm"
+  expected:
+    admin: {toast: true, dialog_closed: true, saved: true, status: New, assigned_sales: "{email:sales}", estimation_rows: ["BOQ:{email:est_lead}"]}
+    sales: {toast: true, dialog_closed: true, saved: true, status: New, assigned_sales: "{email:sales}", estimation_rows: ["BOQ:{email:est_lead}"]}
+    est_lead: {toast: true, dialog_closed: true, saved: true, status: New, assigned_sales: "{email:sales}", estimation_rows: ["BOQ:{email:est_lead}"]}
+  check: flow
+  params: {name: ui_create_project}
+  merge: keep
+  notes: "Picking the company copies the company's salesperson onto the project (here qa.sales)."
+  stories: [US-BOQ-03, US-EST-01]
+
+- id: FEAT-BOQ-002
+  title: Update a project's deal status
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["QA-BOQ-Sales open"]
+  steps: ["Click 'Update' on the DEAL STATUS card", "Deal Status 'Hot'", "Click 'Update Status'"]
+  expected: {all: {toast: true, dialog_closed: true, deal_status: Hot}}
+  check: flow
+  params: {name: ui_deal_status}
+  merge: keep
+  stories: [US-BOQ-05]
+
+- id: FEAT-BOQ-003
+  title: Add a remark to a project
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [sales, est_user]
+  preconditions: ["QA-BOQ-Sales open"]
+  steps: ["Click 'Add Remarks'", "Title and Remark Content", "Click 'Add Remark'"]
+  expected: {all: {toast: true, dialog_closed: true, saved: true, shown_on_page_without_reload: true}}
+  check: flow
+  params: {name: ui_add_remark}
+  merge: keep
+  stories: [US-BOQ-06]
+
+- id: FEAT-BOQ-004
+  title: Set a project to Won / Lost (Project Status)
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [sales, admin]
+  preconditions: ["A throw-away project open"]
+  steps:
+    - "Click 'Project Status'"
+    - "Update Status 'Lost', Remarks empty -> error 'Remarks are required for \"Lost\" status.'"
+    - "Add remarks, save -> toast 'Status updated.'; deal status shows Cold"
+  expected: {all: "remarks required for Lost; status saved; deal status Cold"}
+  after_expected: {all: "Won is set from the CRM and opens Stack's Won setup (Phase 3)"}
+  check: manual
+  merge: change
+  phase: 3
+  notes: "Server side automated in INT-BOQ-002 (Won forces Cold, locks the status)."
+  stories: [US-BOQ-05, US-INT-03]
+
+- id: FEAT-BOQ-005
+  title: Change the project deadline and choose whether estimation rows follow
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["A project with estimation rows"]
+  steps:
+    - "Edit Project Details, change Project Submission Deadline, Confirm"
+    - "Dialog 'Update Linked Project Estimations?' -> 'Yes, update all' -> rows get the new deadline"
+    - "Repeat with 'No, keep as is'"
+  expected: {admin: "'Yes' saves and cascades. KNOWN DEFECT: 'No, keep as is' discards the whole save (EditBoqForm.tsx:311-318)"}
+  check: manual
+  merge: keep
+  notes: "Automated: RULE-BOQ-013 (Yes cascades), RULE-BOQ-014 (No discards - defect), INT-BOQ-004 (server)."
+  stories: [US-BOQ-04]
+
+- id: FEAT-BOQ-006
+  title: Turn BCS off for a project (deletes BCS rows after confirmation)
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["A project created with 'Create BCS tasks' ticked"]
+  steps:
+    - "Edit Project Details, untick 'Create BCS tasks for selected packages'"
+    - "Confirm 'Yes, delete BCS estimations', then save"
+  expected: {admin: "BCS rows removed; Margin tile disappears"}
+  notes: "Automated parts: RULE-BOQ-015 (confirm dialog), INT-BOQ-004 (rows deleted)."
+  check: manual
+  merge: keep
+  stories: [US-BOQ-04]
+
+- id: FEAT-BOQ-007
+  title: Projects list export buttons download files
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P3
+  roles: [admin]
+  preconditions: ["Desktop"]
+  steps: ["Open /crm/boqs, click 'Export Projects List' and 'BOQ/BCS'"]
+  expected: {admin: "Projects_List_Export and All_BOQ_BCS_Tasks CSV downloaded"}
+  check: manual
+  merge: keep
+  stories: [US-BOQ-01]
+
+# ---------------------------------------------------------------- Estimations
+- id: FEAT-EST-001
+  title: Estimator submits a BOQ row with a value; the project status and value roll up
+  area: feature
+  feature: Estimations
+  type: ui
+  priority: P1
+  roles: [est_lead, est_user, admin]
+  preconditions: ["QA-BOQ-Sales has a QA-Package BOQ row in New"]
+  steps:
+    - "Open the project, click the pencil in the row's ACTIONS"
+    - "Status 'BOQ Submitted', BOQ Value 75, 'Save Changes'"
+  expected: {all: {toast: true, dialog_closed: true, row_status: BOQ Submitted, row_value: 75.0, project_status: Submitted, project_value: "75"}}
+  check: flow
+  params: {name: ui_edit_estimation}
+  merge: keep
+  stories: [US-EST-02, US-EST-03]
+
+- id: FEAT-EST-002
+  title: Estimations Review shows the team's workload per member (lead) or own (user)
+  area: feature
+  feature: Home
+  type: ui
+  priority: P2
+  roles: [est_lead, est_user]
+  preconditions: ["Estimation rows assigned to the role"]
+  steps: ["Home -> 'Estimations Review'", "Switch ALL / WIP / PENDING / COMPLETED"]
+  expected: {all: "lead sees every member row; user sees only own row + Unassigned"}
+  check: manual
+  merge: keep
+  stories: [US-HOME-03]
+
+# ---------------------------------------------------------------- Tasks
+- id: FEAT-TASK-001
+  title: Create a sales task
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales, admin]
+  preconditions: ["QA-Co-Sales and its contact exist"]
+  steps:
+    - "/crm/tasks -> + -> 'Add New Task' (Admin: choose 'Sales Task', Sales Person 'QA Sales')"
+    - "Task Type 'Call', Date today, Company, Contact, Remarks; Confirm"
+  expected: {all: {toast: true, dialog_closed: true, saved: true, status: Scheduled, type: Call, task_profile: Sales, assigned_sales: "{email:sales}", company: QA-Co-Sales}}
+  check: flow
+  params: {name: ui_create_sales_task}
+  merge: keep
+  stories: [US-TASK-02]
+
+- id: FEAT-TASK-002
+  title: Mark a task Completed from its page
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["A Scheduled task assigned to the role"]
+  steps: ["Open the task, click 'Update Status'", "Update Status To 'Completed', Remarks, Confirm"]
+  expected: {sales: {toast: true, dialog_closed: true, status: Completed, remarks: QA done via UI}}
+  check: flow
+  params: {name: ui_update_task_status}
+  merge: keep
+  stories: [US-TASK-03]
+
+- id: FEAT-TASK-003
+  title: Incomplete task with reason, then reschedule
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["A Scheduled task"]
+  steps:
+    - "Update Status -> 'Incomplete', Reason 'Wants to reschedule', Remarks"
+    - "Tick 'Re-schedule this task?' -> Confirm"
+    - "'Schedule New Task' opens: Task Type, Date, Remarks -> Confirm"
+  expected: {sales: "old task Incomplete with reason; new Scheduled task on the new date, same company/project/owner"}
+  notes: "Automated: RULE-TASK-011 / RULE-TASK-012. Keep this manual walk-through for the merged UI."
+  check: manual
+  merge: keep
+  stories: [US-TASK-04]
+
+- id: FEAT-TASK-004
+  title: Create an estimation task
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [est_user, est_lead]
+  preconditions: ["A project exists"]
+  steps: ["/crm/tasks -> + -> 'Add New Task' -> 'Add New Estimation Task'", "Project, Task Type 'Review', Deadline, Remarks; Confirm"]
+  expected: {all: "toast 'Estimation task created.'; task_profile Estimates, assigned to self"}
+  check: manual
+  merge: keep
+  stories: [US-EST-04]
+
+- id: FEAT-TASK-005
+  title: Resolve a task's Unknown contact
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: ["A task whose contact is unknown@nirmaan.app"]
+  steps: ["Update the task: banner 'This task's contact is “Unknown”.' -> 'Resolve Contact' -> pick a contact -> 'Link Contact'"]
+  expected: {sales: "toast 'Contact linked'; task now points to the chosen contact"}
+  check: manual
+  merge: keep
+  stories: [US-TASK-07]
+
+- id: FEAT-TASK-006
+  title: Calendar shows tasks on their day
+  area: feature
+  feature: Calendar
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: ["A task today"]
+  steps: ["Home -> 'Calendar' -> click today"]
+  expected: {sales: "'Tasks for <date>' lists the task; clicking opens it"}
+  check: manual
+  merge: keep
+  stories: [US-TASK-06]
+
+# ---------------------------------------------------------------- Team / packages
+- id: FEAT-TEAM-001
+  title: Admin creates a CRM user from My Team
+  area: feature
+  feature: My Team
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: []
+  steps:
+    - "/crm/team -> 'Add New CRM User'"
+    - "First/Last Name, Mobile Number (10 digits), Email, Role Profile -> 'Create User'"
+  expected: {admin: "toast 'User <email> has been created.'; user listed with the chosen role"}
+  check: manual
+  merge: change
+  after_expected: {admin: "creates/updates a Nirmaan Users record with crm_profile; PMO/HR cannot (decision 11)"}
+  phase: 1
+  notes: "API path automated in API-CALL-003."
+  stories: [US-TEAM-03]
+
+- id: FEAT-TEAM-002
+  title: Admin adds a package with a lead
+  area: feature
+  feature: Packages
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: []
+  steps: ["/crm/team/packages -> 'Add Package'", "Package Name 'QA-UI-Package', lead 'QA EstLead', Save"]
+  expected: {admin: {saved: true, lead: "{email:est_lead}", listed: true}}
+  check: flow
+  params: {name: ui_add_package}
+  merge: keep
+  stories: [US-TEAM-04]
+
+- id: FEAT-TEAM-003
+  title: Admin edits a member's designation from the member's Overview
+  area: feature
+  feature: My Team
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["qa.sales2 exists"]
+  steps: ["/crm/team -> select QA SalesTwo -> 'Edit' -> Designation -> 'Save'"]
+  expected: {admin: "toast 'Team member updated successfully.'; tabs change to match the new role"}
+  check: manual
+  merge: change
+  after_expected: {admin: "only crm_profile changes; the Stack profile is untouched"}
+  phase: 1
+  notes: "API path automated in INT-TEAM-001."
+  stories: [US-TEAM-05]
+
+# ---------------------------------------------------------------- Search / reports
+- id: FEAT-SRCH-001
+  title: Global search on Home finds own company
+  area: feature
+  feature: Global search
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions: ["QA-Co-Sales exists"]
+  steps: ["Home (Sales Review) -> type 'QA-Co-Sales' in 'Search Something...'"]
+  expected: {all: {QA-Co-Sales: true}}
+  check: flow
+  params: {name: ui_global_search, term: QA-Co-Sales, expect_texts: [QA-Co-Sales]}
+  merge: keep
+  stories: [US-SRCH-01]
+
+- id: FEAT-REP-001
+  title: Flow report renders its tiles
+  area: feature
+  feature: Reports
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions: []
+  steps: ["Open /crm/reports/flow"]
+  expected:
+    admin: {Projects Received: true, Deals Won: true, Window Months: true, Salespersons: true}
+    sales: {Projects Received: true, Deals Won: true, Window Months: true, Salespersons: false}
+  check: flow
+  params: {name: ui_reports, path: /reports/flow, texts: [Projects Received, Deals Won, Window Months, Salespersons]}
+  merge: keep
+  stories: [US-REP-02]
+
+- id: FEAT-REP-002
+  title: Sales cohort report renders for a chosen month
+  area: feature
+  feature: Reports
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions: []
+  steps: ["Open /crm/reports/sales-cohort", "Pick the current month in 'Cohort Months'"]
+  expected: {all: "Cohort Size, Won, Lost, In Pipeline shown; Sales sees only own projects"}
+  check: manual
+  merge: keep
+  notes: "Server scoping automated in API-CALL-005."
+  stories: [US-REP-01]
+
+- id: FEAT-HOME-001
+  title: Sales' Pending Tasks lists own scheduled tasks with an Update button
+  area: feature
+  feature: Home
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["QA-Task-Sales scheduled today"]
+  steps: ["Open Home"]
+  expected: {sales: {Pending Tasks: true, Update: true}}
+  check: ui_texts
+  params: {path: "/?homeTab=sales_review", texts: [Pending Tasks, Update], exact: false}
+  merge: keep
+  stories: [US-HOME-02]
+
+- id: FEAT-MOB-001
+  title: Mobile layout shows the bottom bar with the same menu per role
+  area: feature
+  feature: Navigation
+  type: ui
+  priority: P3
+  roles: [sales, est_user]
+  preconditions: ["Phone width 390px"]
+  steps: ["Open /crm on a phone-sized window"]
+  expected: {sales: "bottom bar: Home, Company, Contact, Projects, Tasks", est_user: "bottom bar: Home, Projects, Tasks"}
+  check: manual
+  merge: keep
+  stories: [US-AUTH-02]
