@@ -81,7 +81,7 @@ docker exec -e QA_PASSWORD="$QA_PASSWORD" -w /workspace/development/crm-bench/si
   --config ../apps/nirmaan_crm/qa/config/env.before.yaml
 
 # 2. baseline
-QA_ENV=before .venv/bin/pytest                       # everything (~15 min)
+QA_ENV=before .venv/bin/pytest                       # everything (~23 min)
 QA_ENV=before .venv/bin/pytest --type api            # API + integration only (~15 s)
 QA_ENV=before .venv/bin/pytest --case RBAC-ROUTE,FEAT-BOQ
 .venv/bin/python tools/story_fit.py results/before/latest/results.json
@@ -92,7 +92,7 @@ docker exec -w /workspace/development/crm-bench/sites nirmaan-dev-frappe-1 ../en
 # 3. after the merge: fill config/env.after.yaml (site, URL, role names, people table, login form)
 #    seed with --config ../apps/nirmaan_crm/qa/config/env.after.yaml, then
 QA_ENV=after .venv/bin/pytest
-.venv/bin/python tools/compare_runs.py results/before/latest/results.json results/after/latest/results.json
+.venv/bin/python tools/compare_runs.py baseline/results.before.json results/after/latest/results.json
 .venv/bin/python tools/story_fit.py results/after/latest/results.json
 python3 tools/access_snapshot.py --compare results/snapshot.before.json results/snapshot.after.json
 
@@ -102,6 +102,24 @@ python3 tools/access_snapshot.py --compare results/snapshot.before.json results/
 # clean up QA users and records
 docker exec ... seed_users.py --site crm.localhost --config ... --teardown
 ```
+
+## Baseline (the "before")
+
+`baseline/` holds the reference run of the CRM as it is today, taken on 11 Dec 2026 on the local
+dev site (crm.localhost, run `20261211-180255`). It is committed so the after-merge run can be compared
+with it even when this laptop's `results/` folder is gone.
+
+| File | What it is |
+|---|---|
+| `results.before.json` / `.csv` | every case × role: expected, observed, status. 186 cases, 374 runs: 352 pass, 0 fail, 0 error, 22 manual |
+| `story_fit.csv` / `.md` | the 46 user stories against that run: 31 fit, 15 fit with gaps |
+
+Checked before committing: the files contain only QA test data (QA logins, `QA-*` records, the shared
+`unknown@nirmaan.app` placeholder), no real users or companies. The real-user access snapshot
+(`tools/access_snapshot.py`) is **not** committed because it lists real people; take it again on the
+data copy used for the merge test.
+
+Re-take the baseline only on the pre-merge CRM, and only from a clean full run.
 
 ## Reading the comparison
 
