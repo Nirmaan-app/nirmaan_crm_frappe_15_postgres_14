@@ -9,13 +9,13 @@ import {
   SortingState,
   ColumnFiltersState,
   VisibilityState,
-  GlobalFilterFn,
+  FilterFn,
    Row, // Added Row import
-  ColumnDef, // Added ColumnDef import for the inline default filter logic // NEW: Import GlobalFilterFn
   getExpandedRowModel,
   ExpandedState,
 } from '@tanstack/react-table';
 import { createGlobalFilterFn } from '../utils/global-filters';
+import type { ServerTableState, SortFilterSearchState } from './useServerTableState';
 
 import { DataTableColumnDef, dateRangeFilterFn, facetedFilterFn } from '../utils/table-filters';
 
@@ -28,95 +28,17 @@ interface UseDataTableLogicProps<TData> {
   // NEW: Allow a custom global filter function to be passed,
   // or define a robust default one here.
   customGlobalFilterFn?: string[];
-}
-
-
-// src/components/table/utils/global-filters.ts
-
-
-// export const createGlobalFilterFn = <TData extends Record<string, any>>(
-//   customGlobalFilterFn: string[]
-// ): GlobalFilterFn<TData> => {
-//   return (row: Row<TData>, columnId: string, filterValue: string): boolean => {
-//     if (!filterValue || customGlobalFilterFn?.length === 0) {
-//       return true; // No filter applied or no searchable keys provided
-//     }
-
-//     const search = filterValue.toLowerCase();
-//     const rowData = row.original;
-
-//     // Helper to safely get a string value from a potentially nested object
-//     const getStringValue = (obj: any, key: string): string => {
-//       if (!obj) return '';
-//       const keys = key.split('.');
-//       let value = obj;
-//       for (const k of keys) {
-//         if (value && typeof value === 'object' && k in value) {
-//           value = value[k];
-//         } else {
-//           return '';
-//         }
-//       }
-//       return String(value || '');
-//     };
-
-//     // Search through the specified fields
-//     const fieldsToSearch = customGlobalFilterFn.map(key => getStringValue(rowData, key));
-    
-//     // Check if any of the field values include the search term
-//     return fieldsToSearch.some(field => field.toLowerCase().includes(search));
-//   };
-// };
-
-// NEW: Define a default, robust global filter function
-const defaultGlobalFilterFn = <TData extends Record<string, any>>(
-  row: Row<TData>,
-  columnId: string, // Not directly used in multi-column search
-  filterValue: string,
-  columns: ColumnDef<TData, any>[] // Pass columns to access all data points
-): boolean => {
-  if (!filterValue) return true; // No filter applied
-
-  const search = filterValue.toLowerCase();
-
-  // Iterate over all columns and check if any string value matches the search term
-  // You can customize which fields are relevant for global search here.
-  // For BOQ, we'd check boq_name, company, boq_status, owner, assigned_sales, etc.
-  const rowData = row.original; // Get the raw data object
-
-  // Helper to safely get a string value from a potentially nested object
-  const getStringValue = (obj: any, key: string): string => {
-    if (!obj) return '';
-    const keys = key.split('.');
-    let value = obj;
-    for (const k of keys) {
-      if (value && typeof value === 'object' && k in value) {
-        value = value[k];
-      } else {
-        return '';
-      }
-    }
-    return String(value || '');
+  // Server-side mode: search, filters, sorting and pagination are done by the backend.
+  // `data` is the current page only and `totalCount` is the number of rows matching the query.
+  serverSide?: {
+    state: ServerTableState;
+    totalCount: number;
   };
-
-  // Search through common string-based fields. Add or remove fields as needed.
-  // This is a comprehensive search across multiple known string fields.
-  const fieldsToSearch = [
-    getStringValue(rowData, 'boq_name'),
-    getStringValue(rowData, 'company'),
-    getStringValue(rowData, 'boq_status'),
-    getStringValue(rowData, 'boq_sub_status'),
-    getStringValue(rowData, 'owner'),
-    getStringValue(rowData, 'salesperson'), // If this field holds a name
-    getStringValue(rowData, 'assigned_sales'), // If this field holds a name
-    getStringValue(rowData, 'contact'), // If this field holds a name
-    getStringValue(rowData, 'city'),
-    getStringValue(rowData, 'remarks'),
-  ];
-  // Filter out empty strings and check for match
-  return fieldsToSearch.some(field => field.toLowerCase().includes(search));
-};
-
+  // Stable row identity (e.g. the document name). Without it rows are identified by their
+  // position in `data`, so per-row state such as expanded rows sticks to a position and
+  // jumps to another record when `data` changes (every page/search/sort in server mode).
+  getRowId?: (row: TData) => string;
+}
 
 export function useDataTableLogic<TData extends Record<string, any>>({ // NEW: Extend TData
   data,
@@ -125,6 +47,8 @@ export function useDataTableLogic<TData extends Record<string, any>>({ // NEW: E
   initialColumnFilters = [],
   initialColumnVisibility = {},
   customGlobalFilterFn:searchableKeys, // NEW: Destructure custom global filter function
+  serverSide,
+  getRowId,
 }: UseDataTableLogicProps<TData>) {
   const defaultSortingRef = useRef(initialSorting);
 
@@ -135,13 +59,42 @@ export function useDataTableLogic<TData extends Record<string, any>>({ // NEW: E
     }
   }, [initialSorting]);
 
-  const [sorting, setSorting] = useState<SortingState>(defaultSortingRef.current);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(initialColumnFilters);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [internalSorting, setInternalSorting] = useState<SortingState>(defaultSortingRef.current);
+  const [internalColumnFilters, setInternalColumnFilters] = useState<ColumnFiltersState>(initialColumnFilters);
+  const [internalGlobalFilter, setInternalGlobalFilter] = useState('');
+
+  // internal* = state held inside this hook (React useState only, nothing is persisted),
+  // used by client-side tables. Server-side tables pass their state from
+  // useServerTableState instead, so the caller can build the API request from it.
+  // Hooks can't be called conditionally, so the internal state always exists and
+  // one of the two is picked below.
+  const internalState: SortFilterSearchState = {
+    sorting: internalSorting,
+    setSorting: setInternalSorting,
+    columnFilters: internalColumnFilters,
+    setColumnFilters: setInternalColumnFilters,
+    globalFilter: internalGlobalFilter,
+    setGlobalFilter: setInternalGlobalFilter,
+    initialSorting: defaultSortingRef.current,
+    initialColumnFilters,
+  };
+  const serverState = serverSide?.state;
+  const isServerSide = !!serverState;
+  const {
+    sorting,
+    setSorting,
+    columnFilters,
+    setColumnFilters,
+    globalFilter,
+    setGlobalFilter,
+    initialSorting: sortingToRestore,
+    initialColumnFilters: columnFiltersToRestore,
+  } = serverState ?? internalState;
+  const pagination = serverState?.pagination;
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(initialColumnVisibility);
   const [expanded, setExpanded] = useState<ExpandedState>({});
 
-  const activeGlobalFilterFn = useMemo<GlobalFilterFn<TData>>(() => {
+  const activeGlobalFilterFn = useMemo<FilterFn<TData>>(() => {
     // If custom searchable keys are provided and not empty, use the factory function
     if (searchableKeys && searchableKeys?.length > 0) {
       return createGlobalFilterFn(searchableKeys);
@@ -150,7 +103,7 @@ export function useDataTableLogic<TData extends Record<string, any>>({ // NEW: E
     // Otherwise, define a robust default global filter function inline.
     // This default function conforms to the GlobalFilterFn signature:
     // (row: Row<TData>, columnId: string, filterValue: any) => boolean
-    return (row: Row<TData>, columnId: string, filterValue: string): boolean => {
+    return (row: Row<TData>, _columnId: string, filterValue: string): boolean => {
       if (!filterValue) return true; // No filter applied
 
       const search = filterValue.toLowerCase();
@@ -197,21 +150,35 @@ export function useDataTableLogic<TData extends Record<string, any>>({ // NEW: E
   const table = useReactTable({
     data,
     columns,
+    ...(getRowId ? { getRowId: (row: TData) => getRowId(row) } : {}),
     getCoreRowModel: getCoreRowModel(),
     onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
-    getFilteredRowModel: getFilteredRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     onColumnVisibilityChange: setColumnVisibility,
     onExpandedChange: setExpanded,
     getExpandedRowModel: getExpandedRowModel(),
+    ...(isServerSide
+      ? {
+          // The backend already returned the filtered, sorted page.
+          manualSorting: true,
+          manualFiltering: true,
+          manualPagination: true,
+          rowCount: serverSide!.totalCount,
+          onPaginationChange: serverState!.setPagination,
+          autoResetPageIndex: false,
+        }
+      : {
+          getSortedRowModel: getSortedRowModel(),
+          getFilteredRowModel: getFilteredRowModel(),
+        }),
     state: {
       sorting,
       columnFilters,
       globalFilter,
       columnVisibility,
       expanded,
+      ...(pagination ? { pagination } : {}),
     },
     filterFns: {
       dateRange: dateRangeFilterFn,
@@ -227,23 +194,34 @@ export function useDataTableLogic<TData extends Record<string, any>>({ // NEW: E
   }, [columnFilters.length, globalFilter]);
 
   // Memoize filtered rows count - only recalculate when table state changes
-  const filteredRowsCount = useMemo(() => {
-    return table.getFilteredRowModel().rows?.length ?? 0;
-  }, [table.getFilteredRowModel().rows?.length]);
+  // Server-side mode: if the number of matching rows shrinks while the user is on a later
+  // page (data refreshed, rows deleted or reassigned), move to the last page that exists
+  // instead of showing an empty page with "no results".
+  const serverTotalCount = serverSide?.totalCount;
+  const setServerPagination = serverState?.setPagination;
+  const serverPageSize = pagination?.pageSize;
+  const serverPageIndex = pagination?.pageIndex;
+  useEffect(() => {
+    if (!setServerPagination || serverTotalCount === undefined || !serverPageSize || serverPageIndex === undefined) return;
+    const lastPageIndex = Math.max(Math.ceil(serverTotalCount / serverPageSize) - 1, 0);
+    if (serverPageIndex > lastPageIndex) {
+      setServerPagination(current => ({ ...current, pageIndex: lastPageIndex }));
+    }
+  }, [serverTotalCount, serverPageSize, serverPageIndex, setServerPagination]);
+
+  const clientFilteredCount = table.getFilteredRowModel().rows?.length ?? 0;
+  const filteredRowsCount = isServerSide ? serverSide!.totalCount : clientFilteredCount;
 
   const resetFilters = useCallback(() => {
-    setColumnFilters(initialColumnFilters);
+    setColumnFilters(columnFiltersToRestore);
     setGlobalFilter('');
-    setSorting(defaultSortingRef.current);
-
-    table.setColumnFilters(initialColumnFilters);
-    table.setGlobalFilter('');
-    table.setSorting(defaultSortingRef.current);
-  }, [table, initialColumnFilters]);
+    setSorting(sortingToRestore);
+  }, [columnFiltersToRestore, sortingToRestore, setColumnFilters, setGlobalFilter, setSorting]);
 
   // Memoize the return object to prevent unnecessary re-renders in consumers
   return useMemo(() => ({
     table,
+    isServerSide,
     globalFilter,
     setGlobalFilter,
     resetFilters,
@@ -255,6 +233,7 @@ export function useDataTableLogic<TData extends Record<string, any>>({ // NEW: E
     setExpanded,
   }), [
     table,
+    isServerSide,
     globalFilter,
     setGlobalFilter,
     resetFilters,
