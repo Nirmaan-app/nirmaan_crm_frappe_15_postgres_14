@@ -1,5 +1,13 @@
 # Nirmaan CRM — before/after regression suite
 
+> **TODO: delete this `qa/` folder after the Stack merge.**
+> It exists only to compare the CRM before and after the merge into Stack.
+> 1. After the merge, run the after-merge comparison (see "Run it", step 3) and fix anything BROKEN.
+> 2. Wait **1 week** after the merged CRM goes live.
+> 3. If no one has reported a problem with the merged CRM in that week, delete `qa/`.
+>    Delete with it: the QA test logins and records (`tools/seed_users.py --teardown`), and `skills-lock.json` /
+>    `.agents/skills/webapp-testing` if nothing else uses them.
+
 Tests the CRM as it works today (baseline), so the same tests can be re-run after the CRM is merged
 into Stack (plan: "Moving Nirmaan CRM into Stack: Phases") to see which flows broke.
 
@@ -13,6 +21,7 @@ Three layers, all driven from one catalogue of YAML cases:
 | Flow rules | per record state: which buttons/actions exist, what each status dialog offers, which fields appear or become required, every refusal and its exact message, follow-on dialogs (reschedule, cascade, BCS off) | `ui_form` cases: set a state, open, act, observe |
 | State machines | project status derived from every combination of estimation rows, locks, value roll-up, which statuses need a value, what the server accepts | table-driven API flows |
 | Integration | what the server does automatically (status roll-up, values, ownership, cascades, meeting dates, user/role sync, renames) | multi-step API flows |
+| End-to-end journeys | 13 journeys across features and people (sales loop, reschedule, reassignment, estimation tasks, project → Won, team onboarding + role change, package routing, BCS + margin, Unknown contact, Home ↔ Tasks, revision cycle, rename + search, deal counters). Each step is checked on the server; the first broken step stops the journey, is named in `stopped_at`, and screenshots go to `results/e2e_screens/`. Design and findings: `E2E_JOURNEYS.md` | `cases/08_end_to_end.yaml`, `ui_e2e_*` in `crmqa/flows_ui.py` |
 | Data snapshot | every real user still sees the same records after migration | `tools/access_snapshot.py` inside the container |
 
 User stories (`stories/user_stories.yaml`) link to the cases; `tools/story_fit.py` says whether each
@@ -23,7 +32,7 @@ story fits the behaviour seen in a run.
 ```
 qa/
   cases/              01_login 02_role_access 03_api_access 04_features 05_integration
-                      06_state_machine 07_flow_rules  (YAML)
+                      06_state_machine 07_flow_rules 08_end_to_end  (YAML)
   stories/            user_stories.yaml
   config/             env.before.yaml (old CRM site), env.after.yaml (merged site - fill TODOs)
   crmqa/              runner library: config, api client, checks, flows, ui helpers

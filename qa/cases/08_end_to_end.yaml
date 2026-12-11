@@ -1,0 +1,366 @@
+suite: E2E
+description: >
+  End-to-end journeys: one user, one browser session, several features chained the way the
+  user really works. Each step is done on screen and checked on the server before the next
+  step; if a step fails the journey stops and the result names that step. The single-step
+  cases (FEAT-*, RULE-*, INT-*) say WHICH part is wrong; these say whether the whole journey
+  still works end to end.
+
+cases:
+- id: E2E-SALES-001
+  title: Sales journey - new lead to completed meeting and follow-up
+  area: feature
+  feature: Companies + Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Logged in as a Sales user", "No company named QA-E2E-Co (removed before and after the run)"]
+  steps:
+    - "1. Home -> Add menu -> Add New Company: QA-E2E-Co, Delhi, End Client"
+    - "2. Home -> Add menu -> Add New Contact: QA-E2E-Contact, linked to QA-E2E-Co"
+    - "3. Open the company page"
+    - "4. Tasks -> Add menu -> Add New Task: In Person Meeting, today, QA-E2E-Co, QA-E2E-Contact"
+    - "5. Task page -> Update Status -> Completed, tick 'Schedule a follow-up?' -> Schedule New Task: Follow-up, tomorrow"
+    - "6. Check side effects: last meeting date on company and contact; Sales can list both tasks"
+  expected:
+    sales:
+      1_company: {saved: true, owner: "{email:sales}"}
+      2_contact: {saved: true, company: QA-E2E-Co, owner: "{email:sales}"}
+      3_company_page: {opens: true, shows_name: true}
+      4_meeting: {saved: true, status: Scheduled, type: In Person Meeting, owner: "{email:sales}", company: QA-E2E-Co, contact_linked: true}
+      5_complete_follow_up: {next_dialog: Schedule New Task, meeting_status: Completed, follow_up_created: true, follow_up_status: Scheduled, follow_up_type: Follow-up, follow_up_tomorrow: true, same_company: true, same_contact: true, follow_up_owner: "{email:sales}"}
+      6_side_effects: {company_last_meeting_today: true, contact_last_meeting_today: true, sales_sees_meeting: true, sales_sees_follow_up: true}
+  check: flow
+  params: {name: ui_e2e_sales_journey}
+  merge: keep
+  notes: "Chains the steps proved one by one in FEAT-COMP-001, FEAT-CONT-001, RBAC-ROUTE-003, FEAT-TASK-001, RULE-TASK-012, INT-TASK-001 and API-LIST-004."
+  stories: [US-COMP-03, US-TASK-02, US-TASK-03, US-TASK-04, US-TASK-05]
+
+- id: E2E-ADMIN-001
+  title: Admin journey - assign a company to a salesperson, then reassign it
+  area: feature
+  feature: Companies + Tasks
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["Logins for admin, sales and sales2", "No company named QA-E2E-Admin-Co"]
+  steps:
+    - "1. Admin: Add menu -> Add New Company QA-E2E-Admin-Co, Assigned Salesperson QA Sales"
+    - "2. Sales: Add menu -> Add New Contact linked to it"
+    - "3. Sales: Add New Task - Call with that contact"
+    - "4. Admin: company page -> EDIT -> Assigned Salesperson QA SalesTwo -> Confirm (today the form first refuses an empty Projects Per Month; fill 2, Confirm again)"
+    - "5. Server: the contact and the call now belong to SalesTwo"
+    - "6. SalesTwo lists the call and opens the company page; the first salesperson no longer lists the call"
+  expected:
+    admin:
+      1_admin_creates_for_sales: {saved: true, owner: "{email:sales}"}
+      2_sales_adds_contact: {saved: true, owner: "{email:sales}"}
+      3_sales_schedules_call: {saved: true, status: Scheduled, owner: "{email:sales}"}
+      4_admin_reassigns: {dialog: Edit Company, saved_first_try: false, refused_empty_projects_per_month: true, closed: true, company_owner: "{email:sales2}"}
+      5_records_follow: {contact_owner: "{email:sales2}", task_owner: "{email:sales2}"}
+      6_who_sees_it: {sales2_sees_task: true, sales_sees_task: false, sales2_company_page_shows_name: true}
+  check: flow
+  params: {name: ui_e2e_admin_reassign}
+  merge: keep
+  notes: "Three people in one journey. Step-by-step versions: FEAT-COMP-001, INT-COMP-001, API-LIST-004."
+  stories: [US-COMP-04]
+
+- id: E2E-EST-001
+  title: Estimations journey - create an estimation task, complete it, no company screens
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [est_user, est_lead]
+  preconditions: ["Project QA-BOQ-Sales exists"]
+  steps:
+    - "1. Tasks -> Add menu -> Add New Task: the estimation form opens; Project QA-BOQ-Sales, Review, today"
+    - "2. Task page -> Update Status -> Completed"
+    - "3. Server, as this user: own task listed, a Sales task not listed"
+    - "4. Open /crm/companies: sent back to Home"
+  expected:
+    est_user:
+      1_new_estimation_task: {dialog: Add New Estimation Task, status: Scheduled, profile: Estimates, type: Review, project: QA-BOQ-Sales, owner: "{email:est_user}"}
+      2_complete_it: {dialog: Edit Estimation Task, status: Completed}
+      3_task_list: {sees_own_task: true, sees_sales_task: false}
+      4_company_screens_blocked: {companies_redirects_home: true}
+    est_lead:
+      1_new_estimation_task: {dialog: Add New Estimation Task, status: Scheduled, profile: Estimates, type: Review, project: QA-BOQ-Sales, owner: "{email:est_lead}"}
+      2_complete_it: {dialog: Edit Estimation Task, status: Completed}
+      3_task_list: {sees_own_task: true, sees_sales_task: false}
+      4_company_screens_blocked: {companies_redirects_home: true}
+  check: flow
+  params: {name: ui_e2e_estimation_task}
+  merge: keep
+  notes: "Replaces the manual FEAT-TASK-004 steps with an automated journey."
+  stories: [US-EST-04]
+
+- id: E2E-BOQ-001
+  title: Project journey - Sales creates a project, the package lead submits the BOQ, Sales marks it Won
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-Package with lead qa.estlead", "No project named QA-E2E-BOQ"]
+  steps:
+    - "1. Sales: Add menu -> Add New Project QA-E2E-BOQ, company QA-Co-Sales, package QA-Package"
+    - "2. Estimations Lead: project page -> pencil on the QA-Package BOQ row -> BOQ Submitted, value 75"
+    - "3. Server: project status and value roll up"
+    - "4. Sales: Project Status -> Won"
+    - "5. Sales and the lead both list the project"
+  expected:
+    sales:
+      1_sales_creates_project: {status: New, owner: "{email:sales}", estimation_rows: ["BOQ:{email:est_lead}"]}
+      2_lead_submits_boq: {row_status: BOQ Submitted, row_value: 75.0}
+      3_project_rolls_up: {project_status: Submitted, project_value: "75"}
+      4_sales_marks_won: {project_status: Won, deal_status: Cold}
+      5_who_sees_it: {sales_sees_project: true, est_lead_sees_project: true}
+  check: flow
+  params: {name: ui_e2e_project_estimation}
+  merge: keep
+  notes: "Step-by-step versions: FEAT-BOQ project creation, FEAT-EST-001, RULE-BOQ-004."
+  stories: [US-EST-02, US-EST-03, US-BOQ-05]
+
+- id: E2E-RESCHED-001
+  title: Sales journey - meeting did not happen, marked Incomplete and rescheduled
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-Co-Sales with contact QA-Contact"]
+  steps:
+    - "1. Tasks -> Add menu -> Add New Task: In Person Meeting, today"
+    - "2. Task page -> Update Status -> Incomplete, Reason 'Wants to reschedule', tick 'Re-schedule this task?'"
+    - "3. Schedule New Task: In Person Meeting, tomorrow"
+    - "4. Old task page has no Update Status; new task page has it"
+    - "5. Sales lists both tasks"
+  expected:
+    sales:
+      1_schedule_meeting: {status: Scheduled, type: In Person Meeting, owner: "{email:sales}"}
+      2_mark_incomplete: {next_dialog: Schedule New Task, old_status: Incomplete, old_reason: Wants to reschedule}
+      3_reschedule: {type_prefilled_from_old: In Person Meeting, new_status: Scheduled, new_type: In Person Meeting, new_tomorrow: true, same_company: true, same_contact: true, new_owner: "{email:sales}"}
+      4_task_pages: {old_task_has_update: false, new_task_has_update: true}
+      5_sales_list: {sees_old: true, sees_new: true}
+  check: flow
+  params: {name: ui_e2e_incomplete_reschedule}
+  merge: keep
+  notes: "Step-by-step versions: FEAT-TASK-001, RULE-TASK-011, RULE-TASK-003."
+  stories: [US-TASK-04]
+
+# ======================================================================= wave 2: cross-feature journeys
+- id: E2E-TEAM-001
+  title: Team journey - Admin adds a salesperson, they work, Admin changes their role
+  area: feature
+  feature: My Team + Companies
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["No user qa.e2e.newuser@nirmaan.test (created and deleted by the journey)"]
+  steps:
+    - "1. Admin: My Team -> Add New CRM User (Sales profile)"
+    - "2. The new user signs in (the test sets a password; a real user gets an email link) and opens Companies"
+    - "3. The new user adds a company from the Add menu; it is theirs"
+    - "4. Admin: My Team -> the member -> Edit -> Designation Estimations User -> Save"
+    - "5. The user signs in again: role is Estimations, Companies sends them to Home"
+  expected:
+    admin:
+      1_admin_creates_user: {user_created: true, profile: "{profile:sales}", crm_profile_row: true, crm_role: "{profile:sales}"}
+      2_new_user_signs_in: {role_in_app: "{profile:sales}", companies_opens: true}
+      3_new_user_adds_company: {saved: true, owner_is_new_user: true}
+      4_admin_changes_role: {profile: "{profile:est_user}", crm_role: "{profile:est_user}"}
+      5_new_role_takes_effect: {role_in_app: "{profile:est_user}", companies_redirects_home: true}
+  check: flow
+  params: {name: ui_e2e_team_onboarding}
+  merge: change
+  after_expected: {admin: "*"}
+  notes: "The merge moves people to Stack's Nirmaan Users (crm_profile) and Stack's login; review this journey's after-run by hand and then fix its after_expected."
+  stories: [US-TEAM-01, US-TEAM-05]
+
+- id: E2E-PKG-001
+  title: Package journey - the package lead receives new work; changing the lead affects only new projects
+  area: feature
+  feature: Packages + Projects + Estimations
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["No package QA-E2E-Pkg"]
+  steps:
+    - "1. Admin: Specialization Management -> Add Package QA-E2E-Pkg, lead QA EstLead"
+    - "2. Sales: new project with that package -> its BOQ row goes to the lead"
+    - "3. Home -> Team Task Allocation: the lead's Active Projects goes up by one"
+    - "4. Admin: edit the package, lead QA EstLeadTwo (a second QA lead login)"
+    - "5. Sales: a second project -> goes to the new lead; the first project's row stays with the old lead"
+    - "6. Team Task Allocation: the new lead's Active Projects goes up; the old lead keeps the first project"
+  expected:
+    admin:
+      1_admin_adds_package: {saved: true, lead: "{email:est_lead}"}
+      2_sales_project_routes_to_lead: {row_assigned_to: "{email:est_lead}"}
+      3_lead_sees_it_on_home: {lead_active_projects_up_by_1: true}
+      4_admin_changes_lead: {lead: "{email:est_lead2}"}
+      5_old_and_new_projects: {old_project_row: "{email:est_lead}", new_project_row: "{email:est_lead2}"}
+      6_new_estimator_sees_it: {new_lead_active_projects_up_by_1: true, old_lead_keeps_first_project: true}
+  check: flow
+  params: {name: ui_e2e_package_routing}
+  merge: keep
+  stories: [US-BOQ-01, US-EST-01]
+
+- id: E2E-BCS-001
+  title: BCS journey - deadline cascade, BOQ and BCS values, margin by role, Won
+  area: feature
+  feature: Projects (BOQ) + Estimations
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-Package with lead qa.estlead"]
+  steps:
+    - "1. Sales: new project with 'Create BCS tasks' ticked -> BOQ and BCS rows"
+    - "2. Sales: Edit Project Details -> deadline +10 days -> 'Yes, update all'"
+    - "3. Lead: BOQ row -> BOQ Submitted, 100"
+    - "4. Lead: BCS row -> Done, 80 (project value stays 100)"
+    - "5. Admin sees 'Profit: 20.0%'; Sales has no Margin tile"
+    - "6. Sales: Project Status -> Won"
+  expected:
+    sales:
+      1_sales_creates_with_bcs: {rows: [BCS, BOQ]}
+      2_sales_moves_deadline: {asked_to_cascade: true, boq_row_deadline_moved: true, bcs_row_deadline_moved: true}
+      3_lead_submits_boq: {project_status: Submitted, project_value: "100"}
+      4_lead_completes_bcs: {bcs_status: Done, bcs_value: 80.0, project_value_unchanged: "100"}
+      5_who_sees_margin: {admin_sees_profit_20: true, sales_sees_margin_tile: false}
+      6_sales_marks_won: {project_status: Won, deal_status: Cold}
+  check: flow
+  params: {name: ui_e2e_bcs_margin}
+  merge: keep
+  stories: [US-BOQ-03, US-EST-02, US-EST-03]
+
+- id: E2E-UNK-001
+  title: Unknown contact journey - log a task before knowing the person, then fix the contact
+  area: feature
+  feature: Tasks + Contacts
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: []
+  steps:
+    - "1. New company with no contacts"
+    - "2. New task for it with contact 'Unknown'"
+    - "3. Task -> Update Status -> Resolve Contact -> new contact -> Save Contact"
+    - "4. Same dialog -> Completed -> Confirm"
+    - "5. A second Unknown task, then a contact added from the Add menu instead: does the task move?"
+    - "6. The company page lists the new contact"
+  expected:
+    sales:
+      1_company_without_contacts: {company_saved: true, contacts: 0}
+      2_task_with_unknown: {saved: true, contact: unknown@nirmaan.app}
+      3_resolve_by_new_contact: {task_contact_is_new: true, contact_saved: true, contact_company: QA-E2E-Unk-Co, contact_owner: "{email:sales}"}
+      4_then_complete: {status: Completed}
+      5_second_unknown_then_add_contact: {task_moved_to_new_contact: false, task_still_unknown: true}
+      6_company_page: {lists_contact_one: true}
+  check: flow
+  params: {name: ui_e2e_unknown_contact}
+  merge: keep
+  notes: "Step 5: adding a contact from the Add menu does not move Unknown tasks (CLAUDE.md is right; the comment in constants/unknownContact.ts about reassign_unknown_tasks is out of date)."
+  stories: [US-TASK-07]
+
+- id: E2E-HOME-001
+  title: Home journey - a task due today appears on Home, is updated there, and leaves the pending list
+  area: feature
+  feature: Home + Tasks
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["QA-Co-Sales with contact QA-Contact"]
+  steps:
+    - "1. New company and contact, then a Call task for today"
+    - "2. Home shows it with an Update button"
+    - "3. Update from Home -> Completed"
+    - "4. The task page has no actions; the task is in the completed list"
+  expected:
+    sales:
+      1_schedule_for_today: {saved: true, status: Scheduled}
+      2_home_lists_it: {home_shows_company_with_update: true}
+      3_update_from_home: {status: Completed}
+      4_lists_after_update: {task_page_has_update: false, in_completed_list: true}
+  check: flow
+  params: {name: ui_e2e_home_tasks}
+  merge: keep
+  stories: [US-TASK-01, US-TASK-03]
+
+- id: E2E-REV-001
+  title: Revision journey - submitted, revision requested, resubmitted; Admin's Project Review follows the status
+  area: feature
+  feature: Projects (BOQ) + Estimations + Home
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-Package with lead qa.estlead"]
+  steps:
+    - "1. Sales: new project -> New; listed in Admin's Project Review tab"
+    - "2. Lead: BOQ Submitted 100 -> Submitted; leaves Project Review"
+    - "3. Lead: Revision Pending -> In-Progress; back in Project Review"
+    - "4. Lead: Revision Submitted 90 -> Submitted, value 90; leaves Project Review"
+    - "5. Status history: hidden from Sales (BOQ.tsx shows it to other roles); Admin sees Revision Pending and Revision Submitted"
+  expected:
+    sales:
+      1_create_and_review_tab: {project_status: New, in_admin_project_review: true}
+      2_first_submission: {project_status: Submitted, project_value: "100", in_admin_project_review: false}
+      3_revision_requested: {project_status: In-Progress, row_status: Revision Pending, in_admin_project_review: true}
+      4_revision_submitted: {project_status: Submitted, project_value: "90", in_admin_project_review: false}
+      5_status_history: {sales_sees_history: false, admin_history_shows_revision_pending: true, admin_history_shows_revision_submitted: true}
+  check: flow
+  params: {name: ui_e2e_revision_cycle}
+  merge: keep
+  stories: [US-EST-02, US-EST-03, US-BOQ-05]
+
+- id: E2E-REN-001
+  title: Rename journey - Admin renames a company Sales is working; project, task and search follow
+  area: feature
+  feature: Companies + Projects + Tasks + Search
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: []
+  steps:
+    - "1. Sales: company, a project and a task for it"
+    - "2. Sales: global search finds the company"
+    - "3. Admin: company page -> rename -> QA-E2E-Ren-New"
+    - "4. Server: project and task point to the new name"
+    - "5. Sales: search finds the new name; the company page lists the project"
+  expected:
+    sales:
+      1_sales_builds_account: {company: true, project: true, task: true}
+      2_search_finds_old_name: {found: true}
+      3_admin_renames: {old_gone: true, new_exists: true}
+      4_links_follow: {project_company: QA-E2E-Ren-New, task_company: QA-E2E-Ren-New}
+      5_sales_finds_new_name: {search_finds_new: true, company_page_lists_project: true}
+  check: flow
+  params: {name: ui_e2e_rename_search}
+  merge: change
+  after_expected: {sales: "*"}
+  notes: "Plan Phase 2 renames linked companies from Stack and blocks renaming them in the CRM; review the after-run."
+  stories: [US-COMP-05, US-SRCH-01]
+
+- id: E2E-DEAL-001
+  title: Deal journey - deal status Hot, remark, BOQ submitted; what the Hot Deals counters really count
+  area: feature
+  feature: Projects (BOQ) + Home + Companies
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: []
+  steps:
+    - "1. Sales: company and project; note the Hot Deals counters"
+    - "2. Project -> Update -> Deal Status Hot: the Hot Deals counters do NOT move (they count Submitted / Negotiation projects)"
+    - "3. Project -> Add Remarks"
+    - "4. Lead submits the BOQ -> project Submitted -> Hot Deals on the company page and on Home go up by one"
+  expected:
+    sales:
+      1_company_and_project: {project: true, company_hot_deals: 0}
+      2_mark_hot: {deal_status: Hot, company_hot_deals_changed: false, home_hot_deals_changed: false}
+      3_add_remark: {saved: true, shown_on_project: true}
+      4_lead_submits_then_counters_move: {company_hot_deals_up_by_1: true, home_hot_deals_up_by_1: true}
+  check: flow
+  params: {name: ui_e2e_deal_followup}
+  merge: keep
+  stories: [US-BOQ-04, US-HOME-01]
