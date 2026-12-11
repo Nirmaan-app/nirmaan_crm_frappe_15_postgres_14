@@ -21,12 +21,14 @@ import { DataTableColumnDef } from './utils/table-filters';
 import { DataTableFacetedFilter } from './data-table-faceted-filter';
 import { DataTableDateFilter } from './data-table-date-filter';
 import { ActiveFiltersDisplay } from './active-filters-display';
+import { Pagination } from "@/components/ui/pagination";
 
 
 // Props for the generic DataTable component
 interface DataTableProps<TData extends Record<string, any>> {
   tableLogic: ReturnType<typeof useDataTableLogic<TData>>;
   isLoading: boolean;
+  isFetching?: boolean; // Server-side mode: a new page/query is loading while old rows are shown
   onRowClick?: (row: Row<TData>) => void;
   renderMobileRow?: (row: Row<TData>) => React.ReactNode;
   globalSearchPlaceholder?: string;
@@ -50,6 +52,7 @@ const MOBILE_ROW_HEIGHT = 100; // Approximate height for mobile cards
 export function DataTable<TData extends Record<string, any>>({
   tableLogic,
   isLoading,
+  isFetching = false,
   onRowClick,
   renderMobileRow,
   globalSearchPlaceholder = "Search...",
@@ -65,7 +68,8 @@ export function DataTable<TData extends Record<string, any>>({
   getRowClassName,
   renderSubComponent,
 }: DataTableProps<TData>) {
-  const { table, globalFilter, setGlobalFilter, resetFilters, hasActiveFilters, filteredRowsCount } = tableLogic;
+  const { table, globalFilter, setGlobalFilter, resetFilters, hasActiveFilters, filteredRowsCount, isServerSide } = tableLogic;
+  const serverPagination = isServerSide ? table.getState().pagination : undefined;
 
   // Ref for the scrollable container (needed for virtualization)
   const parentRef = React.useRef<HTMLDivElement>(null);
@@ -93,6 +97,11 @@ export function DataTable<TData extends Record<string, any>>({
 
   // Get all rows for virtualization
   const { rows } = table.getRowModel();
+
+  // Server-side mode: jump back to the top of the list when the page changes.
+  React.useEffect(() => {
+    if (serverPagination && parentRef.current) parentRef.current.scrollTop = 0;
+  }, [serverPagination?.pageIndex, serverPagination?.pageSize]);
 
   // PERFORMANCE: Row virtualizer - only renders visible rows
   const rowVirtualizer = useVirtualizer({
@@ -320,7 +329,7 @@ export function DataTable<TData extends Record<string, any>>({
             </div>
 
             {/* Table Body - VIRTUALIZED */}
-            <div className="md:space-y-0">
+            <div className={cn("md:space-y-0 transition-opacity", isFetching && !isLoading && "opacity-60")}>
               {/* Loading skeleton */}
               {isLoading && Array.from({ length: 5 }).map((_, i) => (
                 <Skeleton key={i} className="h-14 w-full rounded mb-3 md:mb-0" />
@@ -449,6 +458,20 @@ export function DataTable<TData extends Record<string, any>>({
           </div>
         </div>
       </div>
+
+      {/* Pagination footer - server-side mode only */}
+      {serverPagination && (
+        <Pagination
+          className="pt-3 mt-2 border-t border-border/60 flex-shrink-0"
+          pageIndex={serverPagination.pageIndex}
+          pageSize={serverPagination.pageSize}
+          totalCount={filteredRowsCount}
+          onPageChange={(pageIndex) => table.setPageIndex(pageIndex)}
+          onPageSizeChange={(pageSize) => table.setPagination({ pageIndex: 0, pageSize })}
+          isLoading={isLoading}
+          isFetching={isFetching}
+        />
+      )}
     </div>
   );
 }

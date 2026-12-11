@@ -1,16 +1,17 @@
 
 
 // src/pages/BOQS/BoqTableView.tsx
-import React, { useMemo, useEffect, useState } from 'react';
+import React, { useMemo, useEffect, useState, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Row, ColumnFiltersState } from '@tanstack/react-table';
-import { useFrappeGetDocList } from 'frappe-react-sdk';
 
 // Core reusable DataTable components and hooks
 import { DataTable } from '@/components/table/data-table';
 import { useDataTableLogic } from '@/components/table/hooks/useDataTableLogic';
 import { DataTableColumnDef } from '@/components/table/utils/table-filters';
-import { DataTableExportButton } from '@/components/table/data-table-export-button';
+import { DataTableServerExportButton } from '@/components/table/data-table-server-export-button';
+import { useServerTableState } from '@/components/table/hooks/useServerTableState';
+import { useServerList, useServerFilterOptions } from '@/components/table/hooks/useServerList';
 
 // Project-specific hooks and utilities
 import { useStatusStyles } from '@/hooks/useStatusStyles';
@@ -53,14 +54,15 @@ interface BOQ {
     deal_status?: string;
     client_deal_status?: string;
     creation: string;
+    // Computed by the backend (nirmaan_crm.api.projects_list)
+    project_value?: number | null; // Sum of BOQ-type estimations, else boq_value
+    contact_name?: string | null;
 }
 
-interface ProjectEstimationValueRow {
-    parent_project?: string;
-    document_type?: string;
-    value?: number;
-    status?: string;
-}
+const PROJECT_LIST_API = 'nirmaan_crm.api.projects_list.get_projects_list';
+const PROJECT_FILTER_OPTIONS_API = 'nirmaan_crm.api.projects_list.get_project_filter_options';
+
+type ProjectFilterOptionsResponse = Record<'company' | 'boq_status' | 'deal_status' | 'assigned_sales', string[]>;
 
 const formatChipValues = (values: string[]): string => {
     if (values.length === 0) return '';
@@ -146,259 +148,72 @@ export const BoqTableView = ({
     const showAssignedSalesColumn = role !== "Nirmaan Sales User Profile"
 
 
-    // --- Data Fetching for all BOQs ---
-    // Scoped views get their own SWR key so they don't overwrite the full /boqs cache
-    const { data: boqs, isLoading: isBoqsLoading, error } = useFrappeGetDocList<BOQ>('CRM BOQ', {
-        fields: ["*"],
-        filters: statusScope ? [["boq_status", "in", statusScope]] : undefined,
-        limit: 0,
-        orderBy: { field: 'modified', order: 'desc' },
-    }, statusScope ? `all-boqs-scoped-${JSON.stringify(statusScope)}` : "all-boqs-all-view");
-
-    // Aggregate BOQ-only values from child estimations for "Project Value" column.
-    // The `status` field is also fetched here to power the BOQ/BCS estimation-status filters
-    // in the toolbar — one fetch serves both concerns.
-    const { data: estimationValues, isLoading: estimationValuesLoading } = useFrappeGetDocList<ProjectEstimationValueRow>('CRM Project Estimation', {
-        fields: ["parent_project", "document_type", "value", "status"],
-        limit: 0,
-    }, "all-project-estimation-values");
-
-    // Fetch CRM Contacts for name resolution in export
-    const { data: contactsData } = useFrappeGetDocList('CRM Contacts', {
-        fields: ["name", "first_name", "last_name"],
-        limit: 0
-    }, "all-contacts-for-export");
-
-    const contactMap = useMemo(() => {
-        const map = new Map<string, string>();
-        (contactsData || []).forEach(c => {
-            const fullName = `${c.first_name || ''} ${c.last_name || ''}`.trim();
-            if (fullName) map.set(c.name, fullName);
-        });
-        return map;
-    }, [contactsData]);
-
-    const { projectValueById, hasProjectBoqEntries } = useMemo(() => {
-        const valueMap = new Map<string, number>();
-        const hasEntries = new Set<string>();
-
-        (estimationValues || []).forEach((row) => {
-            const projectId = row.parent_project;
-            if (!projectId) return;
-
-            const type = (row.document_type || "").trim().toUpperCase();
-            if (type !== "BOQ") return;
-
-            const value = Number(row.value) || 0;
-            hasEntries.add(projectId);
-            valueMap.set(projectId, (valueMap.get(projectId) || 0) + value);
-        });
-
-        return { projectValueById: valueMap, hasProjectBoqEntries: hasEntries };
-    }, [estimationValues]);
-
-    // Index estimation statuses by project for the toolbar BOQ/BCS status filters.
-    // Each project maps to two status sets (one per document_type), populated only
-    // from rows that carry a non-empty status.
-    const estimationsByProject = useMemo(() => {
-        const map = new Map<string, { boq: Set<string>; bcs: Set<string> }>();
-        (estimationValues || []).forEach((row) => {
-            if (!row.parent_project || !row.status) return;
-            const type = (row.document_type || "").trim().toUpperCase();
-            if (type !== 'BOQ' && type !== 'BCS') return;
-            const bucket = map.get(row.parent_project) ?? { boq: new Set<string>(), bcs: new Set<string>() };
-            if (type === 'BOQ') bucket.boq.add(row.status);
-            else bucket.bcs.add(row.status);
-            map.set(row.parent_project, bucket);
-        });
-        return map;
-    }, [estimationValues]);
-
     // Toolbar filter state — independent multi-selects for BOQ-type and BCS-type
-    // estimation statuses. Combined with OR semantics in `filteredBoqs` below.
+    // estimation statuses, combined with OR semantics by the backend.
     const [selectedBoqStatuses, setSelectedBoqStatuses] = useState<string[]>([]);
     const [selectedBcsStatuses, setSelectedBcsStatuses] = useState<string[]>([]);
     const hasEstimationFilter = selectedBoqStatuses.length > 0 || selectedBcsStatuses.length > 0;
 
-    // Pre-filter the BOQ list before it reaches `useDataTableLogic`. Sits outside
-    // TanStack's column-filter pipeline (which does AND across columns) so we can
-    // express OR cross-filter combination cleanly.
-    const filteredBoqs = useMemo<BOQ[]>(() => {
-        if (!boqs) return [];
-        if (!hasEstimationFilter) return boqs;
-        const boqSet = new Set(selectedBoqStatuses);
-        const bcsSet = new Set(selectedBcsStatuses);
+    // --- Server-side data: search, filters, sorting and pagination run in the backend ---
+    // The status scope and estimation filters live outside the table, so they are passed
+    // as extra query params (changing them also goes back to page 1).
+    const serverState = useServerTableState({
+        initialSorting: [{ id: 'modified', desc: true }],
+        extraQueryParams: {
+            status_scope: statusScope,
+            boq_estimation_statuses: selectedBoqStatuses,
+            bcs_estimation_statuses: selectedBcsStatuses,
+        },
+    });
 
-        return boqs.filter(boq => {
-            const links = estimationsByProject.get(boq.name);
-            if (!links) return false; // hide projects with zero estimations
-            const matchesBoq = boqSet.size > 0 && [...links.boq].some(s => boqSet.has(s));
-            const matchesBcs = bcsSet.size > 0 && [...links.bcs].some(s => bcsSet.has(s));
-            return matchesBoq || matchesBcs; // OR across filters; ANY within each
-        });
-    }, [boqs, estimationsByProject, hasEstimationFilter, selectedBoqStatuses, selectedBcsStatuses]);
+    // Cache keys start with "all-boqs-" so existing create/update flows (mutate on that prefix) refresh the table.
+    const {
+        rows: boqs,
+        totalCount,
+        isLoading: isBoqsLoading,
+        isFetching,
+        error,
+        fetchAllRows: fetchAllProjectsForExport,
+    } = useServerList<BOQ>({
+        method: PROJECT_LIST_API,
+        params: serverState.queryParams,
+        cacheKeyPrefix: 'all-boqs',
+    });
+    const fetchAllProjectIds = useCallback(
+        async () => (await fetchAllProjectsForExport()).map(project => project.name),
+        [fetchAllProjectsForExport]
+    );
 
-    const getProjectValue = (row: BOQ): number | undefined => {
-        if (hasProjectBoqEntries.has(row.name)) {
-            return projectValueById.get(row.name) ?? 0;
-        }
+    const getProjectValue = (row: BOQ): number | undefined => row.project_value ?? undefined;
 
-        if (row.boq_value !== undefined && row.boq_value !== null && !Number.isNaN(Number(row.boq_value))) {
-            return Number(row.boq_value);
-        }
+    // --- Filter options: distinct values across all (scoped) projects, from the backend ---
+    const filterOptions = useServerFilterOptions<ProjectFilterOptionsResponse>(
+        PROJECT_FILTER_OPTIONS_API,
+        `all-boqs-filter-options-${JSON.stringify(statusScope ?? [])}`,
+        statusScope ? { status_scope: JSON.stringify(statusScope) } : undefined
+    );
 
-        return undefined;
-    };
+    const companyOptions = useMemo(
+        () => (filterOptions?.company || []).map(c => ({ id: c, label: c, value: c })),
+        [filterOptions]
+    );
+    const statusOptions = useMemo(
+        () => (filterOptions?.boq_status || []).map(s => ({ label: s, value: s })),
+        [filterOptions]
+    );
+    const dealStatusOptions = useMemo(
+        () => (filterOptions?.deal_status || []).map(s => ({ label: s, value: s })),
+        [filterOptions]
+    );
+    // As before: only salespeople whose full name is known appear in the Sales filter.
+    const salespersonOptions = useMemo(
+        () => (filterOptions?.assigned_sales || []).flatMap(email => {
+            const fullName = getUserFullNameByEmail(email);
+            return fullName ? [{ id: email, label: fullName, value: email }] : [];
+        }),
+        [filterOptions, getUserFullNameByEmail]
+    );
 
-
-    // --- Memoized Filter Options (derived from the fetched `boqs` data) ---
-
-    const companyOptions = useMemo(() => {
-        if (!boqs) return [];
-        const companies = new Map<string, string>();
-        boqs.forEach(boq => {
-            if (boq.company) companies.set(boq.company, boq.company);
-        });
-        return Array.from(companies.entries()).map(([id, name]) => ({ id, label: name, value: id }));
-    }, [boqs]);
-
-    const statusOptions = useMemo(() => {
-        if (!boqs) return [];
-        const Statuses = new Set<string>();
-        boqs.forEach(boq => boq.boq_status && Statuses.add(boq.boq_status));
-        return Array.from(Statuses).sort().map(status => ({
-            label: status,
-            value: status
-        }));
-    }, [boqs]);
-
-    // NEW: Options for Sub-Status Faceted Filter
-    const subStatusOptions = useMemo(() => {
-        if (!boqs) return [];
-        const subStatuses = new Set<string>();
-        boqs.forEach(boq => boq.boq_sub_status && subStatuses.add(boq.boq_sub_status));
-        return Array.from(subStatuses).sort().map(status => ({
-            label: status,
-            value: status
-        }));
-    }, [boqs]);
-
-
-    const projectNamesOptions = useMemo(() => {
-        if (!boqs) return [];
-        const projectNames = new Set<string>();
-        boqs.forEach(boq => boq.boq_name && projectNames.add(boq.boq_name));
-        return Array.from(projectNames).sort().map(name => ({ label: name, value: name }));
-    }, [boqs]);
-
-    // NEW: Options for Deal Status Faceted Filter
-    const dealStatusOptions = useMemo(() => {
-        if (!boqs) return [];
-        const dealStatuses = new Set<string>();
-        boqs.forEach(boq => boq.deal_status && dealStatuses.add(boq.deal_status));
-        return Array.from(dealStatuses).sort().map(status => ({
-            label: status,
-            value: status
-        }));
-    }, [boqs]);
-    const salespersonOptions = useMemo(() => {
-        if (!boqs) return [];
-        const salespersons = new Map<string, string>();
-        boqs.forEach(boq => {
-            if (boq.assigned_sales) {
-                const fullName = getUserFullNameByEmail(boq.assigned_sales);
-                if (fullName) {
-                    salespersons.set(boq.assigned_sales, fullName);
-                }
-            }
-        });
-        return Array.from(salespersons.entries()).map(([email, name]) => ({ id: email, label: name, value: email }));
-    }, [boqs, usersLoading, getUserFullNameByEmail]);
-
-
-    // // --- Column Definitions for the DataTable ---
-    // const columns = useMemo<DataTableColumnDef<BOQ>[]>(() => [
-    //     {
-    //         accessorKey: "boq_name",
-    //         meta: { title: "Project Name",enableSorting: true },
-    //         cell: ({ row }) => (
-    //             <Link to={`/boqs/boq?id=${row.original.name}&statusTab=${activeTabStatus}`} className="text-primary font-semibold hover:underline text-left">
-    //                 {row.original.boq_name}
-    //             </Link>
-    //         ),
-
-    //     },
-    //     {
-    //         accessorKey: "company",
-    //         meta: { title: "Company Name", filterVariant: 'select', enableSorting: true, filterOptions: companyOptions },
-    //         cell: ({ row }) => <span className="text-left">{row.original.company || '--'}</span>,
-    //         filterFn: 'faceted', // Uses the 'facetedFilterFn' registered in useDataTableLogic
-    //         enableSorting: true,
-
-    //     },
-    //     {
-    //         accessorKey: "boq_status", // This column is ALWAYS defined and visible
-    //         meta: { title: "Status", filterVariant: 'select', enableSorting: true, filterOptions: statusOptions },
-    //         cell: ({ row }) => (
-    //             <span className={`text-xs font-semibold px-3 py-1 rounded-full ${getBoqStatusClass(row.original.boq_status)}`}>
-    //                 {row.original.boq_status}
-    //             </span>
-    //         ),
-    //         filterFn: 'faceted', // Uses the 'facetedFilterFn' registered in useDataTableLogic
-    //         enableSorting: true,
-
-    //     },
-    //     {
-    //         accessorKey: "boq_sub_status", // Filter for sub_status
-    //         meta: { title: "Sub-Status", filterVariant: 'select', enableSorting: true, filterOptions: subStatusOptions }, // Using NEW subStatusOptions
-    //         cell: ({ row }) => (
-    //             row.original.boq_sub_status ? (
-    //                 <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${getBoqStatusClass(row.original.boq_sub_status)}`}>
-    //                     {row.original.boq_sub_status}
-    //                 </span>
-    //             ) : '--'
-    //         ),
-    //         filterFn: 'faceted', // Uses the 'facetedFilterFn' registered in useDataTableLogic
-    //         enableSorting: true,
-
-    //     },
-    //     // If 'deal_status' is a real field, add it here:
-    //     // {
-    //     //     accessorKey: "deal_status",
-    //     //     meta: { title: "Deal Status", filterVariant: 'select', enableSorting: true, filterOptions: dealStatusOptions },
-    //     //     cell: ({ row }) => <span className="text-left">{row.original.deal_status || '--'}</span>,
-    //     //     enableSorting: true,
-    //     //     filterFn: 'faceted',
-    //     // },
-    //     {
-    //         accessorKey: "modified",
-    //         meta: { title: "Last Updated", filterVariant: 'date', enableSorting: true },
-    //         cell: ({ row }) => (
-    //             <span className="text-sm text-muted-foreground">
-    //                 {formatDateWithOrdinal(new Date(row.original.modified), 'dd-MMM-yyyy')}
-    //             </span>
-    //         ),
-    //         enableSorting: true,
-    //         filterFn: 'dateRange', // Uses the 'dateRangeFilterFn' registered in useDataTableLogic
-    //     },
-    //     {
-    //         accessorKey: "deal_status", // Filter for sub_status
-    //         meta: { title: "Deal Status", filterVariant: 'select', enableSorting: true, filterOptions: dealStatusOptions }, // Using NEW subStatusOptions
-    //         cell: ({ row }) => (
-    //             row.original.deal_status ? (
-    //                 <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${getBoqStatusClass(row.original.deal_status)}`}>
-    //                     {row.original.deal_status}
-    //                 </span>
-    //             ) : '--'
-    //         ),
-    //         filterFn: 'faceted', // Uses the 'facetedFilterFn' registered in useDataTableLogic
-    //         enableSorting: true,
-
-    //     },
-
-    // ], [boqs, companyOptions, projectNamesOptions, statusOptions,dealStatusOptions, subStatusOptions, getBoqStatusClass]); // Added subStatusOptions to dependencies
-
-    // --- Column Definitions for the DataTable ---
     const columns = useMemo<DataTableColumnDef<BOQ>[]>(() => {
         const baseColumns: DataTableColumnDef<BOQ>[] = [
             {
@@ -570,10 +385,7 @@ export const BoqTableView = ({
 
         return baseColumns;
 
-    }, [boqs, companyOptions, showAssignedSalesColumn, projectNamesOptions, statusOptions, dealStatusOptions, subStatusOptions, getBoqStatusClass, isStandalonePage, navigate, onBoqSelect, hasProjectBoqEntries, projectValueById]);
-
-
-    if (error) return <div className="text-red-500">Error loading BOQs.</div>;
+    }, [companyOptions, showAssignedSalesColumn, statusOptions, dealStatusOptions, salespersonOptions, getUserFullNameByEmail, getBoqStatusClass, isStandalonePage, navigate, onBoqSelect]);
 
 
     // --- Dynamic Filters & Visibility passed to useDataTableLogic ---
@@ -589,26 +401,12 @@ export const BoqTableView = ({
 
     // --- Initialize `useDataTableLogic` Hook ---
     const tableLogic = useDataTableLogic<BOQ>({
-        data: filteredBoqs, // pre-filtered by the BOQ/BCS estimation toolbar filters
+        data: boqs, // current page, already searched/filtered/sorted by the backend
         columns: columns, // ALL column definitions (visibility handled separately)
-        initialSorting: [{ id: 'modified', desc: true }], // Default sort order
-        initialColumnFilters: initialColumnFilters, // Pass initial filter state
-        initialColumnVisibility: initialColumnVisibility, // Pass 
-        customGlobalFilterFn: [
-            'boq_name',
-            'company',
-            'boq_status',
-            'owner',
-            'salesperson',
-            'assigned_sales',
-            'contact',
-            'city',
-            'remarks'
-        ],
-
-        // initial column visibility
-        // globalFilterFn will be `defaultGlobalFilterFn` from useDataTableLogic itself,
-        // which should now be robust enough.
+        initialColumnFilters: initialColumnFilters,
+        initialColumnVisibility: initialColumnVisibility,
+        serverSide: { state: serverState, totalCount },
+        getRowId: (project) => project.name, // keeps expanded rows attached to their project
     });
 
     // --- Effect for Dynamic Synchronization ---
@@ -657,7 +455,7 @@ export const BoqTableView = ({
             accessorKey: "contact",
             meta: {
                 exportHeaderName: "Contact Person",
-                exportValue: (row) => row.contact ? (contactMap.get(row.contact) || row.contact) : ''
+                exportValue: (row) => row.contact ? (row.contact_name || row.contact) : ''
             }
         },
         { accessorKey: "boq_size", meta: { exportHeaderName: "Carpet Area" } },
@@ -701,7 +499,7 @@ export const BoqTableView = ({
         { accessorKey: "modified", meta: { exportHeaderName: "Last Modified" } },
         { accessorKey: "boq_link", meta: { exportHeaderName: "BOQ Link" } },
         { accessorKey: "remarks", meta: { exportHeaderName: "Remarks" } },
-    ]), [getUserFullNameByEmail, contactMap, hasProjectBoqEntries, projectValueById]);
+    ]), [getUserFullNameByEmail]);
 
 
     // ... (after tableLogic declaration)
@@ -737,10 +535,13 @@ export const BoqTableView = ({
     // NEW: Calculate gridColsClass dynamically based on visible columns
 
 
+    if (error) return <div className="text-red-500">Error loading BOQs.</div>;
+
     return (
         <DataTable
             tableLogic={tableLogic}
-            isLoading={isBoqsLoading || usersLoading || estimationValuesLoading}
+            isLoading={isBoqsLoading || usersLoading}
+            isFetching={isFetching}
             // onRowClick={(row) => {
             //     if (isStandalonePage) {
             //         navigate(`/boqs/boq?id=${row.original.name}`); // Direct navigation for standalone page
@@ -796,16 +597,17 @@ export const BoqTableView = ({
                     )}
                 </div>
             )}
-            renderToolbarActions={(filteredData) => (
+            renderToolbarActions={() => (
                 <div className="flex items-center gap-2">
-                    <DataTableExportButton
-                        data={filteredData}
+                    <DataTableServerExportButton
+                        fetchAllRows={fetchAllProjectsForExport}
                         columns={boqExportFields}
                         fileName="Projects_List_Export"
                         label="Export Projects List"
                         className="md:w-48 justify-center"
+                        disabled={totalCount === 0}
                     />
-                    <BoqBcsTaskExport projectIds={filteredData.map(b => b.name)} className="md:w-48 justify-center" />
+                    <BoqBcsTaskExport fetchProjectIds={fetchAllProjectIds} className="md:w-48 justify-center" />
                 </div>
             )}
             renderSubComponent={(row) => {
