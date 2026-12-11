@@ -1,0 +1,8236 @@
+{
+ "meta": {
+  "env": "before",
+  "base_url": "http://127.0.0.1:8001",
+  "started": "20261211-180255",
+  "count": 374,
+  "summary": {
+   "pass": 352,
+   "fail": 0,
+   "error": 0,
+   "manual": 22
+  }
+ },
+ "results": [
+  {
+   "case_id": "LOGIN-001",
+   "role": "admin",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Each role signs in through the login form and lands on CRM Home",
+   "expected": {
+    "route": "/",
+    "role_in_storage": true
+   },
+   "observed": {
+    "route": "/",
+    "role_in_storage": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-001",
+   "role": "sales",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Each role signs in through the login form and lands on CRM Home",
+   "expected": {
+    "route": "/",
+    "role_in_storage": true
+   },
+   "observed": {
+    "route": "/",
+    "role_in_storage": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-001",
+   "role": "est_user",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Each role signs in through the login form and lands on CRM Home",
+   "expected": {
+    "route": "/",
+    "role_in_storage": true
+   },
+   "observed": {
+    "route": "/",
+    "role_in_storage": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-001",
+   "role": "est_lead",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Each role signs in through the login form and lands on CRM Home",
+   "expected": {
+    "route": "/",
+    "role_in_storage": true
+   },
+   "observed": {
+    "route": "/",
+    "role_in_storage": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-002",
+   "role": "sales",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Wrong password shows an error and stays on the login page",
+   "expected": {
+    "route": "/login",
+    "error_shown": true
+   },
+   "observed": {
+    "route": "/login",
+    "error_shown": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-003",
+   "role": "anon",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Deep links while logged out go to the login page",
+   "expected": "redirect:/login",
+   "observed": "redirect:/login",
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-004",
+   "role": "anon",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "My Team deep link while logged out goes to the login page",
+   "expected": "redirect:/login",
+   "observed": "redirect:/login",
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-005",
+   "role": "sales",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Log out from the user menu clears the session and local data",
+   "expected": {
+    "route": "/login",
+    "storage_cleared": true,
+    "deep_link_after_logout": "/login"
+   },
+   "observed": {
+    "route": "/login",
+    "storage_cleared": true,
+    "deep_link_after_logout": "/login"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-005",
+   "role": "admin",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Log out from the user menu clears the session and local data",
+   "expected": {
+    "route": "/login",
+    "storage_cleared": true,
+    "deep_link_after_logout": "/login"
+   },
+   "observed": {
+    "route": "/login",
+    "storage_cleared": true,
+    "deep_link_after_logout": "/login"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "LOGIN-006",
+   "role": "anon",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "review",
+   "title": "Forgot-password page sends a reset link",
+   "expected": "toast shown, back on /login",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "LOGIN-007",
+   "role": "norole",
+   "suite": "LOGIN",
+   "area": "login",
+   "feature": "Login",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "change",
+   "title": "A login without a CRM profile sees an empty CRM (no menu, no tabs)",
+   "expected": [],
+   "observed": [],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home page opens for every role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-001",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home page opens for every role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-001",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home page opens for every role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-001",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home page opens for every role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-001",
+   "role": "norole",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home page opens for every role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-002",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-002",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-002",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-002",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-002",
+   "role": "norole",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-003",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company detail page is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-003",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company detail page is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-003",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company detail page is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-003",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company detail page is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-004",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Contact list is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-004",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Contact list is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-004",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Contact list is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-004",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Contact list is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-005",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Contact detail page is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-005",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Contact detail page is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-005",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Contact detail page is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-005",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Contact detail page is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-006",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Projects list opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-006",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Projects list opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-006",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Projects list opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-006",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Projects list opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-007",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project detail page opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-007",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project detail page opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-007",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project detail page opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-007",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project detail page opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-008",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Tasks pages open for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-008",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Tasks pages open for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-008",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Tasks pages open for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-008",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Tasks pages open for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-009",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Task list variants (all / pending / completed) open for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-009",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Task list variants (all / pending / completed) open for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-009",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Task list variants (all / pending / completed) open for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-009",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Task list variants (all / pending / completed) open for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-010",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Task detail page opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-010",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Task detail page opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-010",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Task detail page opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-010",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Task detail page opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-011",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Calendar",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Calendar opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-011",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Calendar",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Calendar opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-011",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Calendar",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Calendar opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-011",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Calendar",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Calendar opens for every CRM role",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-012",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Reports are for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-012",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Reports are for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-012",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Reports are for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-012",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Reports are for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-013",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales cohort report page is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-013",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales cohort report page is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-013",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales cohort report page is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-013",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales cohort report page is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-014",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Flow report page is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-014",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Flow report page is for Admin and Sales only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-014",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Flow report page is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-014",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Flow report page is for Admin and Sales only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-015",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Settings",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Settings page is Admin only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-015",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Settings",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Settings page is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-015",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Settings",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Settings page is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-015",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Settings",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Settings page is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-016",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "My Team is Admin only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-016",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "My Team is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-016",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "My Team is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-016",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "My Team is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-016",
+   "role": "norole",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "My Team is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-017",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Package (specialization) management is Admin only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-017",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Package (specialization) management is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-017",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Package (specialization) management is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-017",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Package (specialization) management is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-018",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Team member detail page is Admin only",
+   "expected": "allowed",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-018",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Team member detail page is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-018",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Team member detail page is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-018",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Team member detail page is Admin only",
+   "expected": "redirect:/",
+   "observed": "redirect:/",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-ROUTE-019",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Settings",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "review",
+   "title": "First page load after login, before the role is stored, lets Sales into /settings",
+   "expected": "*",
+   "observed": "allowed",
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-NAV-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sidebar menu items per role (desktop)",
+   "expected": [
+    "Home",
+    "My Team",
+    "Company",
+    "Contact",
+    "Projects",
+    "Tasks"
+   ],
+   "observed": [
+    "Home",
+    "My Team",
+    "Company",
+    "Contact",
+    "Projects",
+    "Tasks"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-NAV-001",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sidebar menu items per role (desktop)",
+   "expected": [
+    "Home",
+    "Company",
+    "Contact",
+    "Projects",
+    "Tasks"
+   ],
+   "observed": [
+    "Home",
+    "Company",
+    "Contact",
+    "Projects",
+    "Tasks"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-NAV-001",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sidebar menu items per role (desktop)",
+   "expected": [
+    "Home",
+    "Projects",
+    "Tasks"
+   ],
+   "observed": [
+    "Home",
+    "Projects",
+    "Tasks"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-NAV-001",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sidebar menu items per role (desktop)",
+   "expected": [
+    "Home",
+    "Projects",
+    "Tasks"
+   ],
+   "observed": [
+    "Home",
+    "Projects",
+    "Tasks"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-NAV-001",
+   "role": "norole",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sidebar menu items per role (desktop)",
+   "expected": [],
+   "observed": [],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home tabs per role",
+   "expected": [
+    "Sales Review",
+    "Estimations Review",
+    "BOQ/BCS Review",
+    "Project Review"
+   ],
+   "observed": [
+    "Sales Review",
+    "Estimations Review",
+    "BOQ/BCS Review",
+    "Project Review"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-001",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home tabs per role",
+   "expected": [
+    "Sales Review"
+   ],
+   "observed": [
+    "Sales Review"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-001",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home tabs per role",
+   "expected": [
+    "Estimations Review",
+    "BOQ/BCS Review"
+   ],
+   "observed": [
+    "Estimations Review",
+    "BOQ/BCS Review"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-001",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home tabs per role",
+   "expected": [
+    "Estimations Review",
+    "BOQ/BCS Review"
+   ],
+   "observed": [
+    "Estimations Review",
+    "BOQ/BCS Review"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-001",
+   "role": "norole",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Home tabs per role",
+   "expected": [],
+   "observed": [],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-002",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Home header buttons (Reports for Admin/Sales, Calendar for all)",
+   "expected": {
+    "Reports": true,
+    "Calendar": true
+   },
+   "observed": {
+    "Reports": true,
+    "Calendar": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-002",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Home header buttons (Reports for Admin/Sales, Calendar for all)",
+   "expected": {
+    "Reports": true,
+    "Calendar": true
+   },
+   "observed": {
+    "Reports": true,
+    "Calendar": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-002",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Home header buttons (Reports for Admin/Sales, Calendar for all)",
+   "expected": {
+    "Reports": false,
+    "Calendar": true
+   },
+   "observed": {
+    "Reports": false,
+    "Calendar": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-002",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Home header buttons (Reports for Admin/Sales, Calendar for all)",
+   "expected": {
+    "Reports": false,
+    "Calendar": true
+   },
+   "observed": {
+    "Reports": false,
+    "Calendar": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-003",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Admin Sales Review shows team sections; Sales sees own pending tasks",
+   "expected": {
+    "Sales Performance": true,
+    "Exception Report for Companies": true,
+    "Sales Tasks": true,
+    "Pending Tasks": false
+   },
+   "observed": {
+    "Sales Performance": true,
+    "Exception Report for Companies": true,
+    "Sales Tasks": true,
+    "Pending Tasks": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-003",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Admin Sales Review shows team sections; Sales sees own pending tasks",
+   "expected": {
+    "Sales Performance": false,
+    "Exception Report for Companies": false,
+    "Sales Tasks": false,
+    "Pending Tasks": true
+   },
+   "observed": {
+    "Sales Performance": false,
+    "Exception Report for Companies": false,
+    "Sales Tasks": false,
+    "Pending Tasks": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-004",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimations Review banner differs for lead and user",
+   "expected": {
+    "Team Task Allocation Overview": true,
+    "My Task Overview": false
+   },
+   "observed": {
+    "Team Task Allocation Overview": true,
+    "My Task Overview": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-004",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimations Review banner differs for lead and user",
+   "expected": {
+    "Team Task Allocation Overview": false,
+    "My Task Overview": true
+   },
+   "observed": {
+    "Team Task Allocation Overview": false,
+    "My Task Overview": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-HOME-004",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimations Review banner differs for lead and user",
+   "expected": {
+    "Team Task Allocation Overview": true,
+    "My Task Overview": false
+   },
+   "observed": {
+    "Team Task Allocation Overview": true,
+    "My Task Overview": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Add (+) button options on Home per role",
+   "expected": [
+    "Add New Company",
+    "Add New Contact",
+    "Add New Project",
+    "Add New Task"
+   ],
+   "observed": [
+    "Add New Company",
+    "Add New Contact",
+    "Add New Project",
+    "Add New Task"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-001",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Add (+) button options on Home per role",
+   "expected": [
+    "Add New Company",
+    "Add New Contact",
+    "Add New Project",
+    "Add New Task"
+   ],
+   "observed": [
+    "Add New Company",
+    "Add New Contact",
+    "Add New Project",
+    "Add New Task"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-001",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Add (+) button options on Home per role",
+   "expected": [
+    "Add New Project"
+   ],
+   "observed": [
+    "Add New Project"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-001",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Add (+) button options on Home per role",
+   "expected": [
+    "Add New Project"
+   ],
+   "observed": [
+    "Add New Project"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-002",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Add (+) button on a company page offers project, contact and task",
+   "expected": [
+    "Add New Contact",
+    "Add New Project",
+    "Add New Task"
+   ],
+   "observed": [
+    "Add New Contact",
+    "Add New Project",
+    "Add New Task"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-002",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Add (+) button on a company page offers project, contact and task",
+   "expected": [
+    "Add New Contact",
+    "Add New Project",
+    "Add New Task"
+   ],
+   "observed": [
+    "Add New Contact",
+    "Add New Project",
+    "Add New Task"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-003",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Add (+) button on a project page offers a follow-up task",
+   "expected": [
+    "Add Follow-up Task"
+   ],
+   "observed": [
+    "Add Follow-up Task"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-003",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Add (+) button on a project page offers a follow-up task",
+   "expected": [
+    "Add Follow-up Task"
+   ],
+   "observed": [
+    "Add Follow-up Task"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-003",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Add (+) button on a project page offers a follow-up task",
+   "expected": [
+    "Add Follow-up Task"
+   ],
+   "observed": [
+    "Add Follow-up Task"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-FAB-003",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Add (+) button on a project page offers a follow-up task",
+   "expected": [
+    "Add Follow-up Task"
+   ],
+   "observed": [
+    "Add Follow-up Task"
+   ],
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-TASKNEW-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New task opens the right dialog for the role",
+   "expected": {
+    "dialog": "Select Task Profile"
+   },
+   "observed": {
+    "dialog": "Select Task Profile"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-TASKNEW-001",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New task opens the right dialog for the role",
+   "expected": {
+    "dialog": "Add New Task"
+   },
+   "observed": {
+    "dialog": "Add New Task"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-TASKNEW-001",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New task opens the right dialog for the role",
+   "expected": {
+    "dialog": "Add New Estimation Task"
+   },
+   "observed": {
+    "dialog": "Add New Estimation Task"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-TASKNEW-001",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New task opens the right dialog for the role",
+   "expected": {
+    "dialog": "Add New Estimation Task"
+   },
+   "observed": {
+    "dialog": "Add New Estimation Task"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-TASKNEW-002",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Only Admin can pick the salesperson on a new sales task",
+   "expected": {
+    "dialog": "Add New Task",
+    "Sales Person:": true
+   },
+   "observed": {
+    "dialog": "Add New Task",
+    "Sales Person:": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-TASKNEW-002",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Only Admin can pick the salesperson on a new sales task",
+   "expected": {
+    "dialog": "Add New Task",
+    "Sales Person:": false
+   },
+   "observed": {
+    "dialog": "Add New Task",
+    "Sales Person:": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project detail controls per role",
+   "expected": {
+    "Project Status": true,
+    "Edit Project Details": true,
+    "DEAL STATUS:": true,
+    "Project Status Update History": true,
+    "Margin": true,
+    "Total BOQ Value": true
+   },
+   "observed": {
+    "Project Status": true,
+    "Edit Project Details": true,
+    "DEAL STATUS:": true,
+    "Project Status Update History": true,
+    "Margin": true,
+    "Total BOQ Value": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-001",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project detail controls per role",
+   "expected": {
+    "Project Status": true,
+    "Edit Project Details": true,
+    "DEAL STATUS:": true,
+    "Project Status Update History": false,
+    "Margin": false,
+    "Total BOQ Value": true
+   },
+   "observed": {
+    "Project Status": true,
+    "Edit Project Details": true,
+    "DEAL STATUS:": true,
+    "Project Status Update History": false,
+    "Margin": false,
+    "Total BOQ Value": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-001",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project detail controls per role",
+   "expected": {
+    "Project Status": false,
+    "Edit Project Details": true,
+    "DEAL STATUS:": false,
+    "Project Status Update History": true,
+    "Margin": true,
+    "Total BOQ Value": true
+   },
+   "observed": {
+    "Project Status": false,
+    "Edit Project Details": true,
+    "DEAL STATUS:": false,
+    "Project Status Update History": true,
+    "Margin": true,
+    "Total BOQ Value": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-001",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project detail controls per role",
+   "expected": {
+    "Project Status": true,
+    "Edit Project Details": true,
+    "DEAL STATUS:": false,
+    "Project Status Update History": true,
+    "Margin": true,
+    "Total BOQ Value": true
+   },
+   "observed": {
+    "Project Status": true,
+    "Edit Project Details": true,
+    "DEAL STATUS:": false,
+    "Project Status Update History": true,
+    "Margin": true,
+    "Total BOQ Value": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-002",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales tasks block on a project page (Sales can add, Admin read-only, Estimations hidden)",
+   "expected": {
+    "Sales Tasks": true,
+    "Add New Task": false
+   },
+   "observed": {
+    "Sales Tasks": true,
+    "Add New Task": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-002",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales tasks block on a project page (Sales can add, Admin read-only, Estimations hidden)",
+   "expected": {
+    "Sales Tasks": true,
+    "Add New Task": true
+   },
+   "observed": {
+    "Sales Tasks": true,
+    "Add New Task": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-002",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales tasks block on a project page (Sales can add, Admin read-only, Estimations hidden)",
+   "expected": {
+    "Sales Tasks": false,
+    "Add New Task": false
+   },
+   "observed": {
+    "Sales Tasks": false,
+    "Add New Task": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-002",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales tasks block on a project page (Sales can add, Admin read-only, Estimations hidden)",
+   "expected": {
+    "Sales Tasks": false,
+    "Add New Task": false
+   },
+   "observed": {
+    "Sales Tasks": false,
+    "Add New Task": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-003",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimation rows on a project are editable by Admin and Estimations, not Sales",
+   "expected": {
+    "ACTIONS": true
+   },
+   "observed": {
+    "ACTIONS": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-003",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimation rows on a project are editable by Admin and Estimations, not Sales",
+   "expected": {
+    "ACTIONS": false
+   },
+   "observed": {
+    "ACTIONS": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-003",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimation rows on a project are editable by Admin and Estimations, not Sales",
+   "expected": {
+    "ACTIONS": true
+   },
+   "observed": {
+    "ACTIONS": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-BOQ-003",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimation rows on a project are editable by Admin and Estimations, not Sales",
+   "expected": {
+    "ACTIONS": true
+   },
+   "observed": {
+    "ACTIONS": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-LIST-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Projects table shows the Sales column to Admin and Estimations only",
+   "expected": {
+    "Sales": true,
+    "Project Name": true
+   },
+   "observed": {
+    "Sales": true,
+    "Project Name": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-LIST-001",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Projects table shows the Sales column to Admin and Estimations only",
+   "expected": {
+    "Sales": false,
+    "Project Name": true
+   },
+   "observed": {
+    "Sales": false,
+    "Project Name": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-LIST-001",
+   "role": "est_user",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Projects table shows the Sales column to Admin and Estimations only",
+   "expected": {
+    "Sales": true,
+    "Project Name": true
+   },
+   "observed": {
+    "Sales": true,
+    "Project Name": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-LIST-001",
+   "role": "est_lead",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Projects table shows the Sales column to Admin and Estimations only",
+   "expected": {
+    "Sales": true,
+    "Project Name": true
+   },
+   "observed": {
+    "Sales": true,
+    "Project Name": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-TEAM-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "My Team page actions for Admin",
+   "expected": {
+    "Team Members": true,
+    "Specialization Management": true
+   },
+   "observed": {
+    "Team Members": true,
+    "Specialization Management": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-REP-001",
+   "role": "admin",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Only Admin can choose salespeople on reports",
+   "expected": {
+    "Salespersons": true
+   },
+   "observed": {
+    "Salespersons": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RBAC-REP-001",
+   "role": "sales",
+   "suite": "RBAC",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Only Admin can choose salespeople on reports",
+   "expected": {
+    "Salespersons": false
+   },
+   "observed": {
+    "Salespersons": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-001",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list - every role sees every company",
+   "expected": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-001",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list - every role sees every company",
+   "expected": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-001",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list - every role sees every company",
+   "expected": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-001",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Company list - every role sees every company",
+   "expected": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-002",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Contact list - every role sees every contact",
+   "expected": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-002",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Contact list - every role sees every contact",
+   "expected": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-002",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Contact list - every role sees every contact",
+   "expected": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-002",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Contacts",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Contact list - every role sees every contact",
+   "expected": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "mine_sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-003",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project (BOQ) list - Sales sees only own; Admin and Estimations see all",
+   "expected": {
+    "sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-003",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project (BOQ) list - Sales sees only own; Admin and Estimations see all",
+   "expected": {
+    "sales": true,
+    "sales2": false
+   },
+   "observed": {
+    "sales": true,
+    "sales2": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-003",
+   "role": "sales2",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project (BOQ) list - Sales sees only own; Admin and Estimations see all",
+   "expected": {
+    "sales": false,
+    "sales2": true
+   },
+   "observed": {
+    "sales": false,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-003",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project (BOQ) list - Sales sees only own; Admin and Estimations see all",
+   "expected": {
+    "sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-003",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project (BOQ) list - Sales sees only own; Admin and Estimations see all",
+   "expected": {
+    "sales": true,
+    "sales2": true
+   },
+   "observed": {
+    "sales": true,
+    "sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-004",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Task list - Sales and Estimations see only their own tasks; Admin sees all",
+   "expected": {
+    "sales": true,
+    "sales2": true,
+    "est_user": true,
+    "est_lead": true
+   },
+   "observed": {
+    "sales": true,
+    "sales2": true,
+    "est_user": true,
+    "est_lead": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-004",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Task list - Sales and Estimations see only their own tasks; Admin sees all",
+   "expected": {
+    "sales": true,
+    "sales2": false,
+    "est_user": false,
+    "est_lead": false
+   },
+   "observed": {
+    "sales": true,
+    "sales2": false,
+    "est_user": false,
+    "est_lead": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-004",
+   "role": "sales2",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Task list - Sales and Estimations see only their own tasks; Admin sees all",
+   "expected": {
+    "sales": false,
+    "sales2": true,
+    "est_user": false,
+    "est_lead": false
+   },
+   "observed": {
+    "sales": false,
+    "sales2": true,
+    "est_user": false,
+    "est_lead": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-004",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Task list - Sales and Estimations see only their own tasks; Admin sees all",
+   "expected": {
+    "sales": false,
+    "sales2": false,
+    "est_user": true,
+    "est_lead": false
+   },
+   "observed": {
+    "sales": false,
+    "sales2": false,
+    "est_user": true,
+    "est_lead": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-004",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Task list - Sales and Estimations see only their own tasks; Admin sees all",
+   "expected": {
+    "sales": false,
+    "sales2": false,
+    "est_user": false,
+    "est_lead": true
+   },
+   "observed": {
+    "sales": false,
+    "sales2": false,
+    "est_user": false,
+    "est_lead": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-005",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Project estimations (BOQ/BCS rows) are visible to every role",
+   "expected": {
+    "boq_row": true
+   },
+   "observed": {
+    "boq_row": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-005",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Project estimations (BOQ/BCS rows) are visible to every role",
+   "expected": {
+    "boq_row": true
+   },
+   "observed": {
+    "boq_row": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-005",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Project estimations (BOQ/BCS rows) are visible to every role",
+   "expected": {
+    "boq_row": true
+   },
+   "observed": {
+    "boq_row": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-005",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Project estimations (BOQ/BCS rows) are visible to every role",
+   "expected": {
+    "boq_row": true
+   },
+   "observed": {
+    "boq_row": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-006",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Packages",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Package master list is readable by every CRM role",
+   "expected": {
+    "pkg": true
+   },
+   "observed": {
+    "pkg": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-006",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Packages",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Package master list is readable by every CRM role",
+   "expected": {
+    "pkg": true
+   },
+   "observed": {
+    "pkg": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-006",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Packages",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Package master list is readable by every CRM role",
+   "expected": {
+    "pkg": true
+   },
+   "observed": {
+    "pkg": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-006",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Packages",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Package master list is readable by every CRM role",
+   "expected": {
+    "pkg": true
+   },
+   "observed": {
+    "pkg": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-007",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "People list (CRM team) is readable by every CRM role",
+   "expected": {
+    "qa_admin": true
+   },
+   "observed": {
+    "qa_admin": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-007",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "People list (CRM team) is readable by every CRM role",
+   "expected": {
+    "qa_admin": true
+   },
+   "observed": {
+    "qa_admin": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-007",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "People list (CRM team) is readable by every CRM role",
+   "expected": {
+    "qa_admin": true
+   },
+   "observed": {
+    "qa_admin": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-LIST-007",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "People list (CRM team) is readable by every CRM role",
+   "expected": {
+    "qa_admin": true
+   },
+   "observed": {
+    "qa_admin": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-REC-001",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P2",
+   "merge": "review",
+   "title": "Sales can open another salesperson's project by its name",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "API-REC-002",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P2",
+   "merge": "review",
+   "title": "Sales can edit another salesperson's task by its id",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "API-REC-003",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Any role can reassign another salesperson's company",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "API-REC-003",
+   "role": "est_user",
+   "suite": "API",
+   "area": "security",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Any role can reassign another salesperson's company",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-001",
+   "role": "admin",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Global search",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Global search returns results only for CRM roles, grouped by doctype",
+   "expected": {
+    "outcome": "ok",
+    "doctypes": [
+     "CRM Company"
+    ]
+   },
+   "observed": {
+    "outcome": "ok",
+    "doctypes": [
+     "CRM Company"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-001",
+   "role": "sales",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Global search",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Global search returns results only for CRM roles, grouped by doctype",
+   "expected": {
+    "outcome": "ok",
+    "doctypes": [
+     "CRM Company"
+    ]
+   },
+   "observed": {
+    "outcome": "ok",
+    "doctypes": [
+     "CRM Company"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-001",
+   "role": "est_user",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Global search",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Global search returns results only for CRM roles, grouped by doctype",
+   "expected": {
+    "outcome": "ok",
+    "doctypes": "*"
+   },
+   "observed": {
+    "outcome": "ok",
+    "doctypes": []
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-001",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Global search",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Global search returns results only for CRM roles, grouped by doctype",
+   "expected": {
+    "outcome": "ok",
+    "doctypes": "*"
+   },
+   "observed": {
+    "outcome": "ok",
+    "doctypes": []
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-002",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Global search",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Global search for Sales returns only Sales' own companies",
+   "expected": {
+    "outcome": "ok",
+    "names": {
+     "contains": [
+      "QA-Co-Sales"
+     ],
+     "excludes": [
+      "QA-Co-Sales2"
+     ]
+    }
+   },
+   "observed": {
+    "outcome": "ok",
+    "names": [
+     "QA-Co-Sales",
+     "qa-contact-sales@nirmaan.test"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-002",
+   "role": "sales2",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Global search",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Global search for Sales returns only Sales' own companies",
+   "expected": {
+    "outcome": "ok",
+    "names": {
+     "contains": [
+      "QA-Co-Sales2"
+     ],
+     "excludes": [
+      "QA-Co-Sales"
+     ]
+    }
+   },
+   "observed": {
+    "outcome": "ok",
+    "names": [
+     "QA-Co-Sales2",
+     "qa-contact-sales2@nirmaan.test"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-003",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create CRM user API is Admin only",
+   "expected": {
+    "outcome": "ok",
+    "people_row": true,
+    "people_role": "{profile:sales}"
+   },
+   "observed": {
+    "outcome": "ok",
+    "people_row": true,
+    "people_role": "{profile:sales}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-003",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create CRM user API is Admin only",
+   "expected": {
+    "outcome": "denied"
+   },
+   "observed": {
+    "outcome": "denied"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-003",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create CRM user API is Admin only",
+   "expected": {
+    "outcome": "denied"
+   },
+   "observed": {
+    "outcome": "denied"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-003",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create CRM user API is Admin only",
+   "expected": {
+    "outcome": "denied"
+   },
+   "observed": {
+    "outcome": "denied"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-004",
+   "role": "admin",
+   "suite": "API",
+   "area": "security",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Update team member API - Admin and (today) Estimations may call it, Sales may not",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-004",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Update team member API - Admin and (today) Estimations may call it, Sales may not",
+   "expected": "denied",
+   "observed": "denied",
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-004",
+   "role": "est_user",
+   "suite": "API",
+   "area": "security",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Update team member API - Admin and (today) Estimations may call it, Sales may not",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-004",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "security",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Update team member API - Admin and (today) Estimations may call it, Sales may not",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-005",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sales cohort report - Admin and Sales only; Sales is forced to own data",
+   "expected": {
+    "outcome": "ok",
+    "sees_sales2": true
+   },
+   "observed": {
+    "outcome": "ok",
+    "sees_sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-005",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sales cohort report - Admin and Sales only; Sales is forced to own data",
+   "expected": {
+    "outcome": "ok",
+    "sees_sales2": false
+   },
+   "observed": {
+    "outcome": "ok",
+    "sees_sales2": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-005",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sales cohort report - Admin and Sales only; Sales is forced to own data",
+   "expected": {
+    "outcome": "denied"
+   },
+   "observed": {
+    "outcome": "denied"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-005",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sales cohort report - Admin and Sales only; Sales is forced to own data",
+   "expected": {
+    "outcome": "denied"
+   },
+   "observed": {
+    "outcome": "denied"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-006",
+   "role": "admin",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Flow report - Admin and Sales only; Sales is forced to own data",
+   "expected": {
+    "outcome": "ok",
+    "sees_sales2": true
+   },
+   "observed": {
+    "outcome": "ok",
+    "sees_sales2": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-006",
+   "role": "sales",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Flow report - Admin and Sales only; Sales is forced to own data",
+   "expected": {
+    "outcome": "ok",
+    "sees_sales2": false
+   },
+   "observed": {
+    "outcome": "ok",
+    "sees_sales2": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-006",
+   "role": "est_user",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Flow report - Admin and Sales only; Sales is forced to own data",
+   "expected": {
+    "outcome": "denied"
+   },
+   "observed": {
+    "outcome": "denied"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-006",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "role-access",
+   "feature": "Reports",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Flow report - Admin and Sales only; Sales is forced to own data",
+   "expected": {
+    "outcome": "denied"
+   },
+   "observed": {
+    "outcome": "denied"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-007",
+   "role": "admin",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales task feed returns tasks to every role (row filter applies)",
+   "expected": {
+    "outcome": "ok",
+    "keys": [
+     "boq_data",
+     "filter_options",
+     "salesperson_map",
+     "tasks"
+    ]
+   },
+   "observed": {
+    "outcome": "ok",
+    "keys": [
+     "boq_data",
+     "filter_options",
+     "salesperson_map",
+     "tasks"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-007",
+   "role": "sales",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales task feed returns tasks to every role (row filter applies)",
+   "expected": {
+    "outcome": "ok",
+    "keys": [
+     "boq_data",
+     "filter_options",
+     "salesperson_map",
+     "tasks"
+    ]
+   },
+   "observed": {
+    "outcome": "ok",
+    "keys": [
+     "boq_data",
+     "filter_options",
+     "salesperson_map",
+     "tasks"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-007",
+   "role": "est_user",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales task feed returns tasks to every role (row filter applies)",
+   "expected": {
+    "outcome": "ok",
+    "keys": [
+     "boq_data",
+     "filter_options",
+     "salesperson_map",
+     "tasks"
+    ]
+   },
+   "observed": {
+    "outcome": "ok",
+    "keys": [
+     "boq_data",
+     "filter_options",
+     "salesperson_map",
+     "tasks"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-007",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales task feed returns tasks to every role (row filter applies)",
+   "expected": {
+    "outcome": "ok",
+    "keys": [
+     "boq_data",
+     "filter_options",
+     "salesperson_map",
+     "tasks"
+    ]
+   },
+   "observed": {
+    "outcome": "ok",
+    "keys": [
+     "boq_data",
+     "filter_options",
+     "salesperson_map",
+     "tasks"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-008",
+   "role": "admin",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Sales performance metrics answer for every role",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-008",
+   "role": "sales",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Sales performance metrics answer for every role",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-008",
+   "role": "est_user",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Sales performance metrics answer for every role",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-008",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Sales performance metrics answer for every role",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-009",
+   "role": "admin",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Company exception report answers for every role",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-009",
+   "role": "sales",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Company exception report answers for every role",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-009",
+   "role": "est_user",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Company exception report answers for every role",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-009",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Home",
+   "type": "api",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Company exception report answers for every role",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-010",
+   "role": "admin",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Company table feed (with meetings and BOQs) answers for Admin and Sales",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "API-CALL-010",
+   "role": "sales",
+   "suite": "API",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Company table feed (with meetings and BOQs) answers for Admin and Sales",
+   "expected": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "observed": {
+    "outcome": "ok",
+    "type": "list"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-ROLE-001",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Sales can change their own CRM role field (privilege escalation)",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-ROLE-002",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Sales can change another person's CRM role field",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-ROLE-003",
+   "role": "blankrole",
+   "suite": "API",
+   "area": "security",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "A Sales login whose CRM role field is empty sees every task (row filter fails open)",
+   "expected": {
+    "sales": true,
+    "est_user": true
+   },
+   "observed": {
+    "sales": true,
+    "est_user": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-ROLE-004",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Sales can delete another person's CRM people row",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-SEARCH-001",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "Global search",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Global search trusts the role sent by the browser",
+   "expected": {
+    "outcome": "ok",
+    "names": {
+     "contains": [
+      "QA-Co-Sales2"
+     ]
+    }
+   },
+   "observed": {
+    "outcome": "ok",
+    "names": [
+     "QA-Co-Sales",
+     "QA-Co-Sales2",
+     "qa-contact-sales2@nirmaan.test",
+     "qa-contact-sales@nirmaan.test"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-SYS-001",
+   "role": "admin",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Estimations users hold System Manager (can read system tables)",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-SYS-001",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Estimations users hold System Manager (can read system tables)",
+   "expected": "denied",
+   "observed": "denied",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-SYS-001",
+   "role": "est_user",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Estimations users hold System Manager (can read system tables)",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-SYS-001",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Estimations users hold System Manager (can read system tables)",
+   "expected": "ok",
+   "observed": "ok",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-DESK-001",
+   "role": "admin",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P3",
+   "merge": "review",
+   "title": "User type per role (Sales are website users, others system users)",
+   "expected": "System User",
+   "observed": "System User",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-DESK-001",
+   "role": "sales",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P3",
+   "merge": "review",
+   "title": "User type per role (Sales are website users, others system users)",
+   "expected": "Website User",
+   "observed": "Website User",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-DESK-001",
+   "role": "est_user",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P3",
+   "merge": "review",
+   "title": "User type per role (Sales are website users, others system users)",
+   "expected": "System User",
+   "observed": "System User",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-DESK-001",
+   "role": "est_lead",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P3",
+   "merge": "review",
+   "title": "User type per role (Sales are website users, others system users)",
+   "expected": "System User",
+   "observed": "System User",
+   "status": "pass"
+  },
+  {
+   "case_id": "SEC-ROLE-005",
+   "role": "norole",
+   "suite": "API",
+   "area": "security",
+   "feature": "Roles",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "A login with no CRM roles at all is refused CRM data",
+   "expected": {
+    "task": "denied",
+    "boq": "denied",
+    "company": "denied"
+   },
+   "observed": {
+    "task": "denied",
+    "boq": "denied",
+    "company": "denied"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-COMP-001",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a company from the + button",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "city": "Delhi",
+    "assigned_sales": "",
+    "priority": "Meet Once Every 2 Weeks"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "city": "Delhi",
+    "assigned_sales": "",
+    "priority": "Meet Once Every 2 Weeks"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-COMP-001",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a company from the + button",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "city": "Delhi",
+    "assigned_sales": "{email:sales}",
+    "priority": "Meet Once Every 2 Weeks"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "city": "Delhi",
+    "assigned_sales": "{email:sales}",
+    "priority": "Meet Once Every 2 Weeks"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-COMP-002",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Company page shows details, progress, stats and Projects/Contacts/Tasks",
+   "expected": {
+    "Company Details": true,
+    "Company Progress": true,
+    "Hot Deals": true,
+    "Projects Received": true,
+    "Assigned Sales": true,
+    "Add Progress": true
+   },
+   "observed": {
+    "Company Details": true,
+    "Company Progress": true,
+    "Hot Deals": true,
+    "Projects Received": true,
+    "Assigned Sales": true,
+    "Add Progress": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-COMP-002",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Company page shows details, progress, stats and Projects/Contacts/Tasks",
+   "expected": {
+    "Company Details": true,
+    "Company Progress": true,
+    "Hot Deals": true,
+    "Projects Received": true,
+    "Assigned Sales": true,
+    "Add Progress": true
+   },
+   "observed": {
+    "Company Details": true,
+    "Company Progress": true,
+    "Hot Deals": true,
+    "Projects Received": true,
+    "Assigned Sales": true,
+    "Add Progress": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-COMP-003",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Update company progress (priority, expected projects)",
+   "expected": "toast shown; Priority shows Meet Every Week; Expected Projects in 15 days: 3",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-COMP-004",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "change",
+   "title": "Rename a company ID from its page",
+   "expected": "page reloads on the new ID; project still linked",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-COMP-005",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Sales company table opens filtered to 'my companies'",
+   "expected": "only own companies listed",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-CONT-001",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a contact from the + button",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "company": "QA-Co-Sales",
+    "assigned_sales": ""
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "company": "QA-Co-Sales",
+    "assigned_sales": ""
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-CONT-001",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a contact from the + button",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "company": "QA-Co-Sales",
+    "assigned_sales": "{email:sales}"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "company": "QA-Co-Sales",
+    "assigned_sales": "{email:sales}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-CONT-002",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Contact page shows details and its Projects / Tasks",
+   "expected": {
+    "Contact Details": true,
+    "Phone Number": true,
+    "Company Name": true,
+    "Assigned Sales": true
+   },
+   "observed": {
+    "Contact Details": true,
+    "Phone Number": true,
+    "Company Name": true,
+    "Assigned Sales": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-CONT-002",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Contact page shows details and its Projects / Tasks",
+   "expected": {
+    "Contact Details": true,
+    "Phone Number": true,
+    "Company Name": true,
+    "Assigned Sales": true
+   },
+   "observed": {
+    "Contact Details": true,
+    "Phone Number": true,
+    "Company Name": true,
+    "Assigned Sales": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-BOQ-001",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a project with a package; estimation rows are created for the package lead",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "New",
+    "assigned_sales": "{email:sales}",
+    "estimation_rows": [
+     "BOQ:{email:est_lead}"
+    ]
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "New",
+    "assigned_sales": "{email:sales}",
+    "estimation_rows": [
+     "BOQ:{email:est_lead}"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-BOQ-001",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a project with a package; estimation rows are created for the package lead",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "New",
+    "assigned_sales": "{email:sales}",
+    "estimation_rows": [
+     "BOQ:{email:est_lead}"
+    ]
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "New",
+    "assigned_sales": "{email:sales}",
+    "estimation_rows": [
+     "BOQ:{email:est_lead}"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-BOQ-001",
+   "role": "est_lead",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a project with a package; estimation rows are created for the package lead",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "New",
+    "assigned_sales": "{email:sales}",
+    "estimation_rows": [
+     "BOQ:{email:est_lead}"
+    ]
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "New",
+    "assigned_sales": "{email:sales}",
+    "estimation_rows": [
+     "BOQ:{email:est_lead}"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-BOQ-002",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Update a project's deal status",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "deal_status": "Hot"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "deal_status": "Hot"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-BOQ-002",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Update a project's deal status",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "deal_status": "Hot"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "deal_status": "Hot"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-BOQ-003",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Add a remark to a project",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "shown_on_page_without_reload": true
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "shown_on_page_without_reload": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-BOQ-003",
+   "role": "est_user",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Add a remark to a project",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "shown_on_page_without_reload": true
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "shown_on_page_without_reload": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-BOQ-004",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Set a project to Won / Lost (Project Status)",
+   "expected": "remarks required for Lost; status saved; deal status Cold",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-BOQ-004",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Set a project to Won / Lost (Project Status)",
+   "expected": "remarks required for Lost; status saved; deal status Cold",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-BOQ-005",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Change the project deadline and choose whether estimation rows follow",
+   "expected": "'Yes' saves and cascades. KNOWN DEFECT: 'No, keep as is' discards the whole save (EditBoqForm.tsx:311-318)",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-BOQ-006",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Turn BCS off for a project (deletes BCS rows after confirmation)",
+   "expected": "BCS rows removed; Margin tile disappears",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-BOQ-007",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Projects list export buttons download files",
+   "expected": "Projects_List_Export and All_BOQ_BCS_Tasks CSV downloaded",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-EST-001",
+   "role": "est_lead",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Estimations",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Estimator submits a BOQ row with a value; the project status and value roll up",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "row_status": "BOQ Submitted",
+    "row_value": 75.0,
+    "project_status": "Submitted",
+    "project_value": "75"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "row_status": "BOQ Submitted",
+    "row_value": 75.0,
+    "project_status": "Submitted",
+    "project_value": "75"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-EST-001",
+   "role": "est_user",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Estimations",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Estimator submits a BOQ row with a value; the project status and value roll up",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "row_status": "BOQ Submitted",
+    "row_value": 75.0,
+    "project_status": "Submitted",
+    "project_value": "75"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "row_status": "BOQ Submitted",
+    "row_value": 75.0,
+    "project_status": "Submitted",
+    "project_value": "75"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-EST-001",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Estimations",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Estimator submits a BOQ row with a value; the project status and value roll up",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "row_status": "BOQ Submitted",
+    "row_value": 75.0,
+    "project_status": "Submitted",
+    "project_value": "75"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "row_status": "BOQ Submitted",
+    "row_value": 75.0,
+    "project_status": "Submitted",
+    "project_value": "75"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-EST-002",
+   "role": "est_lead",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimations Review shows the team's workload per member (lead) or own (user)",
+   "expected": "lead sees every member row; user sees only own row + Unassigned",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-EST-002",
+   "role": "est_user",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimations Review shows the team's workload per member (lead) or own (user)",
+   "expected": "lead sees every member row; user sees only own row + Unassigned",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-TASK-001",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a sales task",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "Scheduled",
+    "type": "Call",
+    "task_profile": "Sales",
+    "assigned_sales": "{email:sales}",
+    "company": "QA-Co-Sales"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "Scheduled",
+    "type": "Call",
+    "task_profile": "Sales",
+    "assigned_sales": "{email:sales}",
+    "company": "QA-Co-Sales"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-TASK-001",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Create a sales task",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "Scheduled",
+    "type": "Call",
+    "task_profile": "Sales",
+    "assigned_sales": "{email:sales}",
+    "company": "QA-Co-Sales"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "saved": true,
+    "status": "Scheduled",
+    "type": "Call",
+    "task_profile": "Sales",
+    "assigned_sales": "{email:sales}",
+    "company": "QA-Co-Sales"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-TASK-002",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Mark a task Completed from its page",
+   "expected": {
+    "toast": true,
+    "dialog_closed": true,
+    "status": "Completed",
+    "remarks": "QA done via UI"
+   },
+   "observed": {
+    "toast": true,
+    "dialog_closed": true,
+    "status": "Completed",
+    "remarks": "QA done via UI"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-TASK-003",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Incomplete task with reason, then reschedule",
+   "expected": "old task Incomplete with reason; new Scheduled task on the new date, same company/project/owner",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-TASK-004",
+   "role": "est_user",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Create an estimation task",
+   "expected": "toast 'Estimation task created.'; task_profile Estimates, assigned to self",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-TASK-004",
+   "role": "est_lead",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Create an estimation task",
+   "expected": "toast 'Estimation task created.'; task_profile Estimates, assigned to self",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-TASK-005",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Resolve a task's Unknown contact",
+   "expected": "toast 'Contact linked'; task now points to the chosen contact",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-TASK-006",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Calendar",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Calendar shows tasks on their day",
+   "expected": "'Tasks for <date>' lists the task; clicking opens it",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-TEAM-001",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Admin creates a CRM user from My Team",
+   "expected": "toast 'User <email> has been created.'; user listed with the chosen role",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-TEAM-002",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Packages",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Admin adds a package with a lead",
+   "expected": {
+    "saved": true,
+    "lead": "{email:est_lead}",
+    "listed": true
+   },
+   "observed": {
+    "saved": true,
+    "lead": "{email:est_lead}",
+    "listed": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-TEAM-003",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "change",
+   "title": "Admin edits a member's designation from the member's Overview",
+   "expected": "toast 'Team member updated successfully.'; tabs change to match the new role",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-SRCH-001",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Global search",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Global search on Home finds own company",
+   "expected": {
+    "QA-Co-Sales": true
+   },
+   "observed": {
+    "QA-Co-Sales": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-SRCH-001",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Global search",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Global search on Home finds own company",
+   "expected": {
+    "QA-Co-Sales": true
+   },
+   "observed": {
+    "QA-Co-Sales": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-REP-001",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Flow report renders its tiles",
+   "expected": {
+    "Projects Received": true,
+    "Deals Won": true,
+    "Window Months": true,
+    "Salespersons": true
+   },
+   "observed": {
+    "Projects Received": true,
+    "Deals Won": true,
+    "Window Months": true,
+    "Salespersons": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-REP-001",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Flow report renders its tiles",
+   "expected": {
+    "Projects Received": true,
+    "Deals Won": true,
+    "Window Months": true,
+    "Salespersons": false
+   },
+   "observed": {
+    "Projects Received": true,
+    "Deals Won": true,
+    "Window Months": true,
+    "Salespersons": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-REP-002",
+   "role": "admin",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales cohort report renders for a chosen month",
+   "expected": "Cohort Size, Won, Lost, In Pipeline shown; Sales sees only own projects",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-REP-002",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Reports",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales cohort report renders for a chosen month",
+   "expected": "Cohort Size, Won, Lost, In Pipeline shown; Sales sees only own projects",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-HOME-001",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Home",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Sales' Pending Tasks lists own scheduled tasks with an Update button",
+   "expected": {
+    "Pending Tasks": true,
+    "Update": true
+   },
+   "observed": {
+    "Pending Tasks": true,
+    "Update": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "FEAT-MOB-001",
+   "role": "sales",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Mobile layout shows the bottom bar with the same menu per role",
+   "expected": "bottom bar: Home, Company, Contact, Projects, Tasks",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "FEAT-MOB-001",
+   "role": "est_user",
+   "suite": "FEAT",
+   "area": "feature",
+   "feature": "Navigation",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Mobile layout shows the bottom bar with the same menu per role",
+   "expected": "bottom bar: Home, Projects, Tasks",
+   "status": "manual",
+   "observed": null
+  },
+  {
+   "case_id": "INT-BOQ-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "A new project with a package gets BOQ (and BCS) estimation rows routed to the package lead",
+   "expected": {
+    "count": 2,
+    "types": [
+     "BCS",
+     "BOQ"
+    ],
+    "assigned_to": [
+     "{email:est_lead}"
+    ],
+    "statuses": [
+     "New"
+    ],
+    "deadline_is_submission_date": true
+   },
+   "observed": {
+    "count": 2,
+    "types": [
+     "BCS",
+     "BOQ"
+    ],
+    "assigned_to": [
+     "{email:est_lead}"
+    ],
+    "statuses": [
+     "New"
+    ],
+    "deadline_is_submission_date": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-BOQ-002",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project status and value roll up from BOQ rows until Won/Lost/Hold locks them",
+   "expected": {
+    "initial": "New",
+    "one_in_progress": "In-Progress",
+    "one_submitted": "Partially Submitted",
+    "value_after_one": "100",
+    "both_submitted": "Submitted",
+    "value_after_both": "300",
+    "won_deal_status": "Cold",
+    "won_is_locked": "Won",
+    "children_deleted_with_boq": true
+   },
+   "observed": {
+    "initial": "New",
+    "one_in_progress": "In-Progress",
+    "one_submitted": "Partially Submitted",
+    "value_after_one": "100",
+    "both_submitted": "Submitted",
+    "value_after_both": "300",
+    "won_deal_status": "Cold",
+    "won_is_locked": "Won",
+    "children_deleted_with_boq": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-BOQ-003",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "A BOQ row cannot be submitted (or a BCS row finished) without a value above 0",
+   "expected": {
+    "boq_submitted_value_0": "validation_error",
+    "bcs_done_value_0": "validation_error",
+    "boq_submitted_value_50": "ok",
+    "parent_value": "50"
+   },
+   "observed": {
+    "boq_submitted_value_0": "validation_error",
+    "bcs_done_value_0": "validation_error",
+    "boq_submitted_value_50": "ok",
+    "parent_value": "50"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-BOQ-003",
+   "role": "est_lead",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "A BOQ row cannot be submitted (or a BCS row finished) without a value above 0",
+   "expected": {
+    "boq_submitted_value_0": "validation_error",
+    "bcs_done_value_0": "validation_error",
+    "boq_submitted_value_50": "ok",
+    "parent_value": "50"
+   },
+   "observed": {
+    "boq_submitted_value_0": "validation_error",
+    "bcs_done_value_0": "validation_error",
+    "boq_submitted_value_50": "ok",
+    "parent_value": "50"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-BOQ-003",
+   "role": "est_user",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "A BOQ row cannot be submitted (or a BCS row finished) without a value above 0",
+   "expected": {
+    "boq_submitted_value_0": "validation_error",
+    "bcs_done_value_0": "validation_error",
+    "boq_submitted_value_50": "ok",
+    "parent_value": "50"
+   },
+   "observed": {
+    "boq_submitted_value_0": "validation_error",
+    "bcs_done_value_0": "validation_error",
+    "boq_submitted_value_50": "ok",
+    "parent_value": "50"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-BOQ-004",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Editing packages deletes the removed rows; turning BCS off deletes BCS rows; deadline cascades only on request",
+   "expected": {
+    "rows_initial": 4,
+    "rows_after_removing_pkg2": 2,
+    "bcs_rows_after_bcs_off": 0,
+    "deadline_without_cascade": "2030-01-31",
+    "deadline_with_cascade": "2030-03-31"
+   },
+   "observed": {
+    "rows_initial": 4,
+    "rows_after_removing_pkg2": 2,
+    "bcs_rows_after_bcs_off": 0,
+    "deadline_without_cascade": "2030-01-31",
+    "deadline_with_cascade": "2030-03-31"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-BOQ-005",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Project needs a city; the Stack link must be a real http(s) link",
+   "expected": {
+    "no_city": "validation_error",
+    "bad_stack_link": "validation_error",
+    "good_stack_link": "ok"
+   },
+   "observed": {
+    "no_city": "validation_error",
+    "bad_stack_link": "validation_error",
+    "good_stack_link": "ok"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-BOQ-005",
+   "role": "sales",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Project needs a city; the Stack link must be a real http(s) link",
+   "expected": {
+    "no_city": "validation_error",
+    "bad_stack_link": "validation_error",
+    "good_stack_link": "ok"
+   },
+   "observed": {
+    "no_city": "validation_error",
+    "bad_stack_link": "validation_error",
+    "good_stack_link": "ok"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-OWN-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Ownership",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Who a new record is assigned to depends on the creator's role",
+   "expected": {
+    "company": "{email:sales2}",
+    "contact": "{email:sales2}",
+    "boq": "{email:sales2}",
+    "task": "{email:sales2}"
+   },
+   "observed": {
+    "company": "{email:sales2}",
+    "contact": "{email:sales2}",
+    "boq": "{email:sales2}",
+    "boq_estimations_field": "{email:sales2}",
+    "task": "{email:sales2}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-OWN-001",
+   "role": "sales",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Ownership",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Who a new record is assigned to depends on the creator's role",
+   "expected": {
+    "company": "{email:sales}",
+    "contact": "{email:sales}",
+    "boq": "{email:sales}",
+    "task": "{email:sales}"
+   },
+   "observed": {
+    "company": "{email:sales}",
+    "contact": "{email:sales}",
+    "boq": "{email:sales}",
+    "boq_estimations_field": "{email:sales2}",
+    "task": "{email:sales}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-OWN-001",
+   "role": "est_user",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Ownership",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Who a new record is assigned to depends on the creator's role",
+   "expected": {
+    "company": "{email:sales2}",
+    "contact": "{email:sales2}",
+    "boq": "{email:sales2}",
+    "task": "{email:est_user}",
+    "boq_estimations_field": ""
+   },
+   "observed": {
+    "company": "{email:sales2}",
+    "contact": "{email:sales2}",
+    "boq": "{email:sales2}",
+    "boq_estimations_field": "",
+    "task": "{email:est_user}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-OWN-001",
+   "role": "est_lead",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Ownership",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Who a new record is assigned to depends on the creator's role",
+   "expected": {
+    "company": "{email:sales2}",
+    "contact": "{email:sales2}",
+    "boq": "{email:sales2}",
+    "task": "{email:est_lead}"
+   },
+   "observed": {
+    "company": "{email:sales2}",
+    "contact": "{email:sales2}",
+    "boq": "{email:sales2}",
+    "boq_estimations_field": "{email:sales2}",
+    "task": "{email:est_lead}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-COMP-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Reassigning a company moves its contacts, projects and tasks to the new salesperson",
+   "expected": {
+    "contact": "{email:sales2}",
+    "boq": "{email:sales2}",
+    "task": "{email:sales2}",
+    "task_of_someone_else": "{email:est_user}"
+   },
+   "observed": {
+    "contact": "{email:sales2}",
+    "boq": "{email:sales2}",
+    "task": "{email:sales2}",
+    "task_of_someone_else": "{email:est_user}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-TASK-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Completing an In Person Meeting updates the company's and contact's last meeting date",
+   "expected": {
+    "insert_completed_sets_date": false,
+    "company_last_meeting": true,
+    "contact_last_meeting": true,
+    "call_does_not_change_it": true
+   },
+   "observed": {
+    "insert_completed_sets_date": false,
+    "company_last_meeting": true,
+    "contact_last_meeting": true,
+    "call_does_not_change_it": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-TEAM-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "My Team",
+   "type": "api",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Changing a member's designation updates both the login profile and the CRM role",
+   "expected": {
+    "people_role": "{profile:est_user}",
+    "login_profile": "{profile:est_user}",
+    "restored": "{profile:sales}"
+   },
+   "observed": {
+    "people_role": "{profile:est_user}",
+    "login_profile": "{profile:est_user}",
+    "restored": "{profile:sales}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-PKG-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Packages",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Changing a package's lead affects only projects created afterwards",
+   "expected": {
+    "existing_row": "{email:est_lead}",
+    "new_row": "{email:admin}"
+   },
+   "observed": {
+    "existing_row": "{email:est_lead}",
+    "new_row": "{email:admin}"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-NOTE-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "A remark on a project is stored as a note linked to it",
+   "expected": {
+    "create": "ok",
+    "listed_on_project": true
+   },
+   "observed": {
+    "create": "ok",
+    "listed_on_project": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-NOTE-001",
+   "role": "sales",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "A remark on a project is stored as a note linked to it",
+   "expected": {
+    "create": "ok",
+    "listed_on_project": true
+   },
+   "observed": {
+    "create": "ok",
+    "listed_on_project": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-NOTE-001",
+   "role": "est_user",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "A remark on a project is stored as a note linked to it",
+   "expected": {
+    "create": "ok",
+    "listed_on_project": true
+   },
+   "observed": {
+    "create": "ok",
+    "listed_on_project": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-REN-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Renaming a company ID updates every project and task that points to it",
+   "expected": {
+    "rename": "ok",
+    "boq_points_to_new": true,
+    "task_points_to_new": true,
+    "old_gone": true
+   },
+   "observed": {
+    "rename": "ok",
+    "boq_points_to_new": true,
+    "task_points_to_new": true,
+    "old_gone": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-REN-001",
+   "role": "sales",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Companies",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Renaming a company ID updates every project and task that points to it",
+   "expected": {
+    "rename": "ok",
+    "boq_points_to_new": true,
+    "task_points_to_new": true,
+    "old_gone": true
+   },
+   "observed": {
+    "rename": "ok",
+    "boq_points_to_new": true,
+    "task_points_to_new": true,
+    "old_gone": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-DUP-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Data rules",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Company, project and contact IDs are unique",
+   "expected": {
+    "company": "validation_error",
+    "boq": "validation_error",
+    "contact": "validation_error"
+   },
+   "observed": {
+    "company": "validation_error",
+    "boq": "validation_error",
+    "contact": "validation_error"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-UNK-001",
+   "role": "admin",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "The shared \"Unknown\" contact exists for tasks without a known contact",
+   "expected": {
+    "exists": true,
+    "first_name": "Unknown"
+   },
+   "observed": {
+    "exists": true,
+    "first_name": "Unknown"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "INT-UNK-001",
+   "role": "sales",
+   "suite": "INT",
+   "area": "integration",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "The shared \"Unknown\" contact exists for tasks without a known contact",
+   "expected": {
+    "exists": true,
+    "first_name": "Unknown"
+   },
+   "observed": {
+    "exists": true,
+    "first_name": "Unknown"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "STATE-DERIVE-001",
+   "role": "admin",
+   "suite": "STATE",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "One estimation row - project status for every row status",
+   "expected": {
+    "New": "New",
+    "In-Progress": "In-Progress",
+    "Revision Pending": "In-Progress",
+    "BOQ Submitted": "Submitted",
+    "Revision Submitted": "Submitted",
+    "Partial BOQ Submitted": "Partially Submitted",
+    "Done": "New",
+    "Not Applicable": "New"
+   },
+   "observed": {
+    "New": "New",
+    "In-Progress": "In-Progress",
+    "Revision Pending": "In-Progress",
+    "BOQ Submitted": "Submitted",
+    "Revision Submitted": "Submitted",
+    "Partial BOQ Submitted": "Partially Submitted",
+    "Done": "New",
+    "Not Applicable": "New"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "STATE-DERIVE-002",
+   "role": "admin",
+   "suite": "STATE",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Two estimation rows - project status for mixed row statuses",
+   "expected": {
+    "New + New": "New",
+    "In-Progress + New": "In-Progress",
+    "Revision Pending + New": "In-Progress",
+    "BOQ Submitted + New": "Partially Submitted",
+    "BOQ Submitted + In-Progress": "Partially Submitted",
+    "BOQ Submitted + Revision Submitted": "Submitted",
+    "Partial BOQ Submitted + Revision Submitted": "Partially Submitted",
+    "BOQ Submitted + Done": "Submitted",
+    "In-Progress + Not Applicable": "In-Progress",
+    "In-Progress + Done": "In-Progress",
+    "Done + Not Applicable": "New",
+    "Done + Done": "New"
+   },
+   "observed": {
+    "New + New": "New",
+    "In-Progress + New": "In-Progress",
+    "Revision Pending + New": "In-Progress",
+    "BOQ Submitted + New": "Partially Submitted",
+    "BOQ Submitted + In-Progress": "Partially Submitted",
+    "BOQ Submitted + Revision Submitted": "Submitted",
+    "Partial BOQ Submitted + Revision Submitted": "Partially Submitted",
+    "BOQ Submitted + Done": "Submitted",
+    "In-Progress + Not Applicable": "In-Progress",
+    "In-Progress + Done": "In-Progress",
+    "Done + Not Applicable": "New",
+    "Done + Done": "New"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "STATE-LOCK-001",
+   "role": "admin",
+   "suite": "STATE",
+   "area": "integration",
+   "feature": "Projects (BOQ)",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Won / Lost / Dropped / Hold / Negotiation lock the project status; the value still updates",
+   "expected": {
+    "Won": {
+     "status": "Won",
+     "value": "40",
+     "deal_status": "Cold"
+    },
+    "Lost": {
+     "status": "Lost",
+     "value": "40",
+     "deal_status": "Cold"
+    },
+    "Dropped": {
+     "status": "Dropped",
+     "value": "40",
+     "deal_status": null
+    },
+    "Hold": {
+     "status": "Hold",
+     "value": "40",
+     "deal_status": null
+    },
+    "Negotiation": {
+     "status": "Negotiation",
+     "value": "40",
+     "deal_status": null
+    },
+    "unlocked_then_row_changed": "Submitted"
+   },
+   "observed": {
+    "Won": {
+     "status": "Won",
+     "value": "40",
+     "deal_status": "Cold"
+    },
+    "Lost": {
+     "status": "Lost",
+     "value": "40",
+     "deal_status": "Cold"
+    },
+    "Dropped": {
+     "status": "Dropped",
+     "value": "40",
+     "deal_status": null
+    },
+    "Hold": {
+     "status": "Hold",
+     "value": "40",
+     "deal_status": null
+    },
+    "Negotiation": {
+     "status": "Negotiation",
+     "value": "40",
+     "deal_status": null
+    },
+    "unlocked_then_row_changed": "Submitted"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "STATE-VALUE-001",
+   "role": "admin",
+   "suite": "STATE",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project value = sum of BOQ rows only (BCS excluded); projects without rows keep their typed value",
+   "expected": {
+    "boq_rows_only_decimal": "112.5",
+    "integer_sum": "120",
+    "no_rows_keeps_typed_value": "55"
+   },
+   "observed": {
+    "boq_rows_only_decimal": "112.5",
+    "integer_sum": "120",
+    "no_rows_keeps_typed_value": "55"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "STATE-EST-001",
+   "role": "admin",
+   "suite": "STATE",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Which estimation statuses need a value above 0 (server rule, every status x type)",
+   "expected": {
+    "BOQ:New": "ok",
+    "BOQ:In-Progress": "ok",
+    "BOQ:Revision Pending": "ok",
+    "BOQ:BOQ Submitted": "validation_error",
+    "BOQ:Partial BOQ Submitted": "validation_error",
+    "BOQ:Revision Submitted": "validation_error",
+    "BOQ:Done": "validation_error",
+    "BOQ:Not Applicable": "ok",
+    "BCS:New": "ok",
+    "BCS:In-Progress": "ok",
+    "BCS:Hold": "ok",
+    "BCS:Not Applicable": "ok",
+    "BCS:Done": "validation_error"
+   },
+   "observed": {
+    "BOQ:New": "ok",
+    "BOQ:In-Progress": "ok",
+    "BOQ:Revision Pending": "ok",
+    "BOQ:BOQ Submitted": "validation_error",
+    "BOQ:Partial BOQ Submitted": "validation_error",
+    "BOQ:Revision Submitted": "validation_error",
+    "BOQ:Done": "validation_error",
+    "BOQ:Not Applicable": "ok",
+    "BCS:New": "ok",
+    "BCS:In-Progress": "ok",
+    "BCS:Hold": "ok",
+    "BCS:Not Applicable": "ok",
+    "BCS:Done": "validation_error"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "STATE-EST-001",
+   "role": "est_lead",
+   "suite": "STATE",
+   "area": "integration",
+   "feature": "Estimations",
+   "type": "api",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Which estimation statuses need a value above 0 (server rule, every status x type)",
+   "expected": {
+    "BOQ:New": "ok",
+    "BOQ:In-Progress": "ok",
+    "BOQ:Revision Pending": "ok",
+    "BOQ:BOQ Submitted": "validation_error",
+    "BOQ:Partial BOQ Submitted": "validation_error",
+    "BOQ:Revision Submitted": "validation_error",
+    "BOQ:Done": "validation_error",
+    "BOQ:Not Applicable": "ok",
+    "BCS:New": "ok",
+    "BCS:In-Progress": "ok",
+    "BCS:Hold": "ok",
+    "BCS:Not Applicable": "ok",
+    "BCS:Done": "validation_error"
+   },
+   "observed": {
+    "BOQ:New": "ok",
+    "BOQ:In-Progress": "ok",
+    "BOQ:Revision Pending": "ok",
+    "BOQ:BOQ Submitted": "validation_error",
+    "BOQ:Partial BOQ Submitted": "validation_error",
+    "BOQ:Revision Submitted": "validation_error",
+    "BOQ:Done": "validation_error",
+    "BOQ:Not Applicable": "ok",
+    "BCS:New": "ok",
+    "BCS:In-Progress": "ok",
+    "BCS:Hold": "ok",
+    "BCS:Not Applicable": "ok",
+    "BCS:Done": "validation_error"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "STATE-SRV-001",
+   "role": "sales",
+   "suite": "STATE",
+   "area": "integration",
+   "feature": "Data rules",
+   "type": "api",
+   "priority": "P2",
+   "merge": "review",
+   "title": "Status fields are free text on the server (only the forms restrict them)",
+   "expected": {
+    "project_status_any_text": "ok",
+    "task_status_any_text": "ok",
+    "estimation_doc_type_enforced": "validation_error",
+    "estimation_status_any_text": "ok"
+   },
+   "observed": {
+    "project_status_any_text": "ok",
+    "task_status_any_text": "ok",
+    "estimation_doc_type_enforced": "validation_error",
+    "estimation_status_any_text": "ok"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "STATE-TASK-001",
+   "role": "sales",
+   "suite": "STATE",
+   "area": "integration",
+   "feature": "Tasks",
+   "type": "api",
+   "priority": "P2",
+   "merge": "review",
+   "title": "Task status moves the server accepts (the screens only offer Scheduled -> Completed / Incomplete)",
+   "expected": {
+    "Scheduled->Completed": "ok",
+    "Scheduled->Incomplete": "ok",
+    "Completed->Scheduled": "ok",
+    "Incomplete->Completed": "ok",
+    "Completed->Incomplete": "ok"
+   },
+   "observed": {
+    "Scheduled->Completed": "ok",
+    "Scheduled->Incomplete": "ok",
+    "Completed->Scheduled": "ok",
+    "Incomplete->Completed": "ok",
+    "Completed->Incomplete": "ok"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-001",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Task page - EDIT and Update Status exist only while the task is Scheduled",
+   "expected": {
+    "button:EDIT": true,
+    "button:Update Status": true,
+    "Contact Task History": true
+   },
+   "observed": {
+    "button:EDIT": true,
+    "button:Update Status": true,
+    "Contact Task History": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-002",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Task page - no actions once a task is Completed",
+   "expected": {
+    "button:EDIT": false,
+    "button:Update Status": false
+   },
+   "observed": {
+    "button:EDIT": false,
+    "button:Update Status": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-003",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Task page - no actions for Incomplete",
+   "expected": {
+    "button:EDIT": false,
+    "button:Update Status": false
+   },
+   "observed": {
+    "button:EDIT": false,
+    "button:Update Status": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-004",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Task page - a 'Pending' task has no actions (but Home lists it with Update)",
+   "expected": {
+    "button:EDIT": false,
+    "button:Update Status": false
+   },
+   "observed": {
+    "button:EDIT": false,
+    "button:Update Status": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-005",
+   "role": "est_user",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Estimation task page - Update Status opens the estimation dialog, no contact history",
+   "expected": {
+    "title": "Edit Estimation Task",
+    "Contact Task History": false,
+    "field:Update Status To": true,
+    "field:Reason": false
+   },
+   "observed": {
+    "title": "Edit Estimation Task",
+    "field:Update Status To": true,
+    "field:Reason": false,
+    "Contact Task History": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-006",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Update Task dialog - status options and the follow-up checkbox label per choice",
+   "expected": {
+    "title": "Update Task",
+    "options:Update Status To": [
+     "Completed",
+     "Incomplete"
+    ],
+    "options:Reason": [
+     "Can't be reached",
+     "Wants to reschedule",
+     "Others (mention in remarks)"
+    ],
+    "field:Reason": true,
+    "Re-schedule this task?": true,
+    "Schedule a follow-up?": false
+   },
+   "observed": {
+    "title": "Update Task",
+    "options:Update Status To": [
+     "Completed",
+     "Incomplete"
+    ],
+    "options:Reason": [
+     "Can't be reached",
+     "Wants to reschedule",
+     "Others (mention in remarks)"
+    ],
+    "field:Reason": true,
+    "Re-schedule this task?": true,
+    "Schedule a follow-up?": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-007",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Update Task - Completed shows 'Schedule a follow-up?' and no Reason",
+   "expected": {
+    "field:Reason": false,
+    "Schedule a follow-up?": true,
+    "Re-schedule this task?": false
+   },
+   "observed": {
+    "field:Reason": false,
+    "Schedule a follow-up?": true,
+    "Re-schedule this task?": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-008",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Update Task - empty submit asks for a remark and does not save",
+   "expected": {
+    "Remark is required": true,
+    "dialog_open": true,
+    "saved:status": "Scheduled"
+   },
+   "observed": {
+    "Remark is required": true,
+    "dialog_open": true,
+    "saved:status": "Scheduled"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-009",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Update Task - remarks but no status -> 'Status is required to update.'",
+   "expected": {
+    "Status is required to update.": true,
+    "dialog_open": true,
+    "saved:status": "Scheduled"
+   },
+   "observed": {
+    "Status is required to update.": true,
+    "dialog_open": true,
+    "saved:status": "Scheduled"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-010",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Update Task - Incomplete without a reason is refused",
+   "expected": {
+    "A reason is required for incomplete tasks.": true,
+    "dialog_open": true,
+    "saved:status": "Scheduled"
+   },
+   "observed": {
+    "A reason is required for incomplete tasks.": true,
+    "dialog_open": true,
+    "saved:status": "Scheduled"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-011",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Incomplete + reason + 'Re-schedule' opens Schedule New Task, which creates the next task",
+   "expected": {
+    "next_dialog": "Schedule New Task",
+    "toast": true,
+    "old_status": "Incomplete",
+    "old_reason": "Wants to reschedule",
+    "new_created": true,
+    "new_status": "Scheduled",
+    "new_type": "Follow-up",
+    "new_date_is_tomorrow": true,
+    "carries_company": true,
+    "carries_project": true,
+    "carries_contact": true,
+    "new_owner": "{email:sales}",
+    "new_profile": "Sales"
+   },
+   "observed": {
+    "next_dialog": "Schedule New Task",
+    "toast": true,
+    "old_status": "Incomplete",
+    "old_reason": "Wants to reschedule",
+    "new_created": true,
+    "new_status": "Scheduled",
+    "new_type": "Follow-up",
+    "new_date_is_tomorrow": true,
+    "carries_company": true,
+    "carries_project": true,
+    "carries_contact": true,
+    "new_owner": "{email:sales}",
+    "new_profile": "Sales"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-012",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Completed + 'Schedule a follow-up?' creates the follow-up task",
+   "expected": {
+    "next_dialog": "Schedule New Task",
+    "toast": true,
+    "old_status": "Completed",
+    "old_reason": "",
+    "new_created": true,
+    "new_status": "Scheduled",
+    "new_type": "Follow-up",
+    "new_date_is_tomorrow": true,
+    "carries_company": true,
+    "carries_project": true,
+    "carries_contact": true,
+    "new_owner": "{email:sales}",
+    "new_profile": "Sales"
+   },
+   "observed": {
+    "next_dialog": "Schedule New Task",
+    "toast": true,
+    "old_status": "Completed",
+    "old_reason": "",
+    "new_created": true,
+    "new_status": "Scheduled",
+    "new_type": "Follow-up",
+    "new_date_is_tomorrow": true,
+    "carries_company": true,
+    "carries_project": true,
+    "carries_contact": true,
+    "new_owner": "{email:sales}",
+    "new_profile": "Sales"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-013",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Task list buttons depend on day and status (Update / Go To Task)",
+   "expected": {
+    "today_scheduled": "Update",
+    "today_completed": "Go To Task",
+    "tomorrow_scheduled": "Go To Task"
+   },
+   "observed": {
+    "today_scheduled": "Update",
+    "today_completed": "Go To Task",
+    "tomorrow_scheduled": "Go To Task"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-014",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New Sales Task - empty submit lists every required field",
+   "expected": {
+    "Task type is required": true,
+    "Date is required": true,
+    "Company is required": true,
+    "Contact is required": true,
+    "Remark is required": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "Task type is required": true,
+    "Date is required": true,
+    "Company is required": true,
+    "Contact is required": true,
+    "Remark is required": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-TASK-015",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New Sales Task - 'Submit BOQ' needs a project; type and contact options",
+   "expected": {
+    "options:Task Type": [
+     "In Person Meeting",
+     "Call",
+     "Virtual Meeting",
+     "Follow-up",
+     "Submit BOQ",
+     "Follow-up BOQ"
+    ],
+    "options:Contact": {
+     "contains": [
+      "Unknown"
+     ]
+    },
+    "BOQ is required for this task type.": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "options:Task Type": [
+     "In Person Meeting",
+     "Call",
+     "Virtual Meeting",
+     "Follow-up",
+     "Submit BOQ",
+     "Follow-up BOQ"
+    ],
+    "options:Contact": [
+     "QA-Contact",
+     "Unknown"
+    ],
+    "BOQ is required for this task type.": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-001",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project Status dialog on an auto-status project - offers only the five manual outcomes",
+   "expected": {
+    "title": "Edit Project Status",
+    "Current auto-status:": true,
+    "options:Update Status": [
+     "Select Status",
+     "Won",
+     "Negotiation",
+     "Hold",
+     "Dropped",
+     "Lost"
+    ]
+   },
+   "observed": {
+    "title": "Edit Project Status",
+    "options:Update Status": [
+     "Select Status",
+     "Won",
+     "Negotiation",
+     "Hold",
+     "Dropped",
+     "Lost"
+    ],
+    "Current auto-status:": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-001",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project Status dialog on an auto-status project - offers only the five manual outcomes",
+   "expected": {
+    "title": "Edit Project Status",
+    "Current auto-status:": true,
+    "options:Update Status": [
+     "Select Status",
+     "Won",
+     "Negotiation",
+     "Hold",
+     "Dropped",
+     "Lost"
+    ]
+   },
+   "observed": {
+    "title": "Edit Project Status",
+    "options:Update Status": [
+     "Select Status",
+     "Won",
+     "Negotiation",
+     "Hold",
+     "Dropped",
+     "Lost"
+    ],
+    "Current auto-status:": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-001",
+   "role": "est_lead",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project Status dialog on an auto-status project - offers only the five manual outcomes",
+   "expected": {
+    "title": "Edit Project Status",
+    "Current auto-status:": true,
+    "options:Update Status": [
+     "Select Status",
+     "Won",
+     "Negotiation",
+     "Hold",
+     "Dropped",
+     "Lost"
+    ]
+   },
+   "observed": {
+    "title": "Edit Project Status",
+    "options:Update Status": [
+     "Select Status",
+     "Won",
+     "Negotiation",
+     "Hold",
+     "Dropped",
+     "Lost"
+    ],
+    "Current auto-status:": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-002",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project Status - Lost without remarks is refused",
+   "expected": {
+    "Remarks are required for \"Lost\" status.": true,
+    "dialog_open": true,
+    "saved:boq_status": "New"
+   },
+   "observed": {
+    "Remarks are required for \"Lost\" status.": true,
+    "dialog_open": true,
+    "saved:boq_status": "New"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-003",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Project Status - Lost with remarks saves Lost and forces deal status Cold",
+   "expected": {
+    "dialog_open": false,
+    "saved:boq_status": "Lost",
+    "saved:deal_status": "Cold",
+    "saved:remarks": "QA lost to competitor"
+   },
+   "observed": {
+    "dialog_open": false,
+    "saved:boq_status": "Lost",
+    "saved:deal_status": "Cold",
+    "saved:remarks": "QA lost to competitor"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-004",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "change",
+   "title": "Project Status - Won needs no remarks (typed remarks are dropped)",
+   "expected": {
+    "dialog_open": false,
+    "saved:boq_status": "Won",
+    "saved:deal_status": "Cold",
+    "saved:remarks": "QA old remark"
+   },
+   "observed": {
+    "dialog_open": false,
+    "saved:boq_status": "Won",
+    "saved:deal_status": "Cold",
+    "saved:remarks": "QA old remark"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-005",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "review",
+   "title": "A Won project cannot be put back to an automatic status from the UI",
+   "expected": {
+    "Current auto-status:": false,
+    "options:Update Status": [
+     "Select Status",
+     "Won",
+     "Negotiation",
+     "Hold",
+     "Dropped",
+     "Lost"
+    ]
+   },
+   "observed": {
+    "options:Update Status": [
+     "Select Status",
+     "Won",
+     "Negotiation",
+     "Hold",
+     "Dropped",
+     "Lost"
+    ],
+    "Current auto-status:": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-006",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Project Status - Confirm with no status gives no message and does not save",
+   "expected": {
+    "Status is required": false,
+    "dialog_open": true,
+    "saved:boq_status": "New"
+   },
+   "observed": {
+    "Status is required": false,
+    "dialog_open": true,
+    "saved:boq_status": "New"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-010",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Edit Project Details - fields shown for an open project with estimation rows",
+   "expected": {
+    "title": "Edit Project Details",
+    "field:Project Submission Deadline": true,
+    "field:Project Value (Sum of BOQs)": true,
+    "field:Project Value (Lakhs)": false,
+    "field:Assigned Salesperson": true
+   },
+   "observed": {
+    "title": "Edit Project Details",
+    "field:Project Submission Deadline": true,
+    "field:Project Value (Sum of BOQs)": true,
+    "field:Project Value (Lakhs)": false,
+    "field:Assigned Salesperson": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-010",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Edit Project Details - fields shown for an open project with estimation rows",
+   "expected": {
+    "title": "Edit Project Details",
+    "field:Project Submission Deadline": true,
+    "field:Project Value (Sum of BOQs)": true,
+    "field:Project Value (Lakhs)": false,
+    "field:Assigned Salesperson": false
+   },
+   "observed": {
+    "title": "Edit Project Details",
+    "field:Project Submission Deadline": true,
+    "field:Project Value (Sum of BOQs)": true,
+    "field:Project Value (Lakhs)": false,
+    "field:Assigned Salesperson": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-011",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Edit Project Details - a Won project hides the deadline",
+   "expected": {
+    "field:Project Submission Deadline": false
+   },
+   "observed": {
+    "field:Project Submission Deadline": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-012",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Edit Project Details - a project without estimation rows has an editable value",
+   "expected": {
+    "field:Project Value (Lakhs)": true,
+    "field:Project Value (Sum of BOQs)": false
+   },
+   "observed": {
+    "field:Project Value (Lakhs)": true,
+    "field:Project Value (Sum of BOQs)": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-013",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Changing the deadline asks whether estimation rows follow; 'Yes, update all' cascades",
+   "expected": {
+    "dialog_open": false,
+    "saved:boq_submission_date": "2026-12-21",
+    "row_deadlines": [
+     "2026-12-21"
+    ]
+   },
+   "observed": {
+    "dialog_open": false,
+    "saved:boq_submission_date": "2026-12-21",
+    "row_deadlines": [
+     "2026-12-21"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-014",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Changing the deadline then 'No, keep as is' discards the whole edit (defect)",
+   "expected": {
+    "saved:boq_submission_date": "2026-12-11"
+   },
+   "observed": {
+    "saved:boq_submission_date": "2026-12-11"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-015",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Unticking 'Create BCS tasks' asks for confirmation",
+   "expected": {
+    "Disable BCS for this Project?": true,
+    "Yes, delete BCS estimations": true
+   },
+   "observed": {
+    "Disable BCS for this Project?": true,
+    "Yes, delete BCS estimations": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-020",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Margin tile - 'BCS Incomplete' while the BCS row has no value",
+   "expected": {
+    "Margin": true,
+    "BCS Incomplete": true
+   },
+   "observed": {
+    "Margin": true,
+    "BCS Incomplete": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-021",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Margin tile - Profit when BCS is below BOQ value",
+   "expected": {
+    "Profit: 20.0%": true,
+    "BCS Incomplete": false
+   },
+   "observed": {
+    "Profit: 20.0%": true,
+    "BCS Incomplete": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-022",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Margin tile - Loss when BCS is above BOQ value",
+   "expected": {
+    "Loss: 20.0%": true
+   },
+   "observed": {
+    "Loss: 20.0%": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-BOQ-023",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "No Margin tile when the project was created without BCS",
+   "expected": {
+    "Margin": false,
+    "Total BOQ Value": true
+   },
+   "observed": {
+    "Margin": false,
+    "Total BOQ Value": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-DEAL-001",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Deal status dialog options",
+   "expected": {
+    "options:Deal Status": [
+     "Hot",
+     "Warm",
+     "Cold"
+    ],
+    "options:Client Status": [
+     "Converted",
+     "Tender"
+    ]
+   },
+   "observed": {
+    "options:Deal Status": [
+     "Hot",
+     "Warm",
+     "Cold"
+    ],
+    "options:Client Status": [
+     "Converted",
+     "Tender"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-DEAL-002",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Deal status - saving the same values says 'No Change'",
+   "expected": {
+    "The selected statuses are the same as current.": true
+   },
+   "observed": {
+    "The selected statuses are the same as current.": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-EST-001",
+   "role": "est_lead",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Estimations",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "BOQ row form - status options and which fields each status shows / requires",
+   "expected": {
+    "options": [
+     "New",
+     "In-Progress",
+     "BOQ Submitted",
+     "Partial BOQ Submitted",
+     "Revision Submitted",
+     "Revision Pending",
+     "Done"
+    ],
+    "New": [
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BOQ Value"
+    ],
+    "In-Progress": [
+     "Sub-Status*",
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BOQ Value"
+    ],
+    "BOQ Submitted": [
+     "Latest Remarks",
+     "BOQ Value*"
+    ],
+    "Partial BOQ Submitted": [
+     "Submission Deadline*",
+     "Latest Remarks*",
+     "BOQ Value*"
+    ],
+    "Revision Submitted": [
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BOQ Value*"
+    ],
+    "Revision Pending": [
+     "Sub-Status*",
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BOQ Value"
+    ],
+    "Done": [
+     "Latest Remarks",
+     "BOQ Value*"
+    ]
+   },
+   "observed": {
+    "options": [
+     "New",
+     "In-Progress",
+     "BOQ Submitted",
+     "Partial BOQ Submitted",
+     "Revision Submitted",
+     "Revision Pending",
+     "Done"
+    ],
+    "New": [
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BOQ Value"
+    ],
+    "In-Progress": [
+     "Sub-Status*",
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BOQ Value"
+    ],
+    "BOQ Submitted": [
+     "Latest Remarks",
+     "BOQ Value*"
+    ],
+    "Partial BOQ Submitted": [
+     "Submission Deadline*",
+     "Latest Remarks*",
+     "BOQ Value*"
+    ],
+    "Revision Submitted": [
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BOQ Value*"
+    ],
+    "Revision Pending": [
+     "Sub-Status*",
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BOQ Value"
+    ],
+    "Done": [
+     "Latest Remarks",
+     "BOQ Value*"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-EST-002",
+   "role": "est_lead",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Estimations",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "BCS row form - status options and fields per status",
+   "expected": {
+    "options": [
+     "New",
+     "In-Progress",
+     "Done",
+     "Hold",
+     "Not Applicable"
+    ],
+    "New": [
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BCS Value"
+    ],
+    "In-Progress": [
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BCS Value"
+    ],
+    "Done": [
+     "Latest Remarks",
+     "BCS Value*"
+    ],
+    "Hold": [
+     "Latest Remarks*",
+     "BCS Value"
+    ],
+    "Not Applicable": [
+     "Latest Remarks",
+     "BCS Value"
+    ]
+   },
+   "observed": {
+    "options": [
+     "New",
+     "In-Progress",
+     "Done",
+     "Hold",
+     "Not Applicable"
+    ],
+    "New": [
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BCS Value"
+    ],
+    "In-Progress": [
+     "Submission Deadline*",
+     "Latest Remarks",
+     "BCS Value"
+    ],
+    "Done": [
+     "Latest Remarks",
+     "BCS Value*"
+    ],
+    "Hold": [
+     "Latest Remarks*",
+     "BCS Value"
+    ],
+    "Not Applicable": [
+     "Latest Remarks",
+     "BCS Value"
+    ]
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-EST-003",
+   "role": "est_lead",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Estimations",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Submitting a BOQ row without a value is blocked in the form",
+   "expected": {
+    "dialog_open": true,
+    "saved:status": "New"
+   },
+   "observed": {
+    "dialog_open": true,
+    "saved:status": "New"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-EST-004",
+   "role": "est_lead",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Estimations",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Submitting a BOQ row clears its deadline and sub-status (hidden fields are saved empty)",
+   "expected": {
+    "dialog_open": false,
+    "saved:status": "BOQ Submitted",
+    "saved:deadline": null,
+    "saved:sub_status": null
+   },
+   "observed": {
+    "dialog_open": false,
+    "saved:status": "BOQ Submitted",
+    "saved:deadline": null,
+    "saved:sub_status": null
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-COMP-001",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New Company - empty submit lists the required fields",
+   "expected": {
+    "Name is required": true,
+    "Location is required": true,
+    "Company type is required": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "Name is required": true,
+    "Location is required": true,
+    "Company type is required": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-COMP-002",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Company name - symbols are removed while typing; '.com' is refused",
+   "expected": {
+    "value:Company Name": "QA-Test.com",
+    "Domain extensions like .com and .in are not allowed.": true
+   },
+   "observed": {
+    "value:Company Name": "QA-Test.com",
+    "Domain extensions like .com and .in are not allowed.": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-COMP-003",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Company name - characters outside letters/digits/space/.-_ are stripped as you type",
+   "expected": {
+    "value:Company Name": "QACoTest"
+   },
+   "observed": {
+    "value:Company Name": "QACoTest"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-COMP-004",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New Company - a name that differs only in case is a duplicate",
+   "expected": {
+    "Duplicate Name": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "Duplicate Name": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-COMP-005",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "New Company - City 'Others' needs the city typed",
+   "expected": {
+    "field:Specify City": true,
+    "Please specify the city.": true
+   },
+   "observed": {
+    "field:Specify City": true,
+    "Please specify the city.": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-COMP-006",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Companies",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Company progress button reads 'Add Progress' until an expected count is saved",
+   "expected": {
+    "button:Update Progress": true,
+    "button:Add Progress": false
+   },
+   "observed": {
+    "button:Update Progress": true,
+    "button:Add Progress": false
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-CONT-001",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New Contact - empty submit and a short mobile number",
+   "expected": {
+    "Name is required": true,
+    "Enter a valid mobile number": true,
+    "Company is required": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "Name is required": true,
+    "Enter a valid mobile number": true,
+    "Company is required": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-CONT-002",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New Contact - an existing email (any case) is a duplicate",
+   "expected": {
+    "Duplicate Contact": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "Duplicate Contact": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-NEWBOQ-001",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New Project - empty submit lists the required fields",
+   "expected": {
+    "Name is required": true,
+    "At least one package is required.": true,
+    "City is required.": true,
+    "Project Submission Deadline is required.": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "Name is required": true,
+    "At least one package is required.": true,
+    "City is required.": true,
+    "Project Submission Deadline is required.": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-NEWBOQ-002",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "New Project - a package without a lead shows a warning",
+   "expected": {
+    "Missing Lead Assignment": true
+   },
+   "observed": {
+    "Missing Lead Assignment": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-NEWBOQ-003",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "New Project - re-using an existing project name gives a generic error, not 'Duplicate BOQ' (defect)",
+   "expected": {
+    "recent_project": "dialog_still_open_server_error",
+    "oldest_project": "dialog_still_open_server_error"
+   },
+   "observed": {
+    "recent_project": "dialog_still_open_server_error",
+    "oldest_project": "dialog_still_open_server_error"
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-REM-001",
+   "role": "sales",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Remark - empty Title and Content are refused (both say 'Remark content cannot be empty.')",
+   "expected": {
+    "Remark content cannot be empty.": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "Remark content cannot be empty.": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-REN-001",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Rename project to the same name says 'No Change'",
+   "expected": {
+    "The new name is the same as the current name.": true
+   },
+   "observed": {
+    "The new name is the same as the current name.": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-PKG-001",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "Packages",
+   "type": "ui",
+   "priority": "P3",
+   "merge": "keep",
+   "title": "Package dialog - empty name is refused",
+   "expected": {
+    "Package Name is required.": true
+   },
+   "observed": {
+    "Package Name is required.": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "RULE-USER-001",
+   "role": "admin",
+   "suite": "RULE",
+   "area": "feature",
+   "feature": "My Team",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "change",
+   "title": "Create CRM User - required fields and 10-digit mobile",
+   "expected": {
+    "First Name is required.": true,
+    "Last Name is required.": true,
+    "Mobile Number must be 10 digits.": true,
+    "Please enter a valid email address.": true,
+    "Role Profile is required.": true,
+    "dialog_open": true
+   },
+   "observed": {
+    "First Name is required.": true,
+    "Last Name is required.": true,
+    "Mobile Number must be 10 digits.": true,
+    "Please enter a valid email address.": true,
+    "Role Profile is required.": true,
+    "dialog_open": true
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-SALES-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Companies + Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sales journey - new lead to completed meeting and follow-up",
+   "expected": {
+    "1_company": {
+     "saved": true,
+     "owner": "{email:sales}"
+    },
+    "2_contact": {
+     "saved": true,
+     "company": "QA-E2E-Co",
+     "owner": "{email:sales}"
+    },
+    "3_company_page": {
+     "opens": true,
+     "shows_name": true
+    },
+    "4_meeting": {
+     "saved": true,
+     "status": "Scheduled",
+     "type": "In Person Meeting",
+     "owner": "{email:sales}",
+     "company": "QA-E2E-Co",
+     "contact_linked": true
+    },
+    "5_complete_follow_up": {
+     "next_dialog": "Schedule New Task",
+     "meeting_status": "Completed",
+     "follow_up_created": true,
+     "follow_up_status": "Scheduled",
+     "follow_up_type": "Follow-up",
+     "follow_up_tomorrow": true,
+     "same_company": true,
+     "same_contact": true,
+     "follow_up_owner": "{email:sales}"
+    },
+    "6_side_effects": {
+     "company_last_meeting_today": true,
+     "contact_last_meeting_today": true,
+     "sales_sees_meeting": true,
+     "sales_sees_follow_up": true
+    }
+   },
+   "observed": {
+    "1_company": {
+     "saved": true,
+     "owner": "{email:sales}"
+    },
+    "2_contact": {
+     "saved": true,
+     "company": "QA-E2E-Co",
+     "owner": "{email:sales}"
+    },
+    "3_company_page": {
+     "opens": true,
+     "shows_name": true
+    },
+    "4_meeting": {
+     "saved": true,
+     "status": "Scheduled",
+     "type": "In Person Meeting",
+     "owner": "{email:sales}",
+     "company": "QA-E2E-Co",
+     "contact_linked": true
+    },
+    "5_complete_follow_up": {
+     "next_dialog": "Schedule New Task",
+     "meeting_status": "Completed",
+     "follow_up_created": true,
+     "follow_up_status": "Scheduled",
+     "follow_up_type": "Follow-up",
+     "follow_up_tomorrow": true,
+     "same_company": true,
+     "same_contact": true,
+     "follow_up_owner": "{email:sales}"
+    },
+    "6_side_effects": {
+     "company_last_meeting_today": true,
+     "contact_last_meeting_today": true,
+     "sales_sees_meeting": true,
+     "sales_sees_follow_up": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-ADMIN-001",
+   "role": "admin",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Companies + Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Admin journey - assign a company to a salesperson, then reassign it",
+   "expected": {
+    "1_admin_creates_for_sales": {
+     "saved": true,
+     "owner": "{email:sales}"
+    },
+    "2_sales_adds_contact": {
+     "saved": true,
+     "owner": "{email:sales}"
+    },
+    "3_sales_schedules_call": {
+     "saved": true,
+     "status": "Scheduled",
+     "owner": "{email:sales}"
+    },
+    "4_admin_reassigns": {
+     "dialog": "Edit Company",
+     "saved_first_try": false,
+     "refused_empty_projects_per_month": true,
+     "closed": true,
+     "company_owner": "{email:sales2}"
+    },
+    "5_records_follow": {
+     "contact_owner": "{email:sales2}",
+     "task_owner": "{email:sales2}"
+    },
+    "6_who_sees_it": {
+     "sales2_sees_task": true,
+     "sales_sees_task": false,
+     "sales2_company_page_shows_name": true
+    }
+   },
+   "observed": {
+    "1_admin_creates_for_sales": {
+     "saved": true,
+     "owner": "{email:sales}"
+    },
+    "2_sales_adds_contact": {
+     "saved": true,
+     "owner": "{email:sales}"
+    },
+    "3_sales_schedules_call": {
+     "saved": true,
+     "status": "Scheduled",
+     "owner": "{email:sales}"
+    },
+    "4_admin_reassigns": {
+     "dialog": "Edit Company",
+     "saved_first_try": false,
+     "refused_empty_projects_per_month": true,
+     "closed": true,
+     "company_owner": "{email:sales2}"
+    },
+    "5_records_follow": {
+     "contact_owner": "{email:sales2}",
+     "task_owner": "{email:sales2}"
+    },
+    "6_who_sees_it": {
+     "sales2_sees_task": true,
+     "sales_sees_task": false,
+     "sales2_company_page_shows_name": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-EST-001",
+   "role": "est_user",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Estimations journey - create an estimation task, complete it, no company screens",
+   "expected": {
+    "1_new_estimation_task": {
+     "dialog": "Add New Estimation Task",
+     "status": "Scheduled",
+     "profile": "Estimates",
+     "type": "Review",
+     "project": "QA-BOQ-Sales",
+     "owner": "{email:est_user}"
+    },
+    "2_complete_it": {
+     "dialog": "Edit Estimation Task",
+     "status": "Completed"
+    },
+    "3_task_list": {
+     "sees_own_task": true,
+     "sees_sales_task": false
+    },
+    "4_company_screens_blocked": {
+     "companies_redirects_home": true
+    }
+   },
+   "observed": {
+    "1_new_estimation_task": {
+     "dialog": "Add New Estimation Task",
+     "status": "Scheduled",
+     "profile": "Estimates",
+     "type": "Review",
+     "project": "QA-BOQ-Sales",
+     "owner": "{email:est_user}"
+    },
+    "2_complete_it": {
+     "dialog": "Edit Estimation Task",
+     "status": "Completed"
+    },
+    "3_task_list": {
+     "sees_own_task": true,
+     "sees_sales_task": false
+    },
+    "4_company_screens_blocked": {
+     "companies_redirects_home": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-EST-001",
+   "role": "est_lead",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Estimations journey - create an estimation task, complete it, no company screens",
+   "expected": {
+    "1_new_estimation_task": {
+     "dialog": "Add New Estimation Task",
+     "status": "Scheduled",
+     "profile": "Estimates",
+     "type": "Review",
+     "project": "QA-BOQ-Sales",
+     "owner": "{email:est_lead}"
+    },
+    "2_complete_it": {
+     "dialog": "Edit Estimation Task",
+     "status": "Completed"
+    },
+    "3_task_list": {
+     "sees_own_task": true,
+     "sees_sales_task": false
+    },
+    "4_company_screens_blocked": {
+     "companies_redirects_home": true
+    }
+   },
+   "observed": {
+    "1_new_estimation_task": {
+     "dialog": "Add New Estimation Task",
+     "status": "Scheduled",
+     "profile": "Estimates",
+     "type": "Review",
+     "project": "QA-BOQ-Sales",
+     "owner": "{email:est_lead}"
+    },
+    "2_complete_it": {
+     "dialog": "Edit Estimation Task",
+     "status": "Completed"
+    },
+    "3_task_list": {
+     "sees_own_task": true,
+     "sees_sales_task": false
+    },
+    "4_company_screens_blocked": {
+     "companies_redirects_home": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-BOQ-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Projects (BOQ)",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Project journey - Sales creates a project, the package lead submits the BOQ, Sales marks it Won",
+   "expected": {
+    "1_sales_creates_project": {
+     "status": "New",
+     "owner": "{email:sales}",
+     "estimation_rows": [
+      "BOQ:{email:est_lead}"
+     ]
+    },
+    "2_lead_submits_boq": {
+     "row_status": "BOQ Submitted",
+     "row_value": 75.0
+    },
+    "3_project_rolls_up": {
+     "project_status": "Submitted",
+     "project_value": "75"
+    },
+    "4_sales_marks_won": {
+     "project_status": "Won",
+     "deal_status": "Cold"
+    },
+    "5_who_sees_it": {
+     "sales_sees_project": true,
+     "est_lead_sees_project": true
+    }
+   },
+   "observed": {
+    "1_sales_creates_project": {
+     "status": "New",
+     "owner": "{email:sales}",
+     "estimation_rows": [
+      "BOQ:{email:est_lead}"
+     ]
+    },
+    "2_lead_submits_boq": {
+     "row_status": "BOQ Submitted",
+     "row_value": 75.0
+    },
+    "3_project_rolls_up": {
+     "project_status": "Submitted",
+     "project_value": "75"
+    },
+    "4_sales_marks_won": {
+     "project_status": "Won",
+     "deal_status": "Cold"
+    },
+    "5_who_sees_it": {
+     "sales_sees_project": true,
+     "est_lead_sees_project": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-RESCHED-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Tasks",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Sales journey - meeting did not happen, marked Incomplete and rescheduled",
+   "expected": {
+    "1_schedule_meeting": {
+     "status": "Scheduled",
+     "type": "In Person Meeting",
+     "owner": "{email:sales}"
+    },
+    "2_mark_incomplete": {
+     "next_dialog": "Schedule New Task",
+     "old_status": "Incomplete",
+     "old_reason": "Wants to reschedule"
+    },
+    "3_reschedule": {
+     "type_prefilled_from_old": "In Person Meeting",
+     "new_status": "Scheduled",
+     "new_type": "In Person Meeting",
+     "new_tomorrow": true,
+     "same_company": true,
+     "same_contact": true,
+     "new_owner": "{email:sales}"
+    },
+    "4_task_pages": {
+     "old_task_has_update": false,
+     "new_task_has_update": true
+    },
+    "5_sales_list": {
+     "sees_old": true,
+     "sees_new": true
+    }
+   },
+   "observed": {
+    "1_schedule_meeting": {
+     "status": "Scheduled",
+     "type": "In Person Meeting",
+     "owner": "{email:sales}"
+    },
+    "2_mark_incomplete": {
+     "next_dialog": "Schedule New Task",
+     "old_status": "Incomplete",
+     "old_reason": "Wants to reschedule"
+    },
+    "3_reschedule": {
+     "type_prefilled_from_old": "In Person Meeting",
+     "new_status": "Scheduled",
+     "new_type": "In Person Meeting",
+     "new_tomorrow": true,
+     "same_company": true,
+     "same_contact": true,
+     "new_owner": "{email:sales}"
+    },
+    "4_task_pages": {
+     "old_task_has_update": false,
+     "new_task_has_update": true
+    },
+    "5_sales_list": {
+     "sees_old": true,
+     "sees_new": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-TEAM-001",
+   "role": "admin",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "My Team + Companies",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Team journey - Admin adds a salesperson, they work, Admin changes their role",
+   "expected": {
+    "1_admin_creates_user": {
+     "user_created": true,
+     "profile": "{profile:sales}",
+     "crm_profile_row": true,
+     "crm_role": "{profile:sales}"
+    },
+    "2_new_user_signs_in": {
+     "role_in_app": "{profile:sales}",
+     "companies_opens": true
+    },
+    "3_new_user_adds_company": {
+     "saved": true,
+     "owner_is_new_user": true
+    },
+    "4_admin_changes_role": {
+     "profile": "{profile:est_user}",
+     "crm_role": "{profile:est_user}"
+    },
+    "5_new_role_takes_effect": {
+     "role_in_app": "{profile:est_user}",
+     "companies_redirects_home": true
+    }
+   },
+   "observed": {
+    "1_admin_creates_user": {
+     "user_created": true,
+     "profile": "{profile:sales}",
+     "crm_profile_row": true,
+     "crm_role": "{profile:sales}"
+    },
+    "2_new_user_signs_in": {
+     "role_in_app": "{profile:sales}",
+     "companies_opens": true
+    },
+    "3_new_user_adds_company": {
+     "saved": true,
+     "owner_is_new_user": true
+    },
+    "4_admin_changes_role": {
+     "profile": "{profile:est_user}",
+     "crm_role": "{profile:est_user}"
+    },
+    "5_new_role_takes_effect": {
+     "role_in_app": "{profile:est_user}",
+     "companies_redirects_home": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-PKG-001",
+   "role": "admin",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Packages + Projects + Estimations",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Package journey - the package lead receives new work; changing the lead affects only new projects",
+   "expected": {
+    "1_admin_adds_package": {
+     "saved": true,
+     "lead": "{email:est_lead}"
+    },
+    "2_sales_project_routes_to_lead": {
+     "row_assigned_to": "{email:est_lead}"
+    },
+    "3_lead_sees_it_on_home": {
+     "lead_active_projects_up_by_1": true
+    },
+    "4_admin_changes_lead": {
+     "lead": "{email:est_lead2}"
+    },
+    "5_old_and_new_projects": {
+     "old_project_row": "{email:est_lead}",
+     "new_project_row": "{email:est_lead2}"
+    },
+    "6_new_estimator_sees_it": {
+     "new_lead_active_projects_up_by_1": true,
+     "old_lead_keeps_first_project": true
+    }
+   },
+   "observed": {
+    "1_admin_adds_package": {
+     "saved": true,
+     "lead": "{email:est_lead}"
+    },
+    "2_sales_project_routes_to_lead": {
+     "row_assigned_to": "{email:est_lead}"
+    },
+    "3_lead_sees_it_on_home": {
+     "lead_active_projects_up_by_1": true
+    },
+    "4_admin_changes_lead": {
+     "lead": "{email:est_lead2}"
+    },
+    "5_old_and_new_projects": {
+     "old_project_row": "{email:est_lead}",
+     "new_project_row": "{email:est_lead2}"
+    },
+    "6_new_estimator_sees_it": {
+     "new_lead_active_projects_up_by_1": true,
+     "old_lead_keeps_first_project": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-BCS-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Projects (BOQ) + Estimations",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "BCS journey - deadline cascade, BOQ and BCS values, margin by role, Won",
+   "expected": {
+    "1_sales_creates_with_bcs": {
+     "rows": [
+      "BCS",
+      "BOQ"
+     ]
+    },
+    "2_sales_moves_deadline": {
+     "asked_to_cascade": true,
+     "boq_row_deadline_moved": true,
+     "bcs_row_deadline_moved": true
+    },
+    "3_lead_submits_boq": {
+     "project_status": "Submitted",
+     "project_value": "100"
+    },
+    "4_lead_completes_bcs": {
+     "bcs_status": "Done",
+     "bcs_value": 80.0,
+     "project_value_unchanged": "100"
+    },
+    "5_who_sees_margin": {
+     "admin_sees_profit_20": true,
+     "sales_sees_margin_tile": false
+    },
+    "6_sales_marks_won": {
+     "project_status": "Won",
+     "deal_status": "Cold"
+    }
+   },
+   "observed": {
+    "1_sales_creates_with_bcs": {
+     "rows": [
+      "BCS",
+      "BOQ"
+     ]
+    },
+    "2_sales_moves_deadline": {
+     "asked_to_cascade": true,
+     "boq_row_deadline_moved": true,
+     "bcs_row_deadline_moved": true
+    },
+    "3_lead_submits_boq": {
+     "project_status": "Submitted",
+     "project_value": "100"
+    },
+    "4_lead_completes_bcs": {
+     "bcs_status": "Done",
+     "bcs_value": 80.0,
+     "project_value_unchanged": "100"
+    },
+    "5_who_sees_margin": {
+     "admin_sees_profit_20": true,
+     "sales_sees_margin_tile": false
+    },
+    "6_sales_marks_won": {
+     "project_status": "Won",
+     "deal_status": "Cold"
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-UNK-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Tasks + Contacts",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Unknown contact journey - log a task before knowing the person, then fix the contact",
+   "expected": {
+    "1_company_without_contacts": {
+     "company_saved": true,
+     "contacts": 0
+    },
+    "2_task_with_unknown": {
+     "saved": true,
+     "contact": "unknown@nirmaan.app"
+    },
+    "3_resolve_by_new_contact": {
+     "task_contact_is_new": true,
+     "contact_saved": true,
+     "contact_company": "QA-E2E-Unk-Co",
+     "contact_owner": "{email:sales}"
+    },
+    "4_then_complete": {
+     "status": "Completed"
+    },
+    "5_second_unknown_then_add_contact": {
+     "task_moved_to_new_contact": false,
+     "task_still_unknown": true
+    },
+    "6_company_page": {
+     "lists_contact_one": true
+    }
+   },
+   "observed": {
+    "1_company_without_contacts": {
+     "company_saved": true,
+     "contacts": 0
+    },
+    "2_task_with_unknown": {
+     "saved": true,
+     "contact": "unknown@nirmaan.app"
+    },
+    "3_resolve_by_new_contact": {
+     "task_contact_is_new": true,
+     "contact_saved": true,
+     "contact_company": "QA-E2E-Unk-Co",
+     "contact_owner": "{email:sales}"
+    },
+    "4_then_complete": {
+     "status": "Completed"
+    },
+    "5_second_unknown_then_add_contact": {
+     "task_moved_to_new_contact": false,
+     "task_still_unknown": true
+    },
+    "6_company_page": {
+     "lists_contact_one": true,
+     "lists_contact_two": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-HOME-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Home + Tasks",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Home journey - a task due today appears on Home, is updated there, and leaves the pending list",
+   "expected": {
+    "1_schedule_for_today": {
+     "saved": true,
+     "status": "Scheduled"
+    },
+    "2_home_lists_it": {
+     "home_shows_company_with_update": true
+    },
+    "3_update_from_home": {
+     "status": "Completed"
+    },
+    "4_lists_after_update": {
+     "task_page_has_update": false,
+     "in_completed_list": true
+    }
+   },
+   "observed": {
+    "1_schedule_for_today": {
+     "saved": true,
+     "status": "Scheduled"
+    },
+    "2_home_lists_it": {
+     "home_shows_company_with_update": true
+    },
+    "3_update_from_home": {
+     "status": "Completed"
+    },
+    "4_lists_after_update": {
+     "task_page_has_update": false,
+     "in_completed_list": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-REV-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Projects (BOQ) + Estimations + Home",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "keep",
+   "title": "Revision journey - submitted, revision requested, resubmitted; Admin's Project Review follows the status",
+   "expected": {
+    "1_create_and_review_tab": {
+     "project_status": "New",
+     "in_admin_project_review": true
+    },
+    "2_first_submission": {
+     "project_status": "Submitted",
+     "project_value": "100",
+     "in_admin_project_review": false
+    },
+    "3_revision_requested": {
+     "project_status": "In-Progress",
+     "row_status": "Revision Pending",
+     "in_admin_project_review": true
+    },
+    "4_revision_submitted": {
+     "project_status": "Submitted",
+     "project_value": "90",
+     "in_admin_project_review": false
+    },
+    "5_status_history": {
+     "sales_sees_history": false,
+     "admin_history_shows_revision_pending": true,
+     "admin_history_shows_revision_submitted": true
+    }
+   },
+   "observed": {
+    "1_create_and_review_tab": {
+     "project_status": "New",
+     "project_value": "0",
+     "in_admin_project_review": true
+    },
+    "2_first_submission": {
+     "project_status": "Submitted",
+     "project_value": "100",
+     "in_admin_project_review": false
+    },
+    "3_revision_requested": {
+     "project_status": "In-Progress",
+     "project_value": "100",
+     "row_status": "Revision Pending",
+     "in_admin_project_review": true
+    },
+    "4_revision_submitted": {
+     "project_status": "Submitted",
+     "project_value": "90",
+     "in_admin_project_review": false
+    },
+    "5_status_history": {
+     "sales_sees_history": false,
+     "admin_history_shows_revision_pending": true,
+     "admin_history_shows_revision_submitted": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-REN-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Companies + Projects + Tasks + Search",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "change",
+   "title": "Rename journey - Admin renames a company Sales is working; project, task and search follow",
+   "expected": {
+    "1_sales_builds_account": {
+     "company": true,
+     "project": true,
+     "task": true
+    },
+    "2_search_finds_old_name": {
+     "found": true
+    },
+    "3_admin_renames": {
+     "old_gone": true,
+     "new_exists": true
+    },
+    "4_links_follow": {
+     "project_company": "QA-E2E-Ren-New",
+     "task_company": "QA-E2E-Ren-New"
+    },
+    "5_sales_finds_new_name": {
+     "search_finds_new": true,
+     "company_page_lists_project": true
+    }
+   },
+   "observed": {
+    "1_sales_builds_account": {
+     "company": true,
+     "project": true,
+     "task": true
+    },
+    "2_search_finds_old_name": {
+     "found": true
+    },
+    "3_admin_renames": {
+     "old_gone": true,
+     "new_exists": true
+    },
+    "4_links_follow": {
+     "project_company": "QA-E2E-Ren-New",
+     "task_company": "QA-E2E-Ren-New"
+    },
+    "5_sales_finds_new_name": {
+     "search_finds_new": true,
+     "company_page_lists_project": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-DEAL-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Projects (BOQ) + Home + Companies",
+   "type": "ui",
+   "priority": "P2",
+   "merge": "keep",
+   "title": "Deal journey - deal status Hot, remark, BOQ submitted; what the Hot Deals counters really count",
+   "expected": {
+    "1_company_and_project": {
+     "project": true,
+     "company_hot_deals": 0
+    },
+    "2_mark_hot": {
+     "deal_status": "Hot",
+     "company_hot_deals_changed": false,
+     "home_hot_deals_changed": false
+    },
+    "3_add_remark": {
+     "saved": true,
+     "shown_on_project": true
+    },
+    "4_lead_submits_then_counters_move": {
+     "company_hot_deals_up_by_1": true,
+     "home_hot_deals_up_by_1": true
+    }
+   },
+   "observed": {
+    "1_company_and_project": {
+     "project": true,
+     "company_hot_deals": 0
+    },
+    "2_mark_hot": {
+     "deal_status": "Hot",
+     "company_hot_deals_changed": false,
+     "home_hot_deals_changed": false
+    },
+    "3_add_remark": {
+     "saved": true,
+     "shown_on_project": true
+    },
+    "4_lead_submits_then_counters_move": {
+     "company_before_after": [
+      0,
+      1
+     ],
+     "home_before_after": [
+      0,
+      1
+     ],
+     "company_hot_deals_up_by_1": true,
+     "home_hot_deals_up_by_1": true
+    }
+   },
+   "status": "pass"
+  }
+ ]
+}
