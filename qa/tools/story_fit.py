@@ -19,8 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from crmqa.catalogue import load_cases, load_stories  # noqa: E402
 
 
-def main(results_path):
-    data = json.loads(Path(results_path).read_text())
+def fit_rows(data):
+    """One row per story with its fit for this run (data = a parsed results.json)."""
     env = data["meta"]["env"]
     by_case = {}
     for r in data["results"]:
@@ -56,6 +56,13 @@ def main(results_path):
                      "automated_runs": len(auto), "passed": sum(r["status"] == "pass" for r in auto),
                      "failing": "; ".join(bad), "open_gaps": " | ".join(open_gaps),
                      "cases_not_in_run": ", ".join(not_run), "merge_note": s.get("merge_note", "")})
+    return rows
+
+
+def main(results_path):
+    data = json.loads(Path(results_path).read_text())
+    env = data["meta"]["env"]
+    rows = fit_rows(data)
     out = Path(results_path).parent
     with open(out / "story_fit.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
