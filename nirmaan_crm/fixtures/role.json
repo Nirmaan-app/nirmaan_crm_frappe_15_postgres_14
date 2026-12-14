@@ -7,9 +7,9 @@
   "home_page": null,
   "is_custom": 0,
   "modified": "2026-04-08 14:06:35.630171",
-  "name": "Nirmaan Estimations User Profile",
+  "name": "CRM Estimations User Profile",
   "restrict_to_domain": null,
-  "role_name": "Nirmaan Estimations User Profile",
+  "role_name": "CRM Estimations User Profile",
   "two_factor_auth": 0
  },
  {
@@ -20,9 +20,9 @@
   "home_page": null,
   "is_custom": 0,
   "modified": "2026-04-08 14:06:35.675197",
-  "name": "Nirmaan Sales User Profile",
+  "name": "CRM Sales User Profile",
   "restrict_to_domain": null,
-  "role_name": "Nirmaan Sales User Profile",
+  "role_name": "CRM Sales User Profile",
   "two_factor_auth": 0
  },
  {
@@ -33,9 +33,9 @@
   "home_page": null,
   "is_custom": 0,
   "modified": "2026-04-08 14:06:35.679978",
-  "name": "Nirmaan Estimations Lead Profile",
+  "name": "CRM Estimations Lead Profile",
   "restrict_to_domain": null,
-  "role_name": "Nirmaan Estimations Lead Profile",
+  "role_name": "CRM Estimations Lead Profile",
   "two_factor_auth": 0
  },
  {
@@ -59,9 +59,9 @@
   "home_page": null,
   "is_custom": 0,
   "modified": "2025-08-19 16:06:01.870374",
-  "name": "Nirmaan Sales User",
+  "name": "CRM Sales User",
   "restrict_to_domain": null,
-  "role_name": "Nirmaan Sales User",
+  "role_name": "CRM Sales User",
   "two_factor_auth": 0
  },
  {
@@ -72,9 +72,9 @@
   "home_page": null,
   "is_custom": 0,
   "modified": "2025-08-19 16:06:06.710866",
-  "name": "Nirmaan Estimations User",
+  "name": "CRM Estimations User",
   "restrict_to_domain": null,
-  "role_name": "Nirmaan Estimations User",
+  "role_name": "CRM Estimations User",
   "two_factor_auth": 0
  },
  {

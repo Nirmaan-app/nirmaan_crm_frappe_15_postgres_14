@@ -145,7 +145,7 @@ export const BoqTableView = ({
     const { getUserFullNameByEmail, isLoading: usersLoading } = useUserRoleLists();
     const role = localStorage.getItem('role');
 
-    const showAssignedSalesColumn = role !== "Nirmaan Sales User Profile"
+    const showAssignedSalesColumn = role !== "CRM Sales User Profile"
 
 
     // Toolbar filter state — independent multi-selects for BOQ-type and BCS-type

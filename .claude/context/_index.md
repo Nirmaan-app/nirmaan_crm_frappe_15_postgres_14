@@ -29,8 +29,8 @@ Quick reference for loading context files based on your task.
 | Profile | Access Level |
 |---------|--------------|
 | Nirmaan Admin User Profile | Full access to all DocTypes and routes |
-| Nirmaan Sales User Profile | Own tasks, BOQs, companies, contacts |
-| Nirmaan Estimations User Profile | All BOQs, own estimation tasks |
+| CRM Sales User Profile | Own tasks, BOQs, companies, contacts |
+| CRM Estimations User Profile | All BOQs, own estimation tasks |
 
 ## Key Entry Points
 

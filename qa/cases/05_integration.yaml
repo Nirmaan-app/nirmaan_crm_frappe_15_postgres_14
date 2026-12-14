@@ -1,0 +1,276 @@
+suite: INT
+description: >
+  How the parts work together: what the server does automatically when a record changes
+  (status roll-up, value totals, ownership, cascades, meeting dates, user/profile sync).
+  These are the behaviours most likely to break silently when the CRM runs inside Stack,
+  because they live in doc_events hooks and controller code rather than on any screen.
+
+cases:
+- id: INT-BOQ-001
+  title: A new project with a package gets BOQ (and BCS) estimation rows routed to the package lead
+  area: integration
+  feature: Estimations
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions:
+    - "QA-Package has lead qa.estlead"
+  steps:
+    - "Create QA-BOQ-Route with boq_type=[QA-Package], create_bcs=1, submission date 2030-06-30"
+    - "Read CRM Project Estimation rows whose parent_project = QA-BOQ-Route"
+  expected: {admin: {count: 2, types: [BCS, BOQ], assigned_to: ["{email:est_lead}"], statuses: [New], deadline_is_submission_date: true}}
+  check: flow
+  params: {name: boq_estimations}
+  merge: keep
+  stories: [US-BOQ-03, US-EST-01, US-TEAM-04]
+
+- id: INT-BOQ-002
+  title: Project status and value roll up from BOQ rows until Won/Lost/Hold locks them
+  area: integration
+  feature: Estimations
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["Two packages with a lead"]
+  steps:
+    - "Create QA-BOQ-Derive with 2 packages -> status New"
+    - "Row 1 In-Progress -> project In-Progress"
+    - "Row 1 BOQ Submitted, value 100 -> Partially Submitted, value 100"
+    - "Row 2 BOQ Submitted, value 200 -> Submitted, value 300"
+    - "Set project Won with deal status Hot -> deal status forced to Cold"
+    - "Row 1 Revision Pending -> project stays Won"
+    - "Delete the project -> its rows are deleted"
+  expected:
+    admin:
+      initial: New
+      one_in_progress: In-Progress
+      one_submitted: Partially Submitted
+      value_after_one: "100"
+      both_submitted: Submitted
+      value_after_both: "300"
+      won_deal_status: Cold
+      won_is_locked: Won
+      children_deleted_with_boq: true
+  check: flow
+  params: {name: status_derivation}
+  merge: keep
+  stories: [US-EST-03, US-BOQ-05]
+
+- id: INT-BOQ-003
+  title: A BOQ row cannot be submitted (or a BCS row finished) without a value above 0
+  area: integration
+  feature: Estimations
+  type: api
+  priority: P1
+  roles: [admin, est_lead, est_user]
+  preconditions: ["QA-BOQ-Sales has BOQ and BCS rows"]
+  steps:
+    - "Set the BOQ row to BOQ Submitted with value 0 -> rejected"
+    - "Set the BCS row to Done with value 0 -> rejected"
+    - "Set the BOQ row to BOQ Submitted with value 50 -> saved; project value becomes 50"
+  expected: {all: {boq_submitted_value_0: validation_error, bcs_done_value_0: validation_error, boq_submitted_value_50: ok, parent_value: "50"}}
+  check: flow
+  params: {name: estimation_value_rule}
+  merge: keep
+  stories: [US-EST-02]
+
+- id: INT-BOQ-004
+  title: Editing packages deletes the removed rows; turning BCS off deletes BCS rows; deadline cascades only on request
+  area: integration
+  feature: Projects (BOQ)
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["Two packages"]
+  steps:
+    - "Create QA-BOQ-Pkg with 2 packages and BCS -> 4 rows"
+    - "Remove package 2 -> 2 rows"
+    - "Turn BCS off -> 0 BCS rows"
+    - "Change the deadline without cascade_deadline -> rows keep 2030-01-31"
+    - "Change the deadline with cascade_deadline=1 -> rows get 2030-03-31"
+  expected:
+    admin: {rows_initial: 4, rows_after_removing_pkg2: 2, bcs_rows_after_bcs_off: 0, deadline_without_cascade: "2030-01-31", deadline_with_cascade: "2030-03-31"}
+  check: flow
+  params: {name: boq_package_edit}
+  merge: keep
+  stories: [US-BOQ-04]
+
+- id: INT-BOQ-005
+  title: Project needs a city; the Stack link must be a real http(s) link
+  area: integration
+  feature: Projects (BOQ)
+  type: api
+  priority: P2
+  roles: [admin, sales]
+  preconditions: []
+  steps:
+    - "Create a project without city -> rejected"
+    - "Create a project with stack_project_link 'not a link' -> rejected"
+    - "Create a project with an https link -> saved"
+  expected: {all: {no_city: validation_error, bad_stack_link: validation_error, good_stack_link: ok}}
+  check: flow
+  params: {name: boq_validation}
+  merge: keep
+  notes: "The Stack link is the only tie between the apps today (83 deals). Phase 3 replaces it with a real link."
+  stories: [US-BOQ-03, US-INT-01]
+
+- id: INT-OWN-001
+  title: Who a new record is assigned to depends on the creator's role
+  area: integration
+  feature: Ownership
+  type: api
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: []
+  steps:
+    - "As the role, create a company, contact, project and task, each naming qa.sales2 as assigned_sales"
+    - "Read back who each record is assigned to"
+  expected:
+    admin:    {company: "{email:sales2}", contact: "{email:sales2}", boq: "{email:sales2}", task: "{email:sales2}"}
+    sales:    {company: "{email:sales}",  contact: "{email:sales}",  boq: "{email:sales}",  task: "{email:sales}"}
+    est_user: {company: "{email:sales2}", contact: "{email:sales2}", boq: "{email:sales2}", task: "{email:est_user}", boq_estimations_field: ""}
+    est_lead: {company: "{email:sales2}", contact: "{email:sales2}", boq: "{email:sales2}", task: "{email:est_lead}"}
+  check: flow
+  params: {name: owner_stamping}
+  merge: keep
+  notes: "Sales always own what they create; Estimations own the tasks they create; Admin assigns freely. The rule reads the CRM role field, which moves to Nirmaan Users in Phase 1."
+  stories: [US-COMP-03, US-TASK-02, US-TEAM-05]
+
+- id: INT-COMP-001
+  title: Reassigning a company moves its contacts, projects and tasks to the new salesperson
+  area: integration
+  feature: Companies
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: []
+  steps:
+    - "Create QA-Co-Cascade (sales) with a contact, project and task (sales) plus a task of qa.estuser"
+    - "Change the company's assigned_sales to qa.sales2"
+  expected:
+    admin: {contact: "{email:sales2}", boq: "{email:sales2}", task: "{email:sales2}", task_of_someone_else: "{email:est_user}"}
+  check: flow
+  params: {name: company_reassign_cascade}
+  merge: keep
+  stories: [US-COMP-04]
+
+- id: INT-TASK-001
+  title: Completing an In Person Meeting updates the company's and contact's last meeting date
+  area: integration
+  feature: Tasks
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["QA-Co-Sales and its contact have no last_meeting"]
+  steps:
+    - "Create an In Person Meeting already Completed -> last meeting NOT set"
+    - "Create an In Person Meeting (Scheduled, 2026-01-15); Sales marks it Completed -> last meeting 2026-01-15 on company and contact"
+    - "Complete a Call task -> last meeting unchanged"
+  expected:
+    admin: {insert_completed_sets_date: false, company_last_meeting: true, contact_last_meeting: true, call_does_not_change_it: true}
+  check: flow
+  params: {name: meeting_updates_last_meeting}
+  merge: keep
+  stories: [US-TASK-05]
+
+- id: INT-TEAM-001
+  title: Changing a member's designation updates both the login profile and the CRM role
+  area: integration
+  feature: My Team
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["qa.sales2 has the Sales profile"]
+  steps:
+    - "Admin calls update_crm_member_profile(qa.sales2, Estimations User profile)"
+    - "Read the people row and the User; restore to Sales"
+  expected: {admin: {people_role: "{profile:est_user}", login_profile: "{profile:est_user}", restored: "{profile:sales}"}}
+  after_expected: {admin: {people_role: "{profile:est_user}", login_profile: "*", restored: "{profile:sales}"}}
+  check: flow
+  params: {name: member_profile_sync}
+  merge: change
+  phase: 1
+  notes: "After Phase 1 the login's role profile belongs to Stack; only crm_profile should change. login_profile is recorded, not asserted, after the merge."
+  stories: [US-TEAM-05]
+
+- id: INT-PKG-001
+  title: Changing a package's lead affects only projects created afterwards
+  area: integration
+  feature: Packages
+  type: api
+  priority: P2
+  roles: [admin]
+  preconditions: ["QA-BOQ-Sales row assigned to qa.estlead"]
+  steps:
+    - "Change QA-Package lead to qa.admin"
+    - "Create QA-BOQ-NewLead with QA-Package"
+    - "Compare the old and new rows' assignee; restore"
+  expected: {admin: {existing_row: "{email:est_lead}", new_row: "{email:admin}"}}
+  check: flow
+  params: {name: package_lead_not_retroactive}
+  merge: keep
+  stories: [US-TEAM-04]
+
+- id: INT-NOTE-001
+  title: A remark on a project is stored as a note linked to it
+  area: integration
+  feature: Projects (BOQ)
+  type: api
+  priority: P2
+  roles: [admin, sales, est_user]
+  preconditions: []
+  steps: ["Create CRM Note(reference CRM BOQ QA-BOQ-Sales)", "List notes for the project"]
+  expected: {all: {create: ok, listed_on_project: true}}
+  check: flow
+  params: {name: remark_note}
+  merge: keep
+  stories: [US-BOQ-06]
+
+- id: INT-REN-001
+  title: Renaming a company ID updates every project and task that points to it
+  area: integration
+  feature: Companies
+  type: api
+  priority: P1
+  roles: [admin, sales]
+  preconditions: []
+  steps:
+    - "Create QA-Co-Rename with a project and a task"
+    - "Call frappe.model.rename_doc.update_document_title to QA-Co-Renamed"
+  expected: {all: {rename: ok, boq_points_to_new: true, task_points_to_new: true, old_gone: true}}
+  check: flow
+  params: {name: rename_company}
+  merge: keep
+  notes: "Plan Phase 2 relies on exactly this rename to align CRM company names with Stack customer names."
+  stories: [US-COMP-05, US-INT-02]
+
+- id: INT-DUP-001
+  title: Company, project and contact IDs are unique
+  area: integration
+  feature: Data rules
+  type: api
+  priority: P2
+  roles: [admin]
+  preconditions: ["QA-Co-Sales, QA-BOQ-Sales, qa-contact-sales exist"]
+  steps: ["Insert another record with the same company name / project name / contact email"]
+  expected: {admin: {company: validation_error, boq: validation_error, contact: validation_error}}
+  check: flow
+  params: {name: duplicate_names}
+  merge: keep
+  stories: [US-COMP-03, US-BOQ-03]
+
+- id: INT-UNK-001
+  title: The shared "Unknown" contact exists for tasks without a known contact
+  area: integration
+  feature: Tasks
+  type: api
+  priority: P2
+  roles: [admin, sales]
+  preconditions: []
+  steps: ["GET CRM Contacts/unknown@nirmaan.app"]
+  expected: {all: {exists: true, first_name: Unknown}}
+  check: flow
+  params: {name: unknown_contact}
+  merge: keep
+  notes: "Must be migrated with the data (seed patch seed_unknown_contact)."
+  stories: [US-TASK-07]

@@ -26,7 +26,7 @@ export const MemberDetails = ({ memberId }) => {
         limit: 0,
         // Only fetch tasks if the user is a Sales user.
         orderBy: { field: "start_date", order: "desc" },
-        // enabled: !!memberEmail && memberRole === 'Nirmaan Sales User Profile'
+        // enabled: !!memberEmail && memberRole === 'CRM Sales User Profile'
     }, `all-tasks-for-member-${memberEmail}`);
 
     // Fetch CONTACTS assigned to this member.
@@ -36,13 +36,13 @@ export const MemberDetails = ({ memberId }) => {
         limit: 0,
         // Only fetch contacts if the user is a Sales user.
         orderBy: { field: "first_name", order: "asc"},
-        // enabled: !!memberEmail && memberRole === 'Nirmaan Sales User Profile'
+        // enabled: !!memberEmail && memberRole === 'CRM Sales User Profile'
     }, `all-contacts-for-member-${memberEmail}`);
 
     // Fetch BOQs based on the user's role.
     const { data: boqs, isLoading: boqsLoading } = useFrappeGetDocList("CRM BOQ", {
         fields: ["*"], // TODO: Specify fields in production
-        filters: memberRole === 'Nirmaan Estimations User Profile' || memberRole === 'Nirmaan Estimations Lead Profile'
+        filters: memberRole === 'CRM Estimations User Profile' || memberRole === 'CRM Estimations Lead Profile'
             ? [['assigned_estimations', '=', memberEmail]] // Filter for Estimation users
             : [['assigned_sales', '=', memberEmail]],      // Filter for Sales users
         limit: 0,
@@ -66,10 +66,10 @@ export const MemberDetails = ({ memberId }) => {
         switch (memberRole) {
             case 'Nirmaan Admin User Profile':
                 return ['overview'];
-            case 'Nirmaan Estimations Lead Profile':
-            case 'Nirmaan Estimations User Profile':
+            case 'CRM Estimations Lead Profile':
+            case 'CRM Estimations User Profile':
                 return ['overview', 'boqs',"tasks"];
-            case 'Nirmaan Sales User Profile':
+            case 'CRM Sales User Profile':
                 return ['overview', 'contacts', 'tasks', 'boqs'];
             default:
                 return ['overview']; // Default to only showing overview for any other roles

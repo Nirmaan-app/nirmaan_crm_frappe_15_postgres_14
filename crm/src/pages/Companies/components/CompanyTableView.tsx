@@ -110,7 +110,7 @@ export const CompanyTableView = () => {
 
   // Sales users start filtered to their own companies (they can clear it).
   const initialFilters: ColumnFiltersState = useMemo(() => {
-    if (currentUserEmail && role === 'Nirmaan Sales User Profile') {
+    if (currentUserEmail && role === 'CRM Sales User Profile') {
       return [{ id: 'assigned_sales', value: [currentUserEmail] }];
     }
     return [];

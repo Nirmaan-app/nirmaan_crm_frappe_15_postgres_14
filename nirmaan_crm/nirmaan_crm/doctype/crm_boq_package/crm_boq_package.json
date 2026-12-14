@@ -67,7 +67,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Nirmaan Estimations Lead Profile",
+   "role": "CRM Estimations Lead Profile",
    "share": 1,
    "write": 1
   },
@@ -75,14 +75,14 @@
    "create": 1,
    "delete": 1,
    "read": 1,
-   "role": "Nirmaan Estimations User Profile",
+   "role": "CRM Estimations User Profile",
    "write": 1
   },
   {
    "create": 1,
    "delete": 1,
    "read": 1,
-   "role": "Nirmaan Sales User Profile",
+   "role": "CRM Sales User Profile",
    "write": 1
   }
  ],

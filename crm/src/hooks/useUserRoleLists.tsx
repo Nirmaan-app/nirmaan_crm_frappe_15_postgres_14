@@ -28,9 +28,9 @@ export const useUserRoleLists = () => {
             fields: ["name", "email", "full_name", "nirmaan_role_name"],
             filters: { 
                 "nirmaan_role_name": ["in", [
-                    "Nirmaan Sales User Profile", 
-                    "Nirmaan Estimations User Profile",
-                    "Nirmaan Estimations Lead Profile",
+                    "CRM Sales User Profile", 
+                    "CRM Estimations User Profile",
+                    "CRM Estimations Lead Profile",
                     "Nirmaan Admin User Profile",
                     
                 ]] 
@@ -69,11 +69,11 @@ export const useUserRoleLists = () => {
                 // user.email is used as the key to look up the full_name
                 accumulator.emailMap[user.email] = user.full_name;
 
-                if (user.nirmaan_role_name === "Nirmaan Sales User Profile" || user.nirmaan_role_name==="Nirmaan Admin User Profile") {
+                if (user.nirmaan_role_name === "CRM Sales User Profile" || user.nirmaan_role_name==="Nirmaan Admin User Profile") {
                     accumulator.sales.push(userOption);
                 } else if (
-                    user.nirmaan_role_name === "Nirmaan Estimations User Profile" ||
-                    user.nirmaan_role_name === "Nirmaan Estimations Lead Profile" 
+                    user.nirmaan_role_name === "CRM Estimations User Profile" ||
+                    user.nirmaan_role_name === "CRM Estimations Lead Profile" 
                 ) {
                     accumulator.estimations.push(userOption);
                 }
@@ -139,8 +139,8 @@ export const useUserRoleLists = () => {
 //             // This is the key change: using an "in" filter.
 //             filters: { 
 //                 "nirmaan_role_name": ["in", [
-//                     "Nirmaan Sales User Profile", 
-//                     "Nirmaan Estimations User Profile"
+//                     "CRM Sales User Profile", 
+//                     "CRM Estimations User Profile"
 //                 ]] 
 //             },
 //             limit: 0,
@@ -164,9 +164,9 @@ export const useUserRoleLists = () => {
 //                 value: user.name,
 //             };
 
-//             if (user.nirmaan_role_name === "Nirmaan Sales User Profile") {
+//             if (user.nirmaan_role_name === "CRM Sales User Profile") {
 //                 accumulator.sales.push(userOption);
-//             } else if (user.nirmaan_role_name === "Nirmaan Estimations User Profile") {
+//             } else if (user.nirmaan_role_name === "CRM Estimations User Profile") {
 //                 accumulator.estimations.push(userOption);
 //             }
             

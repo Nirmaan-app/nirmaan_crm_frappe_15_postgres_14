@@ -58,7 +58,7 @@ export const EditBoqForm = ({ onSuccess }: EditBoqFormProps) => {
   const normalizedRole = (localStorage.getItem("role") || "").toLowerCase().trim();
   const canEditAssignedSales =
     normalizedRole === "nirmaan admin user profile" ||
-    normalizedRole === "nirmaan estimations lead profile";
+    normalizedRole === "crm estimations lead profile";
   const { salesUserOptions, isLoading: salesUsersLoading } = useUserRoleLists();
 
   // 1. Fetch ALL companies to populate the company dropdown.

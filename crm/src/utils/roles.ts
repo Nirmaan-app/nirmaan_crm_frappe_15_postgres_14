@@ -13,6 +13,6 @@ const hasRole = (role: string): boolean => {
     return (window?.frappe?.boot?.user?.roles ?? []).includes(role);
 };
 
-export const isSalesUser = () => hasRole('Nirmaan Sales User');
-export const isEstimationsUser = () => hasRole('Nirmaan Estimations User');
+export const isSalesUser = () => hasRole('CRM Sales User');
+export const isEstimationsUser = () => hasRole('CRM Estimations User');
 export const isAdminUser = () => hasRole('Nirmaan Admin User');

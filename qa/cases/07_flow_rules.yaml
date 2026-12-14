@@ -1,0 +1,1031 @@
+suite: RULE
+description: >
+  The conditional rules inside each flow: which actions exist in which record state, what each
+  status dialog offers, which fields appear or become required for a choice, what a form refuses
+  and the exact message, and what a follow-on dialog creates. Each case puts a record into a
+  state (setup, restored afterwards), opens the screen as the role, acts, and records what it sees.
+  Rules were read from the code (file:line in notes) and confirmed by the baseline run.
+
+cases:
+# ===================================================================== TASKS
+- id: RULE-TASK-001
+  title: Task page - EDIT and Update Status exist only while the task is Scheduled
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Own Sales task in status Scheduled"]
+  steps: ["Open /crm/tasks/task?id=<task>", "Look for EDIT and Update Status"]
+  expected: {sales: {button:EDIT: true, button:Update Status: true, Contact Task History: true}}
+  check: ui_form
+  params:
+    dialog: false
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Scheduled, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}"}
+    observe: {buttons: [EDIT, Update Status], texts: [Contact Task History]}
+  merge: keep
+  notes: "Task.tsx:321-343; Contact Task History only for Sales tasks (Task.tsx:347)."
+  stories: [US-TASK-03]
+
+- id: RULE-TASK-002
+  title: Task page - no actions once a task is Completed
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Own Sales task in status Completed"]
+  steps: ["Open the task page"]
+  expected: {sales: {button:EDIT: false, button:Update Status: false}}
+  check: ui_form
+  params:
+    dialog: false
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Completed, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}"}
+    observe: {buttons: [EDIT, Update Status]}
+  merge: keep
+  stories: [US-TASK-03]
+
+- id: RULE-TASK-003
+  title: Task page - no actions for Incomplete
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["Own task, status Incomplete"]
+  steps: ["Open the task page"]
+  expected: {sales: {button:EDIT: false, button:Update Status: false}}
+  check: ui_form
+  params:
+    dialog: false
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Incomplete, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}"}
+    observe: {buttons: [EDIT, Update Status]}
+  merge: keep
+  stories: [US-TASK-03]
+
+- id: RULE-TASK-004
+  title: Task page - a 'Pending' task has no actions (but Home lists it with Update)
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: ["Own task, status Pending (the UI never sets Pending; legacy data)"]
+  steps: ["Open the task page"]
+  expected: {sales: {button:EDIT: false, button:Update Status: false}}
+  check: ui_form
+  params:
+    dialog: false
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Pending, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}"}
+    observe: {buttons: [EDIT, Update Status]}
+  merge: keep
+  notes: "Inconsistent: PendingTasks on Home includes Pending tasks with an Update button (HomeHeader:170)."
+  stories: [US-TASK-03]
+
+- id: RULE-TASK-005
+  title: Estimation task page - Update Status opens the estimation dialog, no contact history
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [est_user]
+  preconditions: ["Own Estimates task, Scheduled"]
+  steps: ["Open the task page, click Update Status"]
+  expected: {est_user: {title: Edit Estimation Task, Contact Task History: false, field:Update Status To: true, field:Reason: false}}
+  check: ui_form
+  params:
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Review, status: Scheduled, start_date: "{today}", company: "{company:sales}", boq: "{boq:sales}", assigned_sales: "{email:self}", task_profile: Estimates}}]
+    open: {path: "/tasks/task?id={var:t}", button: Update Status}
+    observe: {title: true, fields: [Update Status To, Reason], texts: [Contact Task History]}
+  merge: keep
+  notes: "useTaskEditor:31-33. Estimation update has no Reason field (EditEstimationTaskForm)."
+  stories: [US-EST-04]
+
+- id: RULE-TASK-006
+  title: Update Task dialog - status options and the follow-up checkbox label per choice
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Own Scheduled task"]
+  steps: ["Open the task, Update Status", "Read 'Update Status To' options", "Choose Incomplete: Reason appears; checkbox reads 'Re-schedule this task?'"]
+  expected:
+    sales:
+      title: Update Task
+      "options:Update Status To": [Completed, Incomplete]
+      "options:Reason": ["Can't be reached", Wants to reschedule, Others (mention in remarks)]
+      field:Reason: true
+      "Re-schedule this task?": true
+      "Schedule a follow-up?": false
+  check: ui_form
+  params:
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Scheduled, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}", button: Update Status}
+    actions: [[choose, Update Status To, Incomplete]]
+    observe: {title: true, options: [Update Status To, Reason], fields: [Reason], texts: ["Re-schedule this task?", "Schedule a follow-up?"]}
+  merge: keep
+  notes: "EditTaskForm:79-89, 396-419."
+  stories: [US-TASK-03, US-TASK-04]
+
+- id: RULE-TASK-007
+  title: Update Task - Completed shows 'Schedule a follow-up?' and no Reason
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["Own Scheduled task"]
+  steps: ["Update Status -> Completed"]
+  expected: {sales: {field:Reason: false, "Schedule a follow-up?": true, "Re-schedule this task?": false}}
+  check: ui_form
+  params:
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Scheduled, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}", button: Update Status}
+    actions: [[choose, Update Status To, Completed]]
+    observe: {fields: [Reason], texts: ["Schedule a follow-up?", "Re-schedule this task?"]}
+  merge: keep
+  stories: [US-TASK-03]
+
+- id: RULE-TASK-008
+  title: Update Task - empty submit asks for a remark and does not save
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Own Scheduled task"]
+  steps: ["Update Status", "Click Confirm without choosing anything"]
+  expected: {sales: {Remark is required: true, dialog_open: true, saved:status: Scheduled}}
+  check: ui_form
+  params:
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Scheduled, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}", button: Update Status}
+    submit: Confirm
+    observe: {errors: [Remark is required], dialog_open: true, record: {doctype: CRM Task, name: "{var:t}", fields: [status]}}
+  merge: keep
+  stories: [US-TASK-03]
+
+- id: RULE-TASK-009
+  title: Update Task - remarks but no status -> 'Status is required to update.'
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["Own Scheduled task"]
+  steps: ["Update Status", "Type remarks only, Confirm"]
+  expected: {sales: {Status is required to update.: true, dialog_open: true, saved:status: Scheduled}}
+  check: ui_form
+  params:
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Scheduled, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}", button: Update Status}
+    actions: [[fill, Remarks, QA remark]]
+    submit: Confirm
+    observe: {errors: [Status is required to update.], dialog_open: true, record: {doctype: CRM Task, name: "{var:t}", fields: [status]}}
+  merge: keep
+  stories: [US-TASK-03]
+
+- id: RULE-TASK-010
+  title: Update Task - Incomplete without a reason is refused
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Own Scheduled task"]
+  steps: ["Update Status -> Incomplete, remarks, no reason, Confirm"]
+  expected: {sales: {A reason is required for incomplete tasks.: true, dialog_open: true, saved:status: Scheduled}}
+  check: ui_form
+  params:
+    setup: [{create: CRM Task, as: t, doc: {title: QA-Task-Rule, type: Call, status: Scheduled, start_date: "{today}", company: "{company:sales}", contact: "{contact:sales}", assigned_sales: "{email:self}", task_profile: Sales}}]
+    open: {path: "/tasks/task?id={var:t}", button: Update Status}
+    actions: [[choose, Update Status To, Incomplete], [fill, Remarks, QA remark]]
+    submit: Confirm
+    observe: {errors: [A reason is required for incomplete tasks.], dialog_open: true, record: {doctype: CRM Task, name: "{var:t}", fields: [status]}}
+  merge: keep
+  stories: [US-TASK-03]
+
+- id: RULE-TASK-011
+  title: Incomplete + reason + 'Re-schedule' opens Schedule New Task, which creates the next task
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Own Scheduled task with company, contact, project"]
+  steps:
+    - "Update Status -> Incomplete, Reason 'Wants to reschedule', remarks, tick 'Re-schedule this task?', Confirm"
+    - "'Schedule New Task' opens: Task Type Follow-up, Date tomorrow, Remarks, Confirm"
+  expected:
+    sales: {next_dialog: Schedule New Task, toast: true, old_status: Incomplete, old_reason: Wants to reschedule, new_created: true, new_status: Scheduled, new_type: Follow-up, new_date_is_tomorrow: true, carries_company: true, carries_project: true, carries_contact: true, new_owner: "{email:sales}", new_profile: Sales}
+  check: flow
+  params: {name: ui_task_reschedule, status: Incomplete}
+  merge: keep
+  notes: "EditTaskForm:238-262."
+  stories: [US-TASK-04]
+
+- id: RULE-TASK-012
+  title: Completed + 'Schedule a follow-up?' creates the follow-up task
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["Own Scheduled task"]
+  steps: ["Update Status -> Completed, remarks, tick 'Schedule a follow-up?', Confirm", "Schedule New Task: Follow-up, tomorrow, Confirm"]
+  expected:
+    sales: {next_dialog: Schedule New Task, toast: true, old_status: Completed, old_reason: "", new_created: true, new_status: Scheduled, new_type: Follow-up, new_date_is_tomorrow: true, carries_company: true, carries_project: true, carries_contact: true, new_owner: "{email:sales}", new_profile: Sales}
+  check: flow
+  params: {name: ui_task_reschedule, status: Completed}
+  merge: keep
+  stories: [US-TASK-04]
+
+- id: RULE-TASK-013
+  title: Task list buttons depend on day and status (Update / Go To Task)
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["Own tasks: today Scheduled, today Completed, tomorrow Scheduled"]
+  steps: ["Open /crm/tasks, click 'Today - N Tasks' and 'Tomorrow - N Tasks', read each row's button"]
+  expected: {sales: {today_scheduled: Update, today_completed: Go To Task, tomorrow_scheduled: Go To Task}}
+  check: flow
+  params: {name: ui_task_row_buttons}
+  merge: keep
+  notes: "TaskList:568-615. 'Today' is computed in UTC (useTaskData:178) - before 05:30 IST the buckets are a day off."
+  stories: [US-TASK-01]
+
+- id: RULE-TASK-014
+  title: New Sales Task - empty submit lists every required field
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: []
+  steps: ["/crm/tasks -> + -> Add New Task -> Confirm"]
+  expected: {sales: {Task type is required: true, Date is required: true, Company is required: true, Contact is required: true, Remark is required: true, dialog_open: true}}
+  check: ui_form
+  params:
+    open: {path: /tasks, fab: Add New Task}
+    submit: Confirm
+    observe: {errors: [Task type is required, Date is required, Company is required, Contact is required, Remark is required], dialog_open: true}
+  merge: keep
+  stories: [US-TASK-02]
+
+- id: RULE-TASK-015
+  title: New Sales Task - 'Submit BOQ' needs a project; type and contact options
+  area: feature
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-Co-Sales with contact QA-Contact"]
+  steps: ["Choose Task Type 'Submit BOQ', company, contact, date, remarks; leave Project empty; Confirm"]
+  expected:
+    sales:
+      "options:Task Type": [In Person Meeting, Call, Virtual Meeting, Follow-up, Submit BOQ, Follow-up BOQ]
+      "options:Contact": {contains: [Unknown]}
+      BOQ is required for this task type.: true
+      dialog_open: true
+  check: ui_form
+  params:
+    open: {path: /tasks, fab: Add New Task}
+    actions: [[choose, Task Type, Submit BOQ], [fill, Date, "{today}"], [choose, Company, "{company:sales}"]]
+    observe: {options: [Task Type, Contact], errors: [BOQ is required for this task type.], dialog_open: true}
+    submit: Confirm
+  merge: keep
+  notes: "NewTaskForm:23-46. Contact list = the company's contacts plus 'Unknown'."
+  stories: [US-TASK-02, US-TASK-07]
+
+# ===================================================================== PROJECT STATUS
+- id: RULE-BOQ-001
+  title: Project Status dialog on an auto-status project - offers only the five manual outcomes
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [sales, admin, est_lead]
+  preconditions: ["QA-BOQ-Sales in status New"]
+  steps: ["Open the project, click 'Project Status'"]
+  expected:
+    all:
+      title: Edit Project Status
+      "Current auto-status:": true
+      "options:Update Status": [Select Status, Won, Negotiation, Hold, Dropped, Lost]
+  check: ui_form
+  params:
+    open: {path: "/boqs/boq?id={boq:sales}", button: Project Status}
+    observe: {title: true, texts: ["Current auto-status:"], options: [Update Status]}
+  merge: keep
+  notes: "EditBoqForm:168-170, 626-649; options dropdownData:37-43."
+  stories: [US-BOQ-05]
+
+- id: RULE-BOQ-002
+  title: Project Status - Lost without remarks is refused
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-BOQ-Sales in status New"]
+  steps: ["Project Status -> Lost, no remarks, Confirm"]
+  expected: {sales: {'Remarks are required for "Lost" status.': true, dialog_open: true, saved:boq_status: New}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: New, remarks: null}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Project Status}
+    actions: [[choose, Update Status, Lost]]
+    submit: Confirm
+    observe: {errors: ['Remarks are required for "Lost" status.'], dialog_open: true, record: {doctype: CRM BOQ, name: "{boq:sales}", fields: [boq_status]}}
+  merge: keep
+  stories: [US-BOQ-05]
+
+- id: RULE-BOQ-003
+  title: Project Status - Lost with remarks saves Lost and forces deal status Cold
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-BOQ-Sales New, deal status Hot"]
+  steps: ["Project Status -> Lost, remarks, Confirm"]
+  expected: {sales: {dialog_open: false, saved:boq_status: Lost, saved:deal_status: Cold, saved:remarks: QA lost to competitor}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: New, deal_status: Hot, remarks: null}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Project Status}
+    actions: [[choose, Update Status, Lost], [fill, Remarks, QA lost to competitor]]
+    submit: Confirm
+    observe: {dialog_open: true, record: {doctype: CRM BOQ, name: "{boq:sales}", fields: [boq_status, deal_status, remarks]}}
+  merge: change
+  after_expected: {sales: "*"}
+  phase: 3
+  notes: "Phase 3: Won/Lost come from the CRM and drive Stack's tendering project - review the after value."
+  stories: [US-BOQ-05]
+
+- id: RULE-BOQ-004
+  title: Project Status - Won needs no remarks (typed remarks are dropped)
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["QA-BOQ-Sales New, remarks 'QA old remark'"]
+  steps: ["Project Status -> Won, Confirm"]
+  expected: {sales: {dialog_open: false, saved:boq_status: Won, saved:deal_status: Cold, saved:remarks: QA old remark}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: New, deal_status: null, remarks: QA old remark}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Project Status}
+    actions: [[choose, Update Status, Won]]
+    submit: Confirm
+    observe: {dialog_open: true, record: {doctype: CRM BOQ, name: "{boq:sales}", fields: [boq_status, deal_status, remarks]}}
+  merge: change
+  after_expected: {sales: "*"}
+  phase: 3
+  notes: "EditBoqForm:197-201 clears remarks on Won; the old remark is re-sent (:240)."
+  stories: [US-BOQ-05, US-INT-03]
+
+- id: RULE-BOQ-005
+  title: A Won project cannot be put back to an automatic status from the UI
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["QA-BOQ-Sales Won"]
+  steps: ["Project Status: no 'Current auto-status' text; options are still only the five outcomes"]
+  expected: {sales: {"Current auto-status:": false, "options:Update Status": [Select Status, Won, Negotiation, Hold, Dropped, Lost]}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: Won}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Project Status}
+    observe: {texts: ["Current auto-status:"], options: [Update Status]}
+  merge: review
+  notes: "Gap: once locked, only the API can unlock (STATE-LOCK-001)."
+  stories: [US-BOQ-05]
+
+- id: RULE-BOQ-006
+  title: Project Status - Confirm with no status gives no message and does not save
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: ["QA-BOQ-Sales New"]
+  steps: ["Project Status -> Confirm without choosing"]
+  expected: {sales: {Status is required: false, dialog_open: true, saved:boq_status: New}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: New}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Project Status}
+    submit: Confirm
+    observe: {errors: [Status is required], dialog_open: true, record: {doctype: CRM BOQ, name: "{boq:sales}", fields: [boq_status]}}
+  merge: keep
+  notes: "Defect: the select has no FormMessage (EditBoqForm:631-649), so the user gets no feedback."
+  stories: [US-BOQ-05]
+
+# ===================================================================== EDIT PROJECT DETAILS
+- id: RULE-BOQ-010
+  title: Edit Project Details - fields shown for an open project with estimation rows
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["QA-BOQ-Sales New, has BOQ rows"]
+  steps: ["Open 'Edit Project Details'"]
+  expected:
+    admin: {title: Edit Project Details, field:Project Submission Deadline: true, field:Project Value (Sum of BOQs): true, field:Project Value (Lakhs): false, field:Assigned Salesperson: true}
+    sales: {title: Edit Project Details, field:Project Submission Deadline: true, field:Project Value (Sum of BOQs): true, field:Project Value (Lakhs): false, field:Assigned Salesperson: false}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: New}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Edit Project Details}
+    observe: {title: true, fields: [Project Submission Deadline, Project Value (Sum of BOQs), Project Value (Lakhs), Assigned Salesperson]}
+  merge: keep
+  notes: "EditBoqForm:491-505, 535-570, 598."
+  stories: [US-BOQ-04]
+
+- id: RULE-BOQ-011
+  title: Edit Project Details - a Won project hides the deadline
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["QA-BOQ-Sales Won"]
+  steps: ["Open 'Edit Project Details'"]
+  expected: {admin: {field:Project Submission Deadline: false}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: Won}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Edit Project Details}
+    observe: {fields: [Project Submission Deadline]}
+  merge: keep
+  stories: [US-BOQ-04]
+
+- id: RULE-BOQ-012
+  title: Edit Project Details - a project without estimation rows has an editable value
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["QA-BOQ-Sales2 has no packages"]
+  steps: ["Open 'Edit Project Details' on QA-BOQ-Sales2"]
+  expected: {admin: {field:Project Value (Lakhs): true, field:Project Value (Sum of BOQs): false}}
+  check: ui_form
+  params:
+    open: {path: "/boqs/boq?id={boq:sales2}", button: Edit Project Details}
+    observe: {fields: [Project Value (Lakhs), Project Value (Sum of BOQs)]}
+  merge: keep
+  stories: [US-BOQ-04]
+
+- id: RULE-BOQ-013
+  title: Changing the deadline asks whether estimation rows follow; 'Yes, update all' cascades
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["QA-BOQ-Sales New with BOQ and BCS rows"]
+  steps: ["Edit Project Details: deadline = today + 10, Confirm", "Prompt 'Update Linked Project Estimations?' -> 'Yes, update all'"]
+  expected: {admin: {dialog_open: false, "saved:boq_submission_date": "{days:10}", row_deadlines: ["{days:10}"]}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: New, boq_submission_date: "{today}", cascade_deadline: 1}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Edit Project Details}
+    actions: [[fill, Project Submission Deadline, "{days:10}"], [click, Confirm], [click, "Yes, update all"]]
+    observe: {dialog_open: true, record: {doctype: CRM BOQ, name: "{boq:sales}", fields: [boq_submission_date]}, api: estimation_deadlines}
+  merge: keep
+  notes: "EditBoqForm:287-319; server crm_boq.py:101-142."
+  stories: [US-BOQ-04]
+
+- id: RULE-BOQ-014
+  title: Changing the deadline then 'No, keep as is' discards the whole edit (defect)
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["QA-BOQ-Sales New, deadline today"]
+  steps: ["Edit Project Details: deadline = today + 10, Confirm", "Prompt -> 'No, keep as is'"]
+  expected: {admin: {"saved:boq_submission_date": "{today}"}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {boq_status: New, boq_submission_date: "{today}"}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Edit Project Details}
+    actions: [[fill, Project Submission Deadline, "{days:10}"], [click, Confirm], [click, "No, keep as is"]]
+    observe: {record: {doctype: CRM BOQ, name: "{boq:sales}", fields: [boq_submission_date]}}
+  merge: keep
+  notes: "DEFECT E1: 'No' is the alert's Cancel (ReusableDialogs:124) - nothing is saved. Expected-by-design would be the new date with rows unchanged. If fixed during the merge, this case shows REVIEW-worthy BROKEN: update expected then."
+  stories: [US-BOQ-04]
+
+- id: RULE-BOQ-015
+  title: Unticking 'Create BCS tasks' asks for confirmation
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["QA-BOQ-Sales has BCS rows"]
+  steps: ["Edit Project Details, untick 'Create BCS tasks for selected packages'"]
+  expected: {admin: {"Disable BCS for this Project?": true, "Yes, delete BCS estimations": true}}
+  check: ui_form
+  params:
+    open: {path: "/boqs/boq?id={boq:sales}", button: Edit Project Details}
+    actions: [[check, Create BCS tasks for selected packages]]
+    observe: {texts: ["Disable BCS for this Project?", "Yes, delete BCS estimations"]}
+  merge: keep
+  notes: "EditBoqForm:686-702. Deletion itself is automated server-side in INT-BOQ-004."
+  stories: [US-BOQ-04]
+
+# ===================================================================== MARGIN / VALUE TILES
+- id: RULE-BOQ-020
+  title: Margin tile - 'BCS Incomplete' while the BCS row has no value
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["QA-BOQ-Sales with BCS row value 0"]
+  steps: ["Open the project"]
+  expected: {admin: {Margin: true, BCS Incomplete: true}}
+  check: ui_form
+  params: {dialog: false, open: {path: "/boqs/boq?id={boq:sales}"}, observe: {texts: [Margin, BCS Incomplete]}}
+  merge: keep
+  notes: "BOQ.tsx:192-347."
+  stories: [US-BOQ-02]
+
+- id: RULE-BOQ-021
+  title: Margin tile - Profit when BCS is below BOQ value
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["BOQ row submitted 100, BCS row Done 80"]
+  steps: ["Open the project"]
+  expected: {admin: {"Profit: 20.0%": true, BCS Incomplete: false}}
+  check: ui_form
+  params:
+    dialog: false
+    setup:
+      - {update: CRM Project Estimation, name: "{boq:sales} - {package} BOQ", values: {status: BOQ Submitted, value: 100}}
+      - {update: CRM Project Estimation, name: "{boq:sales} - {package} BCS", values: {status: Done, value: 80}}
+    open: {path: "/boqs/boq?id={boq:sales}"}
+    observe: {texts: ["Profit: 20.0%", BCS Incomplete]}
+  merge: keep
+  stories: [US-BOQ-02]
+
+- id: RULE-BOQ-022
+  title: Margin tile - Loss when BCS is above BOQ value
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["BOQ 100, BCS 120"]
+  steps: ["Open the project"]
+  expected: {admin: {"Loss: 20.0%": true}}
+  check: ui_form
+  params:
+    dialog: false
+    setup:
+      - {update: CRM Project Estimation, name: "{boq:sales} - {package} BOQ", values: {status: BOQ Submitted, value: 100}}
+      - {update: CRM Project Estimation, name: "{boq:sales} - {package} BCS", values: {status: Done, value: 120}}
+    open: {path: "/boqs/boq?id={boq:sales}"}
+    observe: {texts: ["Loss: 20.0%"]}
+  merge: keep
+  stories: [US-BOQ-02]
+
+- id: RULE-BOQ-023
+  title: No Margin tile when the project was created without BCS
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P3
+  roles: [admin]
+  preconditions: ["QA-BOQ-Sales2 (create_bcs 0)"]
+  steps: ["Open QA-BOQ-Sales2"]
+  expected: {admin: {Margin: false, Total BOQ Value: true}}
+  check: ui_form
+  params: {dialog: false, open: {path: "/boqs/boq?id={boq:sales2}"}, observe: {texts: [Margin, Total BOQ Value]}}
+  merge: keep
+  stories: [US-BOQ-02]
+
+# ===================================================================== DEAL STATUS
+- id: RULE-DEAL-001
+  title: Deal status dialog options
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: []
+  steps: ["Click 'Update' on the deal status card"]
+  expected: {sales: {"options:Deal Status": [Hot, Warm, Cold], "options:Client Status": [Converted, Tender]}}
+  check: ui_form
+  params: {open: {path: "/boqs/boq?id={boq:sales}", button: Update}, observe: {options: [Deal Status, Client Status]}}
+  merge: keep
+  stories: [US-BOQ-05]
+
+- id: RULE-DEAL-002
+  title: Deal status - saving the same values says 'No Change'
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: ["Deal Hot, client Tender"]
+  steps: ["Update -> leave values -> Update Status"]
+  expected: {sales: {The selected statuses are the same as current.: true}}
+  check: ui_form
+  params:
+    setup: [{update: CRM BOQ, name: "{boq:sales}", values: {deal_status: Hot, client_deal_status: Tender}}]
+    open: {path: "/boqs/boq?id={boq:sales}", button: Update}
+    submit: Update Status
+    wait_ms: 500
+    observe: {texts: [The selected statuses are the same as current.]}
+  merge: keep
+  stories: [US-BOQ-05]
+
+# ===================================================================== ESTIMATIONS
+- id: RULE-EST-001
+  title: BOQ row form - status options and which fields each status shows / requires
+  area: feature
+  feature: Estimations
+  type: ui
+  priority: P1
+  roles: [est_lead]
+  preconditions: ["QA-BOQ-Sales BOQ row"]
+  steps: ["Open the row's edit form", "Switch Status through every option and note the fields (* = required)"]
+  expected:
+    est_lead:
+      options: [New, In-Progress, BOQ Submitted, Partial BOQ Submitted, Revision Submitted, Revision Pending, Done]
+      New: [Submission Deadline*, Latest Remarks, BOQ Value]
+      In-Progress: [Sub-Status*, Submission Deadline*, Latest Remarks, BOQ Value]
+      BOQ Submitted: [Latest Remarks, BOQ Value*]
+      Partial BOQ Submitted: [Submission Deadline*, Latest Remarks*, BOQ Value*]
+      Revision Submitted: [Submission Deadline*, Latest Remarks, BOQ Value*]
+      Revision Pending: [Sub-Status*, Submission Deadline*, Latest Remarks, BOQ Value]
+      Done: [Latest Remarks, BOQ Value*]
+  check: flow
+  params: {name: ui_estimation_fields, kind: BOQ}
+  merge: keep
+  notes: "EditProjectEstimationForm:184-275."
+  stories: [US-EST-02]
+
+- id: RULE-EST-002
+  title: BCS row form - status options and fields per status
+  area: feature
+  feature: Estimations
+  type: ui
+  priority: P1
+  roles: [est_lead]
+  preconditions: ["QA-BOQ-Sales BCS row"]
+  steps: ["Open the BCS row form, switch Status through every option"]
+  expected:
+    est_lead:
+      options: [New, In-Progress, Done, Hold, Not Applicable]
+      New: [Submission Deadline*, Latest Remarks, BCS Value]
+      In-Progress: [Submission Deadline*, Latest Remarks, BCS Value]
+      Done: [Latest Remarks, BCS Value*]
+      Hold: [Latest Remarks*, BCS Value]
+      Not Applicable: [Latest Remarks, BCS Value]
+  check: flow
+  params: {name: ui_estimation_fields, kind: BCS}
+  merge: keep
+  stories: [US-EST-02]
+
+- id: RULE-EST-003
+  title: Submitting a BOQ row without a value is blocked in the form
+  area: feature
+  feature: Estimations
+  type: ui
+  priority: P1
+  roles: [est_lead]
+  preconditions: ["BOQ row New, value empty"]
+  steps: ["Status BOQ Submitted, leave value empty, Save Changes"]
+  expected: {est_lead: {dialog_open: true, saved:status: New}}
+  check: ui_form
+  params:
+    setup: [{update: CRM Project Estimation, name: "{boq:sales} - {package} BOQ", values: {status: New, value: 0}}]
+    open: {path: "/boqs/boq?id={boq:sales}", row_pencil: "{package} BOQ"}
+    actions: [[choose, Status, BOQ Submitted], [clear, BOQ Value]]
+    submit: Save Changes
+    observe: {dialog_open: true, record: {doctype: CRM Project Estimation, name: "{boq:sales} - {package} BOQ", fields: [status]}}
+  merge: keep
+  stories: [US-EST-02]
+
+- id: RULE-EST-004
+  title: Submitting a BOQ row clears its deadline and sub-status (hidden fields are saved empty)
+  area: feature
+  feature: Estimations
+  type: ui
+  priority: P2
+  roles: [est_lead]
+  preconditions: ["BOQ row In-Progress, sub-status WIP, deadline set"]
+  steps: ["Status BOQ Submitted, value 30, Save Changes"]
+  expected: {est_lead: {dialog_open: false, saved:status: BOQ Submitted, saved:deadline: null, saved:sub_status: null}}
+  check: ui_form
+  params:
+    setup: [{update: CRM Project Estimation, name: "{boq:sales} - {package} BOQ", values: {status: In-Progress, sub_status: WIP, deadline: "{days:5}", value: 0}}]
+    open: {path: "/boqs/boq?id={boq:sales}", row_pencil: "{package} BOQ"}
+    actions: [[choose, Status, BOQ Submitted], [fill, BOQ Value, "30"]]
+    submit: Save Changes
+    observe: {dialog_open: true, record: {doctype: CRM Project Estimation, name: "{boq:sales} - {package} BOQ", fields: [status, deadline, sub_status]}}
+  merge: keep
+  notes: "EditProjectEstimationForm:72 - deadline lost on submit (E6). Keep or fix deliberately."
+  stories: [US-EST-02]
+
+# ===================================================================== COMPANIES / CONTACTS
+- id: RULE-COMP-001
+  title: New Company - empty submit lists the required fields
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: []
+  steps: ["+ -> Add New Company -> Confirm"]
+  expected: {sales: {Name is required: true, Location is required: true, Company type is required: true, dialog_open: true}}
+  check: ui_form
+  params:
+    open: {path: /, fab: Add New Company}
+    submit: Confirm
+    observe: {errors: [Name is required, Location is required, Company type is required], dialog_open: true}
+  merge: keep
+  stories: [US-COMP-03]
+
+- id: RULE-COMP-002
+  title: Company name - symbols are removed while typing; '.com' is refused
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: []
+  steps: ["Type 'QA&Co@#Test' -> becomes 'QACoTest'", "Type 'QA-Test.com', Confirm -> domain message"]
+  expected: {sales: {"value:Company Name": QA-Test.com, Domain extensions like .com and .in are not allowed.: true}}
+  check: ui_form
+  params:
+    open: {path: /, fab: Add New Company}
+    actions: [[fill, Company Name, QA-Test.com]]
+    submit: Confirm
+    observe: {values: [Company Name], errors: [Domain extensions like .com and .in are not allowed.]}
+  merge: keep
+  notes: "nameValidation.ts:9-33. '.in' anywhere (e.g. 'J.Ingram') is also refused."
+  stories: [US-COMP-03]
+
+- id: RULE-COMP-003
+  title: Company name - characters outside letters/digits/space/.-_ are stripped as you type
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: []
+  steps: ["Type 'QA&Co@#Test' in Company Name"]
+  expected: {sales: {"value:Company Name": QACoTest}}
+  check: ui_form
+  params:
+    open: {path: /, fab: Add New Company}
+    actions: [[type, Company Name, "QA&Co@#Test"]]
+    observe: {values: [Company Name]}
+  merge: keep
+  stories: [US-COMP-03]
+
+- id: RULE-COMP-004
+  title: New Company - a name that differs only in case is a duplicate
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-Co-Sales exists"]
+  steps: ["Company Name 'qa-co-sales', City Delhi, Type End Client, Confirm"]
+  expected: {sales: {Duplicate Name: true, dialog_open: true}}
+  check: ui_form
+  params:
+    open: {path: /, fab: Add New Company}
+    actions: [[fill, Company Name, qa-co-sales], [choose, City, Delhi], [choose, Company Type, End Client]]
+    submit: Confirm
+    observe: {texts: [Duplicate Name], dialog_open: true}
+  merge: keep
+  stories: [US-COMP-03]
+
+- id: RULE-COMP-005
+  title: New Company - City 'Others' needs the city typed
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: []
+  steps: ["City Others -> 'Specify City' appears; leave blank, Confirm"]
+  expected: {sales: {field:Specify City: true, Please specify the city.: true}}
+  check: ui_form
+  params:
+    open: {path: /, fab: Add New Company}
+    actions: [[fill, Company Name, QA-Other-City], [choose, City, Others], [choose, Company Type, End Client]]
+    submit: Confirm
+    observe: {fields: [Specify City], errors: [Please specify the city.]}
+  merge: keep
+  stories: [US-COMP-03]
+
+- id: RULE-COMP-006
+  title: Company progress button reads 'Add Progress' until an expected count is saved
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: ["QA-Co-Sales expected_boq_count 3"]
+  steps: ["Open the company page"]
+  expected: {sales: {button:Update Progress: true, button:Add Progress: false}}
+  check: ui_form
+  params:
+    dialog: false
+    setup: [{update: CRM Company, name: "{company:sales}", values: {expected_boq_count: 3}}]
+    open: {path: "/companies/company?id={company:sales}"}
+    observe: {buttons: [Update Progress, Add Progress]}
+  merge: keep
+  notes: "CompanyProgressCard:54 - with 0 or empty it reads 'Add Progress' (RBAC/FEAT runs show that state)."
+  stories: [US-COMP-06]
+
+- id: RULE-CONT-001
+  title: New Contact - empty submit and a short mobile number
+  area: feature
+  feature: Contacts
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: []
+  steps: ["+ -> Add New Contact, Mobile '123', Confirm"]
+  expected: {sales: {Name is required: true, Enter a valid mobile number: true, Company is required: true, dialog_open: true}}
+  check: ui_form
+  params:
+    open: {path: /, fab: Add New Contact}
+    actions: [[fill, Mobile, "123"]]
+    submit: Confirm
+    observe: {errors: [Name is required, Enter a valid mobile number, Company is required], dialog_open: true}
+  merge: keep
+  stories: [US-CONT-03]
+
+- id: RULE-CONT-002
+  title: New Contact - an existing email (any case) is a duplicate
+  area: feature
+  feature: Contacts
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["qa-contact-sales@nirmaan.test exists"]
+  steps: ["Name, Mobile, Email 'QA-CONTACT-SALES@nirmaan.test', Company, Confirm"]
+  expected: {sales: {Duplicate Contact: true, dialog_open: true}}
+  check: ui_form
+  params:
+    open: {path: /, fab: Add New Contact}
+    actions: [[fill, Name, QA-Dup], [fill, Mobile, "9000000012"], [fill, Email, QA-CONTACT-SALES@nirmaan.test], [choose, Company, "{company:sales}"]]
+    submit: Confirm
+    observe: {texts: [Duplicate Contact], dialog_open: true}
+  merge: keep
+  stories: [US-CONT-03]
+
+# ===================================================================== NEW PROJECT
+- id: RULE-NEWBOQ-001
+  title: New Project - empty submit lists the required fields
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: []
+  steps: ["+ -> Add New Project -> Confirm"]
+  expected: {sales: {Name is required: true, At least one package is required.: true, City is required.: true, Project Submission Deadline is required.: true, dialog_open: true}}
+  check: ui_form
+  params:
+    open: {path: /, fab: Add New Project}
+    submit: Confirm
+    observe: {errors: [Name is required, At least one package is required., City is required., Project Submission Deadline is required.], dialog_open: true}
+  merge: keep
+  stories: [US-BOQ-03]
+
+- id: RULE-NEWBOQ-002
+  title: New Project - a package without a lead shows a warning
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [sales]
+  preconditions: ["Package QA-NoLead without lead"]
+  steps: ["Choose package QA-NoLead"]
+  expected: {sales: {Missing Lead Assignment: true}}
+  check: ui_form
+  params:
+    setup: [{create: CRM BOQ Package, as: p, doc: {package_name: QA-NoLead}}]
+    open: {path: /, fab: Add New Project}
+    actions: [[choose, Packages, QA-NoLead]]
+    observe: {texts: [Missing Lead Assignment]}
+  merge: keep
+  stories: [US-BOQ-03, US-TEAM-04]
+
+- id: RULE-NEWBOQ-003
+  title: New Project - re-using an existing project name gives a generic error, not 'Duplicate BOQ' (defect)
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Existing projects: the most recently modified, and the oldest"]
+  steps: ["Create a project named like the most recent one", "Create a project named like the oldest one"]
+  expected: {sales: {recent_project: dialog_still_open_server_error, oldest_project: dialog_still_open_server_error}}
+  check: flow
+  params: {name: ui_dup_old_boq}
+  merge: keep
+  notes: >
+    CONFIRMED DEFECT: the form's duplicate check (NewBoqForm:173, list query without limit) does not see
+    existing non-QA names; the server refuses the insert and the user sees only 'Error - There was an error
+    while creating the document.' The intended behaviour is the 'Duplicate BOQ' toast. If fixed during
+    the merge, this case turns BROKEN in the comparison - update expected to duplicate_toast then.
+  stories: [US-BOQ-03]
+
+# ===================================================================== REMARK / RENAME / PACKAGE / USER
+- id: RULE-REM-001
+  title: Remark - empty Title and Content are refused (both say 'Remark content cannot be empty.')
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions: []
+  steps: ["Add Remarks -> Add Remark"]
+  expected: {sales: {Remark content cannot be empty.: true, dialog_open: true}}
+  check: ui_form
+  params: {open: {path: "/boqs/boq?id={boq:sales}", button: Add Remarks}, submit: Add Remark, observe: {errors: [Remark content cannot be empty.], dialog_open: true}}
+  merge: keep
+  notes: "Misleading message for the Title field (boqZodValidation:153-158)."
+  stories: [US-BOQ-06]
+
+- id: RULE-REN-001
+  title: Rename project to the same name says 'No Change'
+  area: feature
+  feature: Projects (BOQ)
+  type: ui
+  priority: P3
+  roles: [admin]
+  preconditions: []
+  steps: ["Pencil next to the project name -> Rename BOQ without changing"]
+  expected: {admin: {The new name is the same as the current name.: true}}
+  check: ui_form
+  params:
+    open: {path: "/boqs/boq?id={boq:sales}", button: Rename Project}
+    submit: Rename BOQ
+    wait_ms: 500
+    observe: {texts: [The new name is the same as the current name.]}
+  merge: keep
+  stories: [US-COMP-05]
+
+- id: RULE-PKG-001
+  title: Package dialog - empty name is refused
+  area: feature
+  feature: Packages
+  type: ui
+  priority: P3
+  roles: [admin]
+  preconditions: []
+  steps: ["/crm/team/packages -> Add Package -> Save"]
+  expected: {admin: {Package Name is required.: true}}
+  check: ui_form
+  params: {open: {path: /team/packages, button: Add Package}, submit: Save, wait_ms: 500, observe: {texts: [Package Name is required.]}}
+  merge: keep
+  stories: [US-TEAM-04]
+
+- id: RULE-USER-001
+  title: Create CRM User - required fields and 10-digit mobile
+  area: feature
+  feature: My Team
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: []
+  steps: ["/crm/team -> Add New CRM User, Mobile '12345', Create User"]
+  expected: {admin: {First Name is required.: true, Last Name is required.: true, Mobile Number must be 10 digits.: true, Please enter a valid email address.: true, Role Profile is required.: true, dialog_open: true}}
+  check: ui_form
+  params:
+    open: {path: /team, button: Add New CRM User}
+    actions: [[fill, Mobile Number, "12345"]]
+    submit: Create User
+    observe: {errors: [First Name is required., Last Name is required., Mobile Number must be 10 digits., Please enter a valid email address., Role Profile is required.], dialog_open: true}
+  merge: change
+  after_expected: {admin: "*"}
+  phase: 1
+  stories: [US-TEAM-03]

@@ -27,8 +27,8 @@ def create_doctype():
             "permissions": [
                 {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1},
                 {"role": "Nirmaan Admin User", "read": 1, "write": 1, "create": 1, "delete": 1},
-                {"role": "Nirmaan Estimations User", "read": 1, "write": 1, "create": 1, "delete": 1},
-                {"role": "Nirmaan Sales User", "read": 1, "write": 1, "create": 1, "delete": 1}
+                {"role": "CRM Estimations User", "read": 1, "write": 1, "create": 1, "delete": 1},
+                {"role": "CRM Sales User", "read": 1, "write": 1, "create": 1, "delete": 1}
             ]
         })
         doc.insert()

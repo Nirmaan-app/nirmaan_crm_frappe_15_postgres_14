@@ -4,7 +4,7 @@ from frappe.utils import nowdate, getdate, add_days
 @frappe.whitelist(allow_guest=False)
 def get_sales_performance_metrics():
     """
-    Fetches sales performance metrics for sales users with 'Nirmaan Sales User Profile' role.
+    Fetches sales performance metrics for sales users with 'CRM Sales User Profile' role.
     Includes:
     - IPM (In Person Meeting) & UMC (Unique Company Meetings) lists for 3 periods.
     - BOQR (BOQ Received) lists for 3 periods.
@@ -13,15 +13,15 @@ def get_sales_performance_metrics():
     try:
         print("--- Starting get_sales_performance_metrics ---")
 
-        # Get all active sales users with 'Nirmaan Sales User Profile'
+        # Get all active sales users with 'CRM Sales User Profile'
         sales_users = frappe.get_list(
             "CRM Users", # Use "User" if your sales users are standard Frappe Users
-            filters={"nirmaan_role_name": "Nirmaan Sales User Profile"},
+            filters={"nirmaan_role_name": "CRM Sales User Profile"},
             fields=["name", "full_name", "email"]
         )
 
         if not sales_users:
-            print("No sales users with 'Nirmaan Sales User Profile' found.")
+            print("No sales users with 'CRM Sales User Profile' found.")
             return {"message": []} 
 
         performance_data = []
@@ -295,7 +295,7 @@ def get_sales_performance_metrics():
 # @frappe.whitelist(allow_guest=False)
 # def get_sales_performance_metrics():
 #     """
-#     Fetches sales performance metrics for sales users with 'Nirmaan Sales User Profile' role.
+#     Fetches sales performance metrics for sales users with 'CRM Sales User Profile' role.
 #     Includes flattened lists of 'In Person Meeting' tasks and 'BOQ' documents
 #     for "this week", "last week", and "last 30 days".
 #     Each task/BOQ item will have 'date_from' and 'date_to' fields indicating its period.
@@ -306,17 +306,17 @@ def get_sales_performance_metrics():
 #     try:
 #         print("--- Starting get_sales_performance_metrics ---")
 
-#         # Get all active sales users with 'Nirmaan Sales User Profile'
+#         # Get all active sales users with 'CRM Sales User Profile'
 #         # IMPORTANT: If 'CRM Users' is a custom DocType, ensure it has 'email' and 'nirmaan_role_name'.
 #         # If your sales users are standard 'User' doctype, change "CRM Users" to "User".
 #         sales_users = frappe.get_list(
 #             "CRM Users", # Use "User" if your sales users are standard Frappe Users
-#             filters={"nirmaan_role_name": "Nirmaan Sales User Profile"},
+#             filters={"nirmaan_role_name": "CRM Sales User Profile"},
 #             fields=["name", "full_name", "email"]
 #         )
 
 #         if not sales_users:
-#             print("No sales users with 'Nirmaan Sales User Profile' found.")
+#             print("No sales users with 'CRM Sales User Profile' found.")
 #             # Return an empty list wrapped in "message" for consistent frontend handling
 #             return {"message": []} 
 

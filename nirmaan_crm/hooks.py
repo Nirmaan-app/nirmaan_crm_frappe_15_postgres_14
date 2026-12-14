@@ -259,10 +259,29 @@ doc_events={
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+# The CRM exports only its own roles and profiles, named exactly. Stack, on the same site after the merge,
+# exports "Nirmaan ..." names; a "like" filter here would capture or overwrite Stack's roles.
+# The two "Nirmaan Admin User ..." names stay until Admin moves to Stack's Admin profile.
+CRM_ROLES = [
+    "CRM Sales User",
+    "CRM Sales User Profile",
+    "CRM Estimations User",
+    "CRM Estimations User Profile",
+    "CRM Estimations Lead Profile",
+    "Nirmaan Admin User",
+    "Nirmaan Admin User Profile",
+]
+CRM_ROLE_PROFILES = [
+    "CRM Sales User Profile",
+    "CRM Estimations User Profile",
+    "CRM Estimations Lead Profile",
+    "Nirmaan Admin User Profile",
+]
+
 fixtures = [
-    {"dt": "Role", "filters": [["role_name", "like", "Nirmaan %"]]},
-    {"dt": "Role Profile", "filters": [["role_profile", "like", "Nirmaan %"]]},
-    "Portal Menu Item",
+    {"dt": "Role", "filters": [["name", "in", CRM_ROLES]]},
+    {"dt": "Role Profile", "filters": [["name", "in", CRM_ROLE_PROFILES]]},
+    {"dt": "Portal Menu Item", "filters": [["title", "=", "Nirmaan CRM"]]},
     "CRM Company Type",
 ]
 

@@ -127,7 +127,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Nirmaan Estimations User",
+   "role": "CRM Estimations User",
    "share": 1,
    "write": 1
   },
@@ -139,7 +139,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Nirmaan Sales User",
+   "role": "CRM Sales User",
    "share": 1,
    "write": 1
   }
