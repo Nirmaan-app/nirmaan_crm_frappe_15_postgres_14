@@ -63,7 +63,7 @@ def get_flow_report(window_months, assigned_sales=None):
 
     role_profile = _resolve_role_profile()
     is_admin = role_profile == "Nirmaan Admin User Profile"
-    is_sales = role_profile == "Nirmaan Sales User Profile"
+    is_sales = role_profile == "CRM Sales User Profile"
     if not (is_admin or is_sales):
         frappe.throw("Not permitted to view reports", frappe.PermissionError)
     if not is_admin:

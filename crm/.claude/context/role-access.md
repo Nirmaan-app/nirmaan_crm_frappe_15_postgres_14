@@ -6,10 +6,10 @@ Authorization system for Nirmaan CRM frontend.
 
 | Profile | Backend Roles | Primary Use |
 |---------|---------------|-------------|
-| Nirmaan Admin User Profile | System Manager, Nirmaan Admin User, Nirmaan Estimations User, Nirmaan Sales User | Team management, all access |
-| Nirmaan Sales User Profile | Nirmaan Sales User | Lead/contact management |
-| Nirmaan Estimations User Profile | Nirmaan Estimations User, System Manager | BOQ estimations |
-| Nirmaan Estimations Lead Profile | Nirmaan Estimations User, System Manager | Estimation team lead, package routing |
+| Nirmaan Admin User Profile | System Manager, Nirmaan Admin User, CRM Estimations User, CRM Sales User | Team management, all access |
+| CRM Sales User Profile | CRM Sales User | Lead/contact management |
+| CRM Estimations User Profile | CRM Estimations User, System Manager | BOQ estimations |
+| CRM Estimations Lead Profile | CRM Estimations User, System Manager | Estimation team lead, package routing |
 
 Note: Lead profile has same backend roles as Estimations User — differentiation is via role-profile NAME string only.
 
@@ -107,14 +107,14 @@ export function useUserRoles() {
 
   return {
     isAdmin: role === 'Nirmaan Admin User Profile',
-    isSales: role === 'Nirmaan Sales User Profile',
-    isEstimations: role === 'Nirmaan Estimations User Profile',
+    isSales: role === 'CRM Sales User Profile',
+    isEstimations: role === 'CRM Estimations User Profile',
     role,
   };
 }
 ```
 
-> **Note:** There is NO `isEstimationsLead` flag. Components needing Lead-specific checks must compare `localStorage.getItem('role') === 'Nirmaan Estimations Lead Profile'` directly.
+> **Note:** There is NO `isEstimationsLead` flag. Components needing Lead-specific checks must compare `localStorage.getItem('role') === 'CRM Estimations Lead Profile'` directly.
 
 ### useUserRoleLists
 

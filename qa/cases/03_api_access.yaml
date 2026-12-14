@@ -112,7 +112,7 @@ cases:
   params: {doctype: CRM BOQ Package, title_field: package_name, records: {pkg: "{package}"}}
   merge: keep
   notes: >
-    The package doctype grants access to roles NAMED like the profiles ("Nirmaan Sales User Profile" role).
+    The package doctype grants access to roles NAMED like the profiles ("CRM Sales User Profile" role).
     These roles exist on the site and are held by the users, so Sales can read. Phase 0 renames roles:
     this permission row must be renamed too or Sales loses the Packages list in New Project.
   stories: [US-BOQ-03, US-TEAM-04]

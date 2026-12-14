@@ -29,8 +29,8 @@ Quick reference for loading context files based on your task.
 | Profile | Route Access |
 |---------|--------------|
 | Nirmaan Admin User Profile | All routes including /team |
-| Nirmaan Sales User Profile | /, /boqs, /contacts, /companies, /tasks, /calendar |
-| Nirmaan Estimations User Profile | /, /boqs, /calendar, /tasks |
+| CRM Sales User Profile | /, /boqs, /contacts, /companies, /tasks, /calendar |
+| CRM Estimations User Profile | /, /boqs, /calendar, /tasks |
 
 ## Key Entry Points
 

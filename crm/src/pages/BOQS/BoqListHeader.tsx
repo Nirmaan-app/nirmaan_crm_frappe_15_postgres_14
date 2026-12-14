@@ -67,7 +67,7 @@ export const BoqListHeader = ({
     // Ensure "By Project" is consistently used
     let filterOptions = ["By Project", "By Company", "By Contact", "By Package", "By Status"];
 
-    if (role == "Nirmaan Estimations User Profile" || role == "Nirmaan Estimations Lead Profile") {
+    if (role == "CRM Estimations User Profile" || role == "CRM Estimations Lead Profile") {
         filterOptions = ["By Project", "By Company", "By Type"]
     }
 

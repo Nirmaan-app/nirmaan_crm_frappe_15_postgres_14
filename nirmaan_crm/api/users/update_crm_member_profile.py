@@ -2,9 +2,9 @@ import frappe
 
 
 ALLOWED_ROLE_PROFILES = {
-    "Nirmaan Sales User Profile",
-    "Nirmaan Estimations User Profile",
-    "Nirmaan Estimations Lead Profile",
+    "CRM Sales User Profile",
+    "CRM Estimations User Profile",
+    "CRM Estimations Lead Profile",
     "Nirmaan Admin User Profile",
 }
 

@@ -49,10 +49,10 @@ class CRMBOQ(Document):
 		else:
 			user_doc = frappe.get_doc("CRM Users", user)
 			role_profile = (user_doc.nirmaan_role_name or "").strip().lower()
-			if role_profile in ["nirmaan sales user profile", "nirmaan sales user"]:
+			if role_profile in ["crm sales user profile", "crm sales user"]:
 				self.assigned_sales = self.owner
 			elif role_profile in [
-				"nirmaan estimations user profile",
+				"crm estimations user profile",
 			]:
 				# self.assigned_estimations = self.owner
 				self.assigned_estimations = ""

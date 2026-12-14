@@ -10,8 +10,8 @@ const normalizeStatus = (status: string) => (status || "").toLowerCase().replace
 export const BoqBcsReviewTable = () => {
     // role based access
     const role = localStorage.getItem("role");
-    const isEstimationLead = role === "Nirmaan Estimations lead Profile" || role === "Nirmaan Estimations Lead Profile" || role === "Nirmaan Admin User Profile";
-    const isEstimationsTeam = role === "Nirmaan Estimations User Profile" || role === "Nirmaan Estimates User Profile" || isEstimationLead;
+    const isEstimationLead = role === "CRM Estimations lead Profile" || role === "CRM Estimations Lead Profile" || role === "Nirmaan Admin User Profile";
+    const isEstimationsTeam = role === "CRM Estimations User Profile" || role === "Nirmaan Estimates User Profile" || isEstimationLead;
     const userEmail = localStorage.getItem("userId") || "";
 
     const { data: estimations, isLoading: estimationsLoading } = useFrappeGetDocList<any>(

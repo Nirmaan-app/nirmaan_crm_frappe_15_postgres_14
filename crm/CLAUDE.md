@@ -45,9 +45,9 @@ Role/user data stored in localStorage after login for fast access. Trade-off: ro
 
 | Role | Allowed Routes |
 |------|----------------|
-| Nirmaan Sales User Profile | `/`, `/boqs`, `/contacts`, `/companies`, `/tasks`, `/calendar`, `/reports` |
-| Nirmaan Estimations User Profile | `/`, `/boqs`, `/calendar`, `/tasks` |
-| Nirmaan Estimations Lead User Profile | `/`, `/boqs`, `/calendar`, `/tasks` |
+| CRM Sales User Profile | `/`, `/boqs`, `/contacts`, `/companies`, `/tasks`, `/calendar`, `/reports` |
+| CRM Estimations User Profile | `/`, `/boqs`, `/calendar`, `/tasks` |
+| CRM Estimations Lead User Profile | `/`, `/boqs`, `/calendar`, `/tasks` |
 | Nirmaan Admin User Profile | All routes including `/team`, `/team/packages`, `/reports` |
 
 `/reports` (added Apr 2026) hosts two sub-reports: `/reports/sales-cohort` and `/reports/flow`. Estimations roles do not have access. Backend endpoint `nirmaan_crm/api/reports/sales_cohort.py` forces non-admin callers to `[session.user]` as a server-side security boundary.

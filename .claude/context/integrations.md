@@ -68,7 +68,7 @@ After login, user identity is cached in localStorage for fast client-side access
 
 | Key | Value | Set By |
 |-----|-------|--------|
-| `userRole` | Role profile name (e.g., `"Nirmaan Sales User Profile"`) | `useCurrentUser` hook |
+| `userRole` | Role profile name (e.g., `"CRM Sales User Profile"`) | `useCurrentUser` hook |
 | `userEmail` | User email | `useCurrentUser` hook |
 | `userName` | User full name | `useCurrentUser` hook |
 

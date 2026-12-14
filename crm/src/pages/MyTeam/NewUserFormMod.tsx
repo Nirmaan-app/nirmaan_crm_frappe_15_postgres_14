@@ -38,9 +38,9 @@ export const NewUserForm = ({ onSuccess }: NewUserFormProps) => {
 
   // Hardcoded role profiles for the dropdown
   const roleProfileOptions = useMemo(() => [
-    { label: "Nirmaan Sales User Profile", value: "Nirmaan Sales User Profile" },
-    { label: "Nirmaan Estimations User Profile", value: "Nirmaan Estimations User Profile" },
-    { label: "Nirmaan Estimations Lead Profile", value: "Nirmaan Estimations Lead Profile" },
+    { label: "CRM Sales User Profile", value: "CRM Sales User Profile" },
+    { label: "CRM Estimations User Profile", value: "CRM Estimations User Profile" },
+    { label: "CRM Estimations Lead Profile", value: "CRM Estimations Lead Profile" },
     { label: "Nirmaan Admin User Profile", value: "Nirmaan Admin User Profile" },
   ], []);
 

@@ -58,7 +58,7 @@ const MobileBoqListItem = ({ boq }: { boq: EnrichedBoq }) => {
                     </span>
 
                     {
-                        (role != "Nirmaan Estimations User Profile" && role != "Nirmaan Estimations Lead Profile") && (
+                        (role != "CRM Estimations User Profile" && role != "CRM Estimations Lead Profile") && (
 <Button variant="outline" size="sm" className="h-8 w-8 rounded-full border-destructive text-destructive" onClick={(e) => { e.stopPropagation();handleCreateTask({ boqId: boq.name, companyId: boq.company, contactId: boq.contact })  }}>
                         <Plus className="w-4 h-4 mr-0" /> 
 
@@ -212,7 +212,7 @@ export const BoqList = ({ onBoqSelect, activeBoqId }: BoqListProps) => {
         <div>
             <BoqListHeader {...headerProps} />
             
-            {role !== 'Nirmaan Sales User Profile' && (
+            {role !== 'CRM Sales User Profile' && (
                 <div className="mt-4">
                     <AssignmentFilterControls onFilterChange={setAssignmentFilters} filterType="boq" />
                 </div>

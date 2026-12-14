@@ -33,9 +33,9 @@ CRM_ENV = BIN / "crm_env.py"
 # Logical role -> CRM role profile. "No CRM role" is a login with no CRM Users record.
 PROFILES = {
     "Admin": "Nirmaan Admin User Profile",
-    "Sales": "Nirmaan Sales User Profile",
-    "Estimations User": "Nirmaan Estimations User Profile",
-    "Estimations Lead": "Nirmaan Estimations Lead Profile",
+    "Sales": "CRM Sales User Profile",
+    "Estimations User": "CRM Estimations User Profile",
+    "Estimations Lead": "CRM Estimations Lead Profile",
 }
 NO_ROLE = "No CRM role"
 SEEDED_DOMAIN = "@nirmaan.test"  # the qa logins crm_env.py seed-users creates, with the qa password already set

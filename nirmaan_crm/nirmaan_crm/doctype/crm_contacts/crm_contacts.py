@@ -13,7 +13,7 @@ class CRMContacts(Document):
 		else:
 			user_doc = frappe.get_doc("CRM Users", user)
 			role_profile = user_doc.nirmaan_role_name
-			if role_profile == "Nirmaan Sales User Profile":
+			if role_profile == "CRM Sales User Profile":
 				self.assigned_sales = self.owner
 			else:
 				pass

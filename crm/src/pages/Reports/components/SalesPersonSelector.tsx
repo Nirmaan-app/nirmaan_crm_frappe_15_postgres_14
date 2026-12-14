@@ -19,7 +19,7 @@ export const SalesPersonSelector = ({ value, onChange }: Props) => {
     'CRM Users',
     {
       fields: ['name', 'full_name', 'email'],
-      filters: [['nirmaan_role_name', 'in', ['Nirmaan Sales User Profile', 'Nirmaan Admin User Profile']]],
+      filters: [['nirmaan_role_name', 'in', ['CRM Sales User Profile', 'Nirmaan Admin User Profile']]],
       orderBy: { field: 'full_name', order: 'asc' },
       limit: 0,
     },

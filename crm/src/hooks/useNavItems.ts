@@ -14,13 +14,13 @@ const getFilteredNavItems = (role: string | null): NavItem[] => {
     return [];
   }
   const isEstimationsRole =
-    role === 'Nirmaan Estimations User Profile' ||
+    role === 'CRM Estimations User Profile' ||
     role === 'Nirmaan Estimates User Profile' ||
-    role === 'Nirmaan Estimations lead Profile' ||
-    role === 'Nirmaan Estimations Lead Profile';
+    role === 'CRM Estimations lead Profile' ||
+    role === 'CRM Estimations Lead Profile';
 
   // ... (Your filtering logic remains the same)
-  if (role === 'Nirmaan Sales User Profile') {
+  if (role === 'CRM Sales User Profile') {
     return items.filter(item => item.label !== 'My Team');
   }
   if (isEstimationsRole) {
@@ -106,14 +106,14 @@ export const useNavItems = () => {
 //     return [];
 //   }
 
-// if (role === 'Nirmaan Sales User Profile') {
+// if (role === 'CRM Sales User Profile') {
 //     return items.filter(item => 
 //       item.label !== 'My Team'
 //     );
 //   }
 
 //   // Rule 1: Handle specific permissions for the Estimation User
-//   if (role === 'Nirmaan Estimations User Profile') {
+//   if (role === 'CRM Estimations User Profile') {
 //     // This user can only see 'Home' and 'BOQs'
 //     return items.filter(item => ['Home', 'BOQs'].includes(item.label));
 //   }
@@ -186,7 +186,7 @@ export const useNavItems = () => {
 //  */
 // const getFilteredNavItems = (role: string, has_company: string): NavItem[] => {
 //   // Rule 1: Restricted Sales User (most specific rule first)
-//   if (role === 'Nirmaan Sales User Profile') {
+//   if (role === 'CRM Sales User Profile') {
 //     return items.filter(item => 
 //       item.label !== 'My Team'
 //     );
@@ -195,7 +195,7 @@ export const useNavItems = () => {
 //   // Rule 2: Estimation User
 //   console.log(has_company=="false")
 
-//   if (role === 'Nirmaan Estimations User Profile') {
+//   if (role === 'CRM Estimations User Profile') {
 //     // Assumption: Estimation users need Home, BOQs, and Tasks. This can be easily customized.
 //     console.log(items)
 //     return items.filter(item =>
