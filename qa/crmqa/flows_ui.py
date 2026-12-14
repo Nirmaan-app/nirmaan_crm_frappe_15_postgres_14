@@ -907,8 +907,17 @@ def _ui_new_project(ctx, page, name, company, pkg, bcs=False):
 def _ui_edit_row(ctx, page, project, pkg, kind, status, value=None, sub_status=None):
     """Pencil on the '<pkg> <kind>' estimation row of a project -> set status (and value) -> Save Changes."""
     ui.goto(ctx, page, f"/boqs/boq?id={project}")
-    page.locator("tr").filter(has_text=f"{pkg} {kind}").first.locator("button").last.click()
-    d = ui.dialog(page)
+    row = page.locator("tr").filter(has_text=f"{pkg} {kind}").first
+    row.wait_for(state="visible", timeout=20000)
+    for attempt in range(2):  # the first click can land before the page has wired its handlers
+        row.locator("button").last.click()
+        try:
+            d = ui.dialog(page)
+            break
+        except Exception:  # noqa: BLE001
+            if attempt:
+                raise
+            page.wait_for_timeout(1500)
     ui.choose(d, "Status", status)
     page.wait_for_timeout(300)
     if _ui_field_visible(d, "Sub-Status"):  # required for In-Progress / Revision Pending
@@ -940,35 +949,94 @@ def _stat(page, title):
     return int(m.group()) if m else None
 
 
-def _page_for(ctx, client):
-    """A browser page logged in with an ad-hoc client (a user that is not in the env file)."""
+def _login_via_form(ctx, email, password):
+    """Sign in through the real login form in a new browser context (not the shared logged-out page).
+    Returns the page, left wherever the app sent the user."""
+    form = {"email_placeholder": "you@company.com", "password_placeholder": "Enter your password",
+            "submit": "Sign in"}
+    form.update(ctx.env.raw.get("login_form", {}))
     ctx._ensure_browser()
-    bctx = ctx._browser.new_context(viewport={"width": 1440, "height": 900})
-    bctx.add_cookies(client.cookies_for_browser())
-    page = bctx.new_page()
+    page = ctx._browser.new_context(viewport={"width": 1440, "height": 900}).new_page()
     page.set_default_timeout(15000)
-    # A brand-new user's first visit loads the whole app cold; late in a long run that can pass 15 s.
-    page.goto(ctx.env.app_url("/"), timeout=45000)
+    page.set_default_navigation_timeout(45000)  # a new session loads the whole app cold; late in a long run that can pass 15 s
+    page.goto(ctx.env.base_url + ctx.env.login_path)
+    ui.settle(page, 500)
+    page.get_by_placeholder(form["email_placeholder"]).fill(email)
+    page.get_by_placeholder(form["password_placeholder"]).fill(password)
+    page.get_by_role("button", name=form["submit"]).click()
+    page.wait_for_timeout(3000)
     page.wait_for_load_state("networkidle", timeout=45000)
     for _ in range(20):
-        if page.evaluate("localStorage.getItem('role')"):
+        if _stored_role(page) or "/login" in page.url:
             break
         page.wait_for_timeout(500)
     return page
 
 
-# ---- J1 Admin onboards a salesperson, the person works, Admin changes their role
+def _spa_navigate(ctx, page, route):
+    """Move inside the open app without reloading it (what clicking a menu link does)."""
+    path = ctx.env.app_url(route).split("://", 1)[-1]
+    path = path[path.find("/"):]
+    page.evaluate("p => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')); }", path)
+    page.wait_for_timeout(1500)
+    return ctx.env.strip_app(page.url)
+
+
+def _stored_role(page):
+    """localStorage role, or None while the page is still navigating (e.g. the redirect after login)."""
+    try:
+        return page.evaluate("localStorage.getItem('role')")
+    except Exception:  # noqa: BLE001 - "Execution context was destroyed" during a navigation
+        return None
+
+
+def _wait_role(page, want, tries=20):
+    page.wait_for_load_state("networkidle", timeout=45000)
+    for _ in range(tries):
+        if _stored_role(page) == want:
+            return True
+        page.wait_for_timeout(500)
+    return False
+
+
+# ---- J1 Admin onboards a salesperson, the person works, Admin changes their role (and what follows)
 def ui_e2e_team_onboarding(ctx, role, p):
-    from .api import FrappeClient
     admin, pa = ctx.client("admin"), ctx.page(role)
     email, co, pw = "qa.e2e.newuser@nirmaan.test", "QA-E2E-NewUser-Co", ctx.env.password + "x"
+    name = "QA E2ENew"
     people, role_field = ctx.env.names.get("people_table", "CRM Users"), ctx.env.names.get("people_role_field", "nirmaan_role_name")
-    st = {}
+    st, shots = {}, [pa]
 
     def cleanup():
+        if st.get("page"):
+            try:
+                st["page"].context.close()
+            except Exception:  # noqa: BLE001
+                pass
+            st["page"] = None
+        try:
+            if pa.get_by_role("dialog").count():
+                pa.keyboard.press("Escape")
+        except Exception:  # noqa: BLE001
+            pass
         _delete_where(admin, "CRM Company", [["name", "=", co]])
         _delete_where(admin, people, [["email", "=", email]])
         admin.delete("User", email)
+
+    def change_role(profile_key):
+        ui.goto(ctx, pa, f"/team?memberId={_need(st.get('member'), 'CRM profile row')}")
+        pa.get_by_role("button", name="Edit", exact=True).locator("visible=true").first.click()
+        lab = pa.locator("label").filter(has_text=re.compile(r"^\s*Designation\s*$")).locator("visible=true").first
+        box = lab.locator("xpath=ancestor::div[.//input][1]")
+        box.locator("[class*='react-select__control']").first.click()
+        pa.wait_for_timeout(600)
+        pa.locator("[id*='-option-']").filter(
+            has_text=re.compile("^" + re.escape(ctx.env.roles[profile_key]) + "$")).first.click()
+        pa.get_by_role("button", name="Save", exact=True).locator("visible=true").first.click()
+        pa.wait_for_timeout(2000)
+        u = admin.get_doc("User", email).data
+        row = admin.get_doc(people, st["member"]).data
+        return {"profile": ctx.unfmt(u.get("role_profile_name")), "crm_role": ctx.unfmt(row.get(role_field))}
 
     def s1_admin_creates_user():
         ui.goto(ctx, pa, "/team")
@@ -984,18 +1052,19 @@ def ui_e2e_team_onboarding(ctx, role, p):
         u = _need(admin.get_doc("User", email).data if admin.get_doc("User", email).ok else None, "the new user")
         rows = admin.get_list(people, fields=["name", role_field], filters=[["email", "=", email]]).data or []
         st["member"] = rows[0]["name"] if rows else None
+        ui.goto(ctx, pa, "/team")
         return {"user_created": True, "profile": ctx.unfmt(u.get("role_profile_name")),
-                "crm_profile_row": bool(rows), "crm_role": ctx.unfmt(rows[0][role_field]) if rows else None}
+                "crm_profile_row": bool(rows), "crm_role": ctx.unfmt(rows[0][role_field]) if rows else None,
+                "listed_on_my_team": pa.get_by_text(name, exact=True).locator("visible=true").count() > 0}
 
     def s2_new_user_signs_in():
         # The real user gets a reset link by email; the test sets a password instead (setup, not a user step).
         _need(admin.update("User", email, {"new_password": pw}).ok, "setting the new user's password")
-        c = FrappeClient(ctx.env)
-        c.login(email, pw)
-        st["client"] = c
-        st["page"] = page = _page_for(ctx, c)
+        st["page"] = page = _login_via_form(ctx, email, pw)
+        shots.append(page)
+        landed = ctx.env.strip_app(page.url)
         ui.goto(ctx, page, "/companies")
-        return {"role_in_app": ctx.unfmt(page.evaluate("localStorage.getItem('role')")),
+        return {"login_form_lands_on": landed, "role_in_app": ctx.unfmt(page.evaluate("localStorage.getItem('role')")),
                 "companies_opens": ctx.env.strip_app(page.url) == "/companies"}
 
     def s3_new_user_adds_company():
@@ -1003,35 +1072,141 @@ def ui_e2e_team_onboarding(ctx, role, p):
         r = admin.get_doc("CRM Company", co)
         return {"saved": r.ok, "owner_is_new_user": r.ok and r.data.get("assigned_sales") == email}
 
-    def s4_admin_changes_role():
-        ui.goto(ctx, pa, f"/team?memberId={_need(st.get('member'), 'CRM profile row')}")
-        pa.get_by_role("button", name="Edit", exact=True).locator("visible=true").first.click()
-        lab = pa.locator("label").filter(has_text=re.compile(r"^\s*Designation\s*$")).locator("visible=true").first
-        box = lab.locator("xpath=ancestor::div[.//input][1]")
-        box.locator("[class*='react-select__control']").first.click()
-        pa.wait_for_timeout(600)
-        pa.locator("[id*='-option-']").filter(has_text=re.compile("^" + re.escape(ctx.env.roles["est_user"]) + "$")).first.click()
-        pa.get_by_role("button", name="Save", exact=True).locator("visible=true").first.click()
-        pa.wait_for_timeout(2000)
-        u = admin.get_doc("User", email).data
-        row = admin.get_doc(people, st["member"]).data
-        return {"profile": ctx.unfmt(u.get("role_profile_name")), "crm_role": ctx.unfmt(row.get(role_field))}
+    def s4_admin_opens_member_page():
+        ui.goto(ctx, pa, f"/team?memberId={st['member']}")
+        tabs = [t.strip() for t in pa.get_by_role("tab").locator("visible=true").all_inner_texts()]
+        return {"tabs": tabs, "shows_email": pa.get_by_text(email).locator("visible=true").count() > 0}
 
-    def s5_new_role_takes_effect():
-        st["page"].context.close()
-        c = FrappeClient(ctx.env)
-        c.login(email, pw)
-        page = _page_for(ctx, c)
+    def s5_admin_changes_role():
+        return change_role("est_user")
+
+    def s6_open_session_after_role_change():
+        # The person did not log out: their open app still holds the old role until it reloads.
+        page = st["page"]
+        out = {"role_in_open_app": ctx.unfmt(page.evaluate("localStorage.getItem('role')")),
+               "menu_move_to_contacts": _spa_navigate(ctx, page, "/contacts")}
+        page.goto(ctx.env.app_url("/companies"), timeout=45000)   # reload straight onto a Sales page
+        ui.settle(page)
+        out["first_reload_on_companies"] = ctx.env.strip_app(page.url)
+        out["role_after_reload"] = ctx.unfmt(page.evaluate("localStorage.getItem('role')"))
+        ui.goto(ctx, page, "/companies")
+        out["second_load_on_companies"] = ctx.env.strip_app(page.url)
+        page.context.close()
+        st["page"] = None
+        return out
+
+    def s7_sign_in_again():
+        st["page"] = page = _login_via_form(ctx, email, pw)
+        _wait_role(page, ctx.env.roles["est_user"])
         ui.goto(ctx, page, "/companies")
         out = {"role_in_app": ctx.unfmt(page.evaluate("localStorage.getItem('role')")),
                "companies_redirects_home": ctx.env.strip_app(page.url) == "/"}
         page.context.close()
+        st["page"] = None
+        return out
+
+    def s8_their_company_afterwards():
+        before = ctx.unfmt(admin.get_doc("CRM Company", co).data.get("assigned_sales"))
+        ui.goto(ctx, pa, f"/companies/company?id={co}")
+        pa.get_by_role("button", name="EDIT").locator("visible=true").first.click()
+        d = ui.dialog(pa)
+        offered = name in ui.options(d, "Assigned Salesperson", "QA")
+        if not ui.dialog_closed(pa, timeout=1000):
+            ui.choose(d, "Assigned Salesperson", "QA Sales", typed="QA Sales")
+            ui.click(d, "Confirm")
+            if not ui.dialog_closed(pa, timeout=4000):   # empty Projects Per Month is refused (see E2E-ADMIN-001)
+                ui.fill(d, "Projects Per Month", "2")
+                ui.click(d, "Confirm")
+        else:
+            raise AssertionError("the Edit Company dialog closed while reading the salesperson list")
+        return {"still_owned_by_member": before == email, "member_offered_as_salesperson": offered,
+                "closed": ui.dialog_closed(pa),
+                "company_owner_after_reassign": ctx.unfmt(admin.get_doc("CRM Company", co).data.get("assigned_sales"))}
+
+    def s9_promote_to_lead():
+        out = change_role("est_lead")
+        ui.goto(ctx, pa, "/team/packages")
+        pa.get_by_role("button", name="Add Package").first.click()
+        d = ui.dialog(pa)
+        out["offered_as_package_lead"] = name in ui.options(d, "Assigned Estimation Lead", "QA")
+        for _ in range(2):
+            if pa.get_by_role("dialog").count():
+                pa.keyboard.press("Escape")
         return out
 
     return _run_journey([("1_admin_creates_user", s1_admin_creates_user), ("2_new_user_signs_in", s2_new_user_signs_in),
                          ("3_new_user_adds_company", s3_new_user_adds_company),
-                         ("4_admin_changes_role", s4_admin_changes_role),
-                         ("5_new_role_takes_effect", s5_new_role_takes_effect)], cleanup, pages=(pa,))
+                         ("4_admin_opens_member_page", s4_admin_opens_member_page),
+                         ("5_admin_changes_role", s5_admin_changes_role),
+                         ("6_open_session_after_role_change", s6_open_session_after_role_change),
+                         ("7_sign_in_again", s7_sign_in_again),
+                         ("8_their_company_afterwards", s8_their_company_afterwards),
+                         ("9_promote_to_lead", s9_promote_to_lead)], cleanup, pages=shots)
+
+
+# ---- J14 Sign in, work, sign out: the session really ends; a login without a CRM role gets nothing
+def ui_e2e_auth_session(ctx, role, p):
+    import requests
+    st, shots = {}, []
+
+    def cleanup():
+        for k in ("page", "norole_page"):
+            if st.get(k):
+                try:
+                    st[k].context.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                st[k] = None
+
+    def s1_sign_in_form():
+        st["page"] = page = _login_via_form(ctx, ctx.env.email(role), ctx.env.password)
+        shots.append(page)
+        return {"lands_on": ctx.env.strip_app(page.url),
+                "role_in_app": ctx.unfmt(page.evaluate("localStorage.getItem('role')"))}
+
+    def s2_work():
+        page = st["page"]
+        ui.goto(ctx, page, "/companies")
+        sees_company = page.get_by_text(ctx.data["companies"]["sales"]).locator("visible=true").count() > 0
+        ui.goto(ctx, page, "/team")
+        return {"companies_opens": True, "sees_own_qa_company": sees_company,
+                "admin_page_sends_home": ctx.env.strip_app(page.url) == "/"}
+
+    def s3_log_out():
+        page = st["page"]
+        st["sid"] = next((c["value"] for c in page.context.cookies() if c["name"] == "sid"), None)
+        _need(st["sid"], "a session cookie")
+        ui.goto(ctx, page, "/")
+        page.locator("header button, nav button").filter(has_text="Q").last.click()
+        page.get_by_text("Log out", exact=True).click()
+        page.wait_for_timeout(2500)
+        return {"route": ctx.env.strip_app(page.url),
+                "storage_cleared": page.evaluate("localStorage.getItem('role')") is None}
+
+    def s4_old_session_refused():
+        page = st["page"]
+        ui.goto(ctx, page, "/boqs")
+        r = requests.get(ctx.env.base_url + "/api/method/frappe.auth.get_logged_user",
+                         cookies={"sid": st["sid"]}, timeout=30)
+        user = (r.json() or {}).get("message") if r.ok else None
+        d = requests.get(ctx.env.base_url + "/api/resource/CRM Company", cookies={"sid": st["sid"]},
+                         params={"limit_page_length": 1}, timeout=30)
+        return {"deep_link_after_logout": ctx.env.strip_app(page.url),
+                "old_cookie_is_logged_in": bool(user) and user != "Guest",
+                "old_cookie_reads_companies": d.ok and bool((d.json() or {}).get("data"))}
+
+    def s5_no_role_login():
+        st["norole_page"] = page = _login_via_form(ctx, ctx.env.email("norole"), ctx.env.password)
+        shots.append(page)
+        nav = [t.strip() for t in page.locator("nav a, aside a").locator("visible=true").all_inner_texts() if t.strip()]
+        c = ctx.client("norole")
+        return {"lands_on": ctx.env.strip_app(page.url), "role_in_app": page.evaluate("localStorage.getItem('role')") or "",
+                "menu_items": nav,
+                "server_gives_companies": c.get_list("CRM Company", fields=["name"]).ok}
+
+    return _run_journey([("1_sign_in_form", s1_sign_in_form), ("2_work", s2_work), ("3_log_out", s3_log_out),
+                         ("4_old_session_refused", s4_old_session_refused), ("5_no_role_login", s5_no_role_login)],
+                        cleanup, pages=shots)
 
 
 # ---- J2 Package lead routing: a package decides who estimates; changing the lead affects only new projects

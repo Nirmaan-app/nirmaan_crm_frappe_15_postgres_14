@@ -34,7 +34,7 @@ cases:
   params: {name: ui_e2e_sales_journey}
   merge: keep
   notes: "Chains the steps proved one by one in FEAT-COMP-001, FEAT-CONT-001, RBAC-ROUTE-003, FEAT-TASK-001, RULE-TASK-012, INT-TASK-001 and API-LIST-004."
-  stories: [US-COMP-03, US-TASK-02, US-TASK-03, US-TASK-04, US-TASK-05]
+  stories: [US-COMP-03, US-TASK-02, US-TASK-03, US-TASK-04, US-TASK-05, US-CONT-03, US-COMP-02]
 
 - id: E2E-ADMIN-001
   title: Admin journey - assign a company to a salesperson, then reassign it
@@ -63,7 +63,7 @@ cases:
   params: {name: ui_e2e_admin_reassign}
   merge: keep
   notes: "Three people in one journey. Step-by-step versions: FEAT-COMP-001, INT-COMP-001, API-LIST-004."
-  stories: [US-COMP-04]
+  stories: [US-COMP-04, US-CONT-03, US-COMP-02]
 
 - id: E2E-EST-001
   title: Estimations journey - create an estimation task, complete it, no company screens
@@ -93,7 +93,7 @@ cases:
   params: {name: ui_e2e_estimation_task}
   merge: keep
   notes: "Replaces the manual FEAT-TASK-004 steps with an automated journey."
-  stories: [US-EST-04]
+  stories: [US-EST-04, US-EST-06, US-AUTH-02]
 
 - id: E2E-BOQ-001
   title: Project journey - Sales creates a project, the package lead submits the BOQ, Sales marks it Won
@@ -151,37 +151,50 @@ cases:
 
 # ======================================================================= wave 2: cross-feature journeys
 - id: E2E-TEAM-001
-  title: Team journey - Admin adds a salesperson, they work, Admin changes their role
+  title: Team journey - Admin adds a salesperson, they work, Admin changes their role, and what follows
   area: feature
-  feature: My Team + Companies
+  feature: My Team + Login + Companies + Packages
   type: ui
   priority: P1
   roles: [admin]
   preconditions: ["No user qa.e2e.newuser@nirmaan.test (created and deleted by the journey)"]
   steps:
-    - "1. Admin: My Team -> Add New CRM User (Sales profile)"
-    - "2. The new user signs in (the test sets a password; a real user gets an email link) and opens Companies"
+    - "1. Admin: My Team -> Add New CRM User (Sales profile); the new member is listed on My Team"
+    - "2. The new user signs in through the login form (the test sets a password; a real user gets an email link) and opens Companies"
     - "3. The new user adds a company from the Add menu; it is theirs"
-    - "4. Admin: My Team -> the member -> Edit -> Designation Estimations User -> Save"
-    - "5. The user signs in again: role is Estimations, Companies sends them to Home"
+    - "4. Admin opens the member's page: the tabs for a Sales member"
+    - "5. Admin: the member -> Edit -> Designation Estimations User -> Save"
+    - "6. The user did not log out: what their open app allows before and after a reload"
+    - "7. The user signs in again: role is Estimations, Companies sends them to Home"
+    - "8. Their company: still theirs; Admin's salesperson list; Admin reassigns it to QA Sales"
+    - "9. Admin promotes them to Estimations Lead: offered as a package lead"
   expected:
     admin:
-      1_admin_creates_user: {user_created: true, profile: "{profile:sales}", crm_profile_row: true, crm_role: "{profile:sales}"}
-      2_new_user_signs_in: {role_in_app: "{profile:sales}", companies_opens: true}
+      1_admin_creates_user: {user_created: true, profile: "{profile:sales}", crm_profile_row: true, crm_role: "{profile:sales}", listed_on_my_team: true}
+      2_new_user_signs_in: {login_form_lands_on: /, role_in_app: "{profile:sales}", companies_opens: true}
       3_new_user_adds_company: {saved: true, owner_is_new_user: true}
-      4_admin_changes_role: {profile: "{profile:est_user}", crm_role: "{profile:est_user}"}
-      5_new_role_takes_effect: {role_in_app: "{profile:est_user}", companies_redirects_home: true}
+      4_admin_opens_member_page: {tabs: [Overview, Contacts, Tasks, BOQs], shows_email: true}
+      5_admin_changes_role: {profile: "{profile:est_user}", crm_role: "{profile:est_user}"}
+      6_open_session_after_role_change: {role_in_open_app: "{profile:sales}", menu_move_to_contacts: /contacts, first_reload_on_companies: /companies, role_after_reload: "{profile:est_user}", second_load_on_companies: /}
+      7_sign_in_again: {role_in_app: "{profile:est_user}", companies_redirects_home: true}
+      8_their_company_afterwards: {still_owned_by_member: true, member_offered_as_salesperson: false, closed: true, company_owner_after_reassign: "{email:sales}"}
+      9_promote_to_lead: {profile: "{profile:est_lead}", crm_role: "{profile:est_lead}", offered_as_package_lead: true}
   check: flow
   params: {name: ui_e2e_team_onboarding}
   merge: change
   after_expected: {admin: "*"}
-  notes: "The merge moves people to Stack's Nirmaan Users (crm_profile) and Stack's login; review this journey's after-run by hand and then fix its after_expected."
-  stories: [US-TEAM-01, US-TEAM-05]
+  notes: >
+    The merge moves people to Stack's Nirmaan Users (crm_profile) and Stack's login; review this journey's
+    after-run by hand and then fix its after_expected. Today: an open app keeps the old role until it reloads,
+    and the first reload straight onto a Sales page is still let in (the route guard reads the stored role
+    before it is refreshed; see RBAC-ROUTE-019). A company owned by someone who stops being Sales stays theirs,
+    and they are no longer offered in the salesperson list, so Admin must reassign it by hand.
+  stories: [US-TEAM-01, US-TEAM-02, US-TEAM-03, US-TEAM-04, US-TEAM-05, US-AUTH-01, US-AUTH-02, US-EST-06]
 
 - id: E2E-PKG-001
   title: Package journey - the package lead receives new work; changing the lead affects only new projects
   area: feature
-  feature: Packages + Projects + Estimations
+  feature: Packages + Projects (BOQ) + Estimations
   type: ui
   priority: P1
   roles: [admin]
@@ -204,7 +217,7 @@ cases:
   check: flow
   params: {name: ui_e2e_package_routing}
   merge: keep
-  stories: [US-BOQ-01, US-EST-01]
+  stories: [US-BOQ-01, US-EST-01, US-TEAM-04, US-HOME-03]
 
 - id: E2E-BCS-001
   title: BCS journey - deadline cascade, BOQ and BCS values, margin by role, Won
@@ -311,12 +324,12 @@ cases:
   check: flow
   params: {name: ui_e2e_revision_cycle}
   merge: keep
-  stories: [US-EST-02, US-EST-03, US-BOQ-05]
+  stories: [US-EST-02, US-EST-03, US-BOQ-05, US-HOME-04, US-BOQ-02]
 
 - id: E2E-REN-001
   title: Rename journey - Admin renames a company Sales is working; project, task and search follow
   area: feature
-  feature: Companies + Projects + Tasks + Search
+  feature: Companies + Projects (BOQ) + Tasks + Global search
   type: ui
   priority: P2
   roles: [sales]
@@ -363,4 +376,32 @@ cases:
   check: flow
   params: {name: ui_e2e_deal_followup}
   merge: keep
-  stories: [US-BOQ-04, US-HOME-01]
+  stories: [US-BOQ-04, US-HOME-01, US-BOQ-06]
+
+- id: E2E-AUTH-001
+  title: Session journey - sign in through the form, work, log out; the old session ends; a login without a CRM role gets nothing
+  area: feature
+  feature: Login + Companies + Logout
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["qa.sales and qa.norole exist (seed_users)"]
+  steps:
+    - "1. Sales signs in through the login form"
+    - "2. Opens Companies and sees their QA company; typing /team sends them Home"
+    - "3. User menu -> Log out"
+    - "4. Opening /boqs goes to login; the session cookie from before logout no longer works on the server"
+    - "5. qa.norole signs in through the same form: where they land, what menu they get, whether the server gives CRM data"
+  expected:
+    sales:
+      1_sign_in_form: {lands_on: /, role_in_app: "{profile:sales}"}
+      2_work: {companies_opens: true, sees_own_qa_company: true, admin_page_sends_home: true}
+      3_log_out: {route: /login, storage_cleared: true}
+      4_old_session_refused: {deep_link_after_logout: /login, old_cookie_is_logged_in: false, old_cookie_reads_companies: false}
+      5_no_role_login: {lands_on: /, role_in_app: "", menu_items: [CRM], server_gives_companies: false}
+  check: flow
+  params: {name: ui_e2e_auth_session}
+  merge: change
+  after_expected: {sales: "*"}
+  notes: "Phase 1 moves login to Stack's page and makes CRM logout end the Stack session; review the after-run by hand."
+  stories: [US-AUTH-01, US-AUTH-02, US-AUTH-03, US-AUTH-04]

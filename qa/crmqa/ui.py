@@ -83,3 +83,19 @@ def dialog_closed(page, timeout=8000):
         return True
     except Exception:
         return False
+
+
+def options(d, label, typed=""):
+    """react-select: the option texts offered after typing `typed` (closes the menu without choosing)."""
+    box = _field(d, label)
+    inp = box.locator("input[role=combobox]").first
+    inp.click(force=True)
+    if typed:
+        inp.fill(typed)
+    page = d.page
+    page.wait_for_timeout(900)
+    out = [t.strip() for t in page.locator("[id*='-option-']").all_inner_texts()]
+    # close the menu by clicking the dialog title (Escape would close the whole dialog)
+    d.get_by_role("heading").first.click()
+    page.wait_for_timeout(300)
+    return out
