@@ -4,6 +4,7 @@
 
 import frappe
 from frappe.utils import cstr
+from nirmaan_crm.people import list_crm_people
 
 
 @frappe.whitelist(allow_guest=False)
@@ -100,8 +101,7 @@ def get_sales_tasks(task_profiles="all"):
 
         salesperson_map = {}
         if unique_emails:
-            users = frappe.get_list(
-                "CRM Users",
+            users = list_crm_people(
                 filters=[["email", "in", list(unique_emails)]],
                 fields=["email", "full_name"],
             )

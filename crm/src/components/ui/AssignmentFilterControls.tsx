@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useFrappeGetDocList } from 'frappe-react-sdk';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import ReactSelect from 'react-select';
 import { CRMUsers } from '@/types/NirmaanCRM/CRMUsers';
 import { formatRoleName } from '@/pages/MyTeam/MemberList';
 import { ADMIN_PROFILE, isAdminRole } from "@/utils/roles";
+import { ROLE_FIELD, useCrmPeople } from "@/hooks/useCrmPeople";
 
 type FrappeFilter = [string, string, string | string[]];
 
@@ -32,22 +32,22 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
     const [selectedSalesUsers, setSelectedSalesUsers] = useState<{ label: string; value: string }[]>([]);
     const [selectedEstimationUsers, setSelectedEstimationUsers] = useState<{ label: string; value: string }[]>([]);
 
-    const { data: salesUsers, isLoading: salesLoading } = useFrappeGetDocList<CRMUsers>("CRM Users", {
-        fields: ["name", "full_name","nirmaan_role_name"],
-        filters: {
-            "nirmaan_role_name": ["in", [
+    const { data: salesUsers, isLoading: salesLoading } = useCrmPeople<CRMUsers>({
+        fields: ["name", "full_name", ROLE_FIELD],
+        filters: [
+            [ROLE_FIELD, "in", [
                 "CRM Sales User Profile",
                 ADMIN_PROFILE,
                 "CRM Estimations User Profile",
                 "CRM Estimations Lead Profile"
             ]]
-        },
+        ],
         limit: 0,
     }, "sales-users-list");
 
-    const { data: estimationUsers, isLoading: estimationLoading } = useFrappeGetDocList<CRMUsers>("CRM Users", {
+    const { data: estimationUsers } = useCrmPeople<CRMUsers>({
         fields: ["name", "full_name"],
-        filters: { nirmaan_role_name: ["in", ["CRM Estimations User Profile", "CRM Estimations Lead Profile"]] },
+        filters: [[ROLE_FIELD, "in", ["CRM Estimations User Profile", "CRM Estimations Lead Profile"]]],
         limit: 0,
     }, "estimation-users-list");
 

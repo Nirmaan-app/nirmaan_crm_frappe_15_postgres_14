@@ -1,6 +1,6 @@
 // src/pages/MyTeam/MemberDetails.tsx
 
-import { useFrappeGetDoc, useFrappeGetDocList } from "frappe-react-sdk";
+import { useFrappeGetDocList } from "frappe-react-sdk";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OverviewTab } from "./OverviewTab";
@@ -9,11 +9,12 @@ import { TasksTab } from "./TasksTab";
 import { ProjectsTab } from "./ProjectTab"; // The file is named ProjectsTab
 import { FullPageSkeleton } from "@/components/common/FullPageSkeleton";
 import { ADMIN_PROFILE } from "@/utils/roles";
+import { useCrmPerson } from "@/hooks/useCrmPeople";
 export const MemberDetails = ({ memberId }) => {
     // --- STEP 1: ON-DEMAND DATA FETCHING ---
 
     // Fetch the full member document to get their role and email.
-    const { data: member, isLoading: memberLoading } = useFrappeGetDoc("CRM Users", memberId,`user-${memberId}`);
+    const { data: member, isLoading: memberLoading } = useCrmPerson(memberId, `user-${memberId}`);
     
     // console.log("data member",memberId,member)
     

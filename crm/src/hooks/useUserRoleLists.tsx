@@ -1,6 +1,6 @@
-import { useFrappeGetDocList } from "frappe-react-sdk";
 import { useMemo } from "react";
 import { ADMIN_PROFILE } from "@/utils/roles";
+import { ROLE_FIELD, useCrmPeople } from "@/hooks/useCrmPeople";
 
 // Updated Interface: Ensure 'name' (Frappe doc ID) and 'email' are explicitly defined
 interface CRMUsersWithRole {
@@ -22,20 +22,18 @@ export const useUserRoleLists = () => {
         data: allUsersData, 
         isLoading, 
         error 
-    } = useFrappeGetDocList<CRMUsersWithRole>(
-        "CRM Users", // Your custom doctype for CRM Users
+    } = useCrmPeople<CRMUsersWithRole>(
         {
             // Crucial: Ensure 'email' and 'full_name' are fetched.
-            fields: ["name", "email", "full_name", "nirmaan_role_name"],
-            filters: { 
-                "nirmaan_role_name": ["in", [
-                    "CRM Sales User Profile", 
+            fields: ["name", "email", "full_name", ROLE_FIELD],
+            filters: [
+                [ROLE_FIELD, "in", [
+                    "CRM Sales User Profile",
                     "CRM Estimations User Profile",
                     "CRM Estimations Lead Profile",
                     ADMIN_PROFILE,
-                    
-                ]] 
-            },
+                ]]
+            ],
             limit: 0,
         },
         "all-role-users-list", // A new, appropriate cache key

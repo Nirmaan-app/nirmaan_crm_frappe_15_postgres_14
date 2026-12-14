@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
+from nirmaan_crm.people import get_crm_role
 
 
 class CRMCompany(Document):
@@ -11,8 +12,7 @@ class CRMCompany(Document):
 		if user == "Administrator":
 			pass
 		else:
-			user_doc = frappe.get_doc("CRM Users", user)
-			role_profile = user_doc.nirmaan_role_name
+			role_profile = get_crm_role(user)
 			if role_profile == "CRM Sales User Profile":
 				self.assigned_sales = self.owner
 			else:

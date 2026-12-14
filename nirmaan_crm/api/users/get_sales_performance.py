@@ -1,5 +1,6 @@
 import frappe
 from frappe.utils import nowdate, getdate, add_days
+from nirmaan_crm.people import ROLE_FIELD, list_crm_people
 
 @frappe.whitelist(allow_guest=False)
 def get_sales_performance_metrics():
@@ -14,9 +15,8 @@ def get_sales_performance_metrics():
         print("--- Starting get_sales_performance_metrics ---")
 
         # Get all active sales users with 'CRM Sales User Profile'
-        sales_users = frappe.get_list(
-            "CRM Users", # Use "User" if your sales users are standard Frappe Users
-            filters={"nirmaan_role_name": "CRM Sales User Profile"},
+        sales_users = list_crm_people(
+            filters={ROLE_FIELD: "CRM Sales User Profile"},
             fields=["name", "full_name", "email"]
         )
 

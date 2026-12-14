@@ -1,6 +1,7 @@
 # nirmaan_crm/nirmaan_crm/permissions.py
 
 import frappe
+from nirmaan_crm.people import get_crm_role
 
 def get_company_permission_query_conditions(user):
     """
@@ -66,8 +67,7 @@ def get_task_permission_query_conditions(user):
     if user == "Administrator":
          return None
     else:
-        user_doc = frappe.get_doc("CRM Users", user)
-        role_profile = user_doc.nirmaan_role_name
+        role_profile = get_crm_role(user)
         if role_profile == "CRM Sales User Profile" or role_profile in ["CRM Estimations User Profile", "CRM Estimations Lead Profile"]:
              return f"`tabCRM Task`.assigned_sales = '{user}'"
         else:

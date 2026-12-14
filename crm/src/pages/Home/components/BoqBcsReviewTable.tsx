@@ -3,6 +3,7 @@ import { useFrappeGetDocList } from "frappe-react-sdk";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PendingEstimationsTable } from "./PendingEstimationsTable";
 import { isAdminRole } from "@/utils/roles";
+import { useCrmPeople } from "@/hooks/useCrmPeople";
 
 const TARGET_STATUSES = new Set(["new", "in progress", "in-progress", "partial boq submitted", "revision pending", "hold"]);
 const EXCLUDED_PROJECT_STATUSES = new Set(["won", "lost", "dropped", "hold"]);
@@ -33,8 +34,7 @@ export const BoqBcsReviewTable = () => {
         "home-boqbcs-review-projects"
     );
 
-    const { data: teamUsers, isLoading: usersLoading } = useFrappeGetDocList<any>(
-        "CRM Users",
+    const { data: teamUsers, isLoading: usersLoading } = useCrmPeople<any>(
         {
           fields: ["name", "full_name"],
           limit: 0,
