@@ -8,6 +8,7 @@ import { ContactsTab } from "./ContactsTab";
 import { TasksTab } from "./TasksTab";
 import { ProjectsTab } from "./ProjectTab"; // The file is named ProjectsTab
 import { FullPageSkeleton } from "@/components/common/FullPageSkeleton";
+import { ADMIN_PROFILE } from "@/utils/roles";
 export const MemberDetails = ({ memberId }) => {
     // --- STEP 1: ON-DEMAND DATA FETCHING ---
 
@@ -64,7 +65,7 @@ export const MemberDetails = ({ memberId }) => {
 
     const getVisibleTabs = () => {
         switch (memberRole) {
-            case 'Nirmaan Admin User Profile':
+            case ADMIN_PROFILE:
                 return ['overview'];
             case 'CRM Estimations Lead Profile':
             case 'CRM Estimations User Profile':

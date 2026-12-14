@@ -13,6 +13,7 @@ import { FlowMetricTile } from './components/FlowMetricTile';
 // import { FlowDistributionBar } from './components/FlowDistributionBar';
 import { FLOW_BUCKETS } from './utils/flowBuckets';
 import type { FlowReportData } from './types';
+import { isAdminRole } from "@/utils/roles";
 
 const computeLast3MonthKeys = (): string[] => {
   const now = startOfMonth(new Date());
@@ -23,7 +24,7 @@ const computeLast3MonthKeys = (): string[] => {
 export const FlowReport = () => {
   const navigate = useNavigate();
   const role = localStorage.getItem('role');
-  const isAdmin = role === 'Nirmaan Admin User Profile';
+  const isAdmin = isAdminRole(role);
 
   const [windowRaw, setWindowRaw] = useStateSyncedWithParams<string>('window', '');
   const [salesRaw, setSalesRaw] = useStateSyncedWithParams<string>('sales', '');

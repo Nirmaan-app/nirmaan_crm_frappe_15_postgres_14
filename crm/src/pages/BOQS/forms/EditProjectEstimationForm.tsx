@@ -9,6 +9,7 @@ import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { CRMProjectEstimation } from "../components/ProjectEstimationsTable";
 import { getStatusPillClass } from "@/pages/Home/components/EstimationsReviewTable";
+import { isAdminRole } from "@/utils/roles";
 
 interface EditProjectEstimationFormProps {
     estimationData: CRMProjectEstimation;
@@ -38,7 +39,7 @@ export const EditProjectEstimationForm = ({ estimationData, onSuccess }: EditPro
     const { updateDoc } = useFrappeUpdateDoc();
     const { estimationUserOptions } = useUserRoleLists();
 
-    const isEstimationsLead = role === "CRM Estimations Lead Profile" || role === "CRM Estimations User Profile" || role === "Nirmaan Admin User Profile";
+    const isEstimationsLead = role === "CRM Estimations Lead Profile" || role === "CRM Estimations User Profile" || isAdminRole(role);
 
     const [editingEst, setEditingEst] = useState<CRMProjectEstimation>(estimationData);
 

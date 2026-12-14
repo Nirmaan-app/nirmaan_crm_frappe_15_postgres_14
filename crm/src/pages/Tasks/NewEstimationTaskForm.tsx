@@ -15,6 +15,7 @@ import { useMemo } from "react";
 import { estimationTaskTypeOptions } from "@/constants/dropdownData";
 import { Textarea } from "@/components/ui/textarea";
 import { useUserRoleLists } from "@/hooks/useUserRoleLists"
+import { isAdminRole } from "@/utils/roles";
 
 
 // Simplified Zod schema for the Estimation Task
@@ -101,7 +102,7 @@ export const NewEstimationTaskForm = ({ onSuccess }: NewEstimationTaskFormProps)
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                   {role === "Nirmaan Admin User Profile" && (
+                   {isAdminRole(role) && (
                           <FormField
                             control={form.control}
                             name="assigned_sales"

@@ -1,6 +1,7 @@
 import { useAuth } from "@/auth/AuthProvider"; // <-- 1. IMPORT useAuth instead of useCurrentUser
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { isAdminRole } from "@/utils/roles";
 
 const FullPageLoader = () => (
   <div className="flex items-center justify-center h-screen w-full">
@@ -49,7 +50,7 @@ export const AuthorizationGuard = () => {
     }
   }
 
-  if (location.pathname.startsWith('/team') && role !== 'Nirmaan Admin User Profile') {
+  if (location.pathname.startsWith('/team') && !isAdminRole(role)) {
     return <Navigate to="/" replace />;
   }
 

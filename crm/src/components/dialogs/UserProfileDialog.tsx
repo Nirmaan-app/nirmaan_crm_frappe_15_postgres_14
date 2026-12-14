@@ -24,6 +24,7 @@ import { useFrappeUpdateDoc } from "frappe-react-sdk";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { ADMIN_PROFILE } from "@/utils/roles";
 
 // ============================================================================
 // TYPES & VALIDATION
@@ -136,7 +137,7 @@ export const UserProfileDialog = () => {
     const mobileNo = user?.mobile_no || '';
     const userImage = user?.user_image || '';
     const userRole = isAdministrator
-        ? "Nirmaan Admin User Profile"
+        ? ADMIN_PROFILE
         : (user?.nirmaan_role_name || "No Role Assigned");
 
     const hasUserData = (user && userId && userId !== 'Guest') || isAdministrator;

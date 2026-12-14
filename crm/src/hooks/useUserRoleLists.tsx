@@ -1,5 +1,6 @@
 import { useFrappeGetDocList } from "frappe-react-sdk";
 import { useMemo } from "react";
+import { ADMIN_PROFILE } from "@/utils/roles";
 
 // Updated Interface: Ensure 'name' (Frappe doc ID) and 'email' are explicitly defined
 interface CRMUsersWithRole {
@@ -31,7 +32,7 @@ export const useUserRoleLists = () => {
                     "CRM Sales User Profile", 
                     "CRM Estimations User Profile",
                     "CRM Estimations Lead Profile",
-                    "Nirmaan Admin User Profile",
+                    ADMIN_PROFILE,
                     
                 ]] 
             },
@@ -69,7 +70,7 @@ export const useUserRoleLists = () => {
                 // user.email is used as the key to look up the full_name
                 accumulator.emailMap[user.email] = user.full_name;
 
-                if (user.nirmaan_role_name === "CRM Sales User Profile" || user.nirmaan_role_name==="Nirmaan Admin User Profile") {
+                if (user.nirmaan_role_name === "CRM Sales User Profile" || user.nirmaan_role_name === ADMIN_PROFILE) {
                     accumulator.sales.push(userOption);
                 } else if (
                     user.nirmaan_role_name === "CRM Estimations User Profile" ||

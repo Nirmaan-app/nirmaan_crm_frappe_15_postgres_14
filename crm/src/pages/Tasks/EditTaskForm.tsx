@@ -20,6 +20,7 @@ import { useUserRoleLists } from "@/hooks/useUserRoleLists"
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { UNKNOWN_CONTACT_ID, UNKNOWN_CONTACT_OPTION } from "@/constants/unknownContact";
 import { ResolveContactSection } from "./ResolveContactSection";
+import { isAdminRole } from "@/utils/roles";
 
 
 // A flexible schema for all modes
@@ -343,7 +344,7 @@ export const EditTaskForm = ({ onSuccess }: { onSuccess?: () => void }) => {
               <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap">{taskData?.status}</span>
             </div>
             <FormField name="type" control={form.control} render={({ field }) => (<FormItem><FormLabel>Task Type<sup>*</sup></FormLabel><FormControl><ReactSelect options={salesTaskTypeOptions} value={salesTaskTypeOptions.find(t => t.value === field.value)} onChange={val => field.onChange(val?.value)} isOptionDisabled={(option) => option.value === field.value} /></FormControl><FormMessage /></FormItem>)} />
-            {role === "Nirmaan Admin User Profile" && (
+            {isAdminRole(role) && (
               <FormField
                 control={form.control}
                 name="assigned_sales"

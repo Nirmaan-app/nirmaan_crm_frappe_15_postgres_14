@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import ReactSelect from 'react-select';
 import { CRMUsers } from '@/types/NirmaanCRM/CRMUsers';
 import { formatRoleName } from '@/pages/MyTeam/MemberList';
+import { ADMIN_PROFILE, isAdminRole } from "@/utils/roles";
 
 type FrappeFilter = [string, string, string | string[]];
 
@@ -36,7 +37,7 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
         filters: {
             "nirmaan_role_name": ["in", [
                 "CRM Sales User Profile",
-                "Nirmaan Admin User Profile",
+                ADMIN_PROFILE,
                 "CRM Estimations User Profile",
                 "CRM Estimations Lead Profile"
             ]]
@@ -97,7 +98,7 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
             // }
             const salesFilters = buildFilterBlock(selectedSalesUsers, 'assigned_sales');
             newFilters.push(...salesFilters);
-        } else if (role === 'Nirmaan Admin User Profile') {
+        } else if (isAdminRole(role)) {
             const salesFilters = buildFilterBlock(selectedSalesUsers, 'assigned_sales');
             newFilters.push(...salesFilters);
             if (filterType === 'boq') {
@@ -163,7 +164,7 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
     }
 
 
-    if (role === 'Nirmaan Admin User Profile') {
+    if (isAdminRole(role)) {
         const salesFilterDropdown = (
             <div className="space-y-1">
                 <label className="text-sm font-medium text-muted-foreground">Filter by User</label>

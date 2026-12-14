@@ -2,6 +2,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useFrappeGetDoc } from "frappe-react-sdk";
 import { useEffect } from "react"; // <-- 1. IMPORT useEffect
 import Cookies from 'js-cookie'
+import { ADMIN_PROFILE } from "@/utils/roles";
 
 
 export const useCurrentUser = () => {
@@ -12,7 +13,7 @@ export const useCurrentUser = () => {
    if (currentUser === 'Administrator') {
         // --- 4. OPTIONAL: SET STORAGE FOR ADMIN USER ---
         localStorage.setItem('userId', 'Administrator');
-        localStorage.setItem('role', 'Nirmaan Admin User Profile');
+        localStorage.setItem('role', ADMIN_PROFILE);
         localStorage.setItem('has_company', 'true');
         localStorage.setItem('fullName', "Administrator");
         localStorage.setItem('mobileNO', "--");
@@ -22,7 +23,7 @@ export const useCurrentUser = () => {
         const adminUser = window.frappe?.boot?.user;
         return {
             user: adminUser, user_id: 'Administrator', full_name:'Administrator',
-            user_image: adminUser?.user_image || undefined, role: 'Nirmaan Admin User Profile',
+            user_image: adminUser?.user_image || undefined, role: ADMIN_PROFILE,
             has_company: "true", isLoading: false, error: null, 
         };
     }
@@ -82,7 +83,7 @@ export const useCurrentUser = () => {
     if (currentUser === 'Administrator') {
         // --- 4. OPTIONAL: SET STORAGE FOR ADMIN USER ---
         localStorage.setItem('userId', 'Administrator');
-        localStorage.setItem('role', 'Nirmaan Admin User Profile');
+        localStorage.setItem('role', ADMIN_PROFILE);
         localStorage.setItem('has_company', 'true');
         localStorage.setItem('fullName', "Administrator");
         localStorage.setItem('mobileNO', "--");
@@ -92,7 +93,7 @@ export const useCurrentUser = () => {
         const adminUser = window.frappe?.boot?.user;
         return {
             user: adminUser, user_id: 'Administrator', full_name: adminUser?.full_name || 'Administrator',
-            user_image: adminUser?.user_image || undefined, role: 'Nirmaan Admin User Profile',
+            user_image: adminUser?.user_image || undefined, role: ADMIN_PROFILE,
             has_company: "true", isLoading: false, error: null, mutate: () => {}
         };
     }
@@ -163,7 +164,7 @@ export const useCurrentUser = () => {
 //         const adminUser = window.frappe?.boot?.user;
 //         return {
 //             user: adminUser, user_id: 'Administrator', full_name: adminUser?.full_name || 'Administrator',
-//             user_image: adminUser?.user_image || undefined, role: 'Nirmaan Admin User Profile',
+//             user_image: adminUser?.user_image || undefined, role: ADMIN_PROFILE,
 //             has_company: "true", isLoading: false, error: null, mutate: () => {}
 //         };
 //     }

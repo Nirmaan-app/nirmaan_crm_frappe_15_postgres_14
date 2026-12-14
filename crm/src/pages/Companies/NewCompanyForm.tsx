@@ -24,6 +24,7 @@ import { Edit, Plus } from "lucide-react"; // --- NEW: Import Plus icon ---
 import { TeamSizeOptions } from "@/constants/dropdownData";
 import {CompanyProgressPriorityOptions} from "@/constants/dropdownData";
 import { nameValidationSchema, INVALID_NAME_CHARS_REGEX } from "@/constants/nameValidation";
+import { isAdminRole } from "@/utils/roles";
 
 
 
@@ -365,7 +366,7 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
             )}
           />
 
-          {role === "Nirmaan Admin User Profile" && (
+          {isAdminRole(role) && (
             <FormField
               control={form.control}
               name="assigned_sales"

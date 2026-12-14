@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useDialogStore } from '@/store/dialogStore';
+import { isAdminRole } from "@/utils/roles";
 
 export interface FabOption {
     label: string;
@@ -28,7 +29,7 @@ const useTaskCreationHandler = () => {
         else if (role === 'CRM Estimations User Profile' || role === 'CRM Estimations Lead Profile') {
             openNewEstimationTaskDialog({ ...context, task_profile: 'Estimates' });
         }
-        else if (role === 'Nirmaan Admin User Profile') {
+        else if (isAdminRole(role)) {
             // Admin gets the selection dialog first.
             openSelectTaskProfileDialog({
                 originalContext: context,

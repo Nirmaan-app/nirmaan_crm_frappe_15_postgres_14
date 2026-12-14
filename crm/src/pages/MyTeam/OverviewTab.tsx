@@ -12,6 +12,7 @@ import { formatItems, boqNameFormatter, taskNameFormatter } from "../Home/StatsG
 import { formatRoleName } from "./MemberList";
 import { useFrappePostCall, useSWRConfig } from "frappe-react-sdk";
 import ReactSelect from "react-select";
+import { ADMIN_PROFILE, isAdminRole } from "@/utils/roles";
 
 // Assuming 'member' type to help with intellisense
 interface Member {
@@ -69,7 +70,7 @@ export const OverviewTab = ({ member, tasks, contacts, boqs }: { member: Member;
         { label: "CRM Sales User Profile", value: "CRM Sales User Profile" },
         { label: "CRM Estimations User Profile", value: "CRM Estimations User Profile" },
         { label: "CRM Estimations Lead Profile", value: "CRM Estimations Lead Profile" },
-        { label: "Nirmaan Admin User Profile", value: "Nirmaan Admin User Profile" },
+        { label: ADMIN_PROFILE, value: ADMIN_PROFILE },
     ], []);
 
     // Sync edited fields when 'member' prop changes (e.g., when viewing a different member)
@@ -230,7 +231,7 @@ export const OverviewTab = ({ member, tasks, contacts, boqs }: { member: Member;
     };
 
 
-    const isCurrentUserAdmin = role === "Nirmaan Admin User Profile"; // Check if the CURRENT logged-in user is Admin
+    const isCurrentUserAdmin = isAdminRole(role); // Check if the CURRENT logged-in user is Admin
 
 
     return (
@@ -329,7 +330,7 @@ export const OverviewTab = ({ member, tasks, contacts, boqs }: { member: Member;
 
             {/* Performance Stats Section */}
             {/* for admin user hide this  */}
-            {member?.nirmaan_role_name !== "Nirmaan Admin User Profile" && (
+            {member?.nirmaan_role_name !== ADMIN_PROFILE && (
                 <div className="bg-background p-4 rounded-lg border shadow-sm space-y-4">
                     <h3 className="font-semibold text-lg">Performance </h3>
 

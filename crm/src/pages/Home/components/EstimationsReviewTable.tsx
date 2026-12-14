@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { StandaloneFacetedFilter } from "@/components/table/standalone-faceted-filter";
 import { StandaloneDateFilter, DateFilterValue, matchDateFilter } from "@/components/table/standalone-date-filter";
 import { BoqBcsTaskExport } from "../../BOQS/components/BoqBcsTaskExport";
+import { isAdminRole } from "@/utils/roles";
 
 type StatusTab = "ALL" | "WIP" | "PENDING" | "COMPLETED";
 
@@ -497,7 +498,7 @@ export const EstimationsReviewTable = () => {
   const isEstimationLead =
     role === "CRM Estimations lead Profile" ||
     role === "CRM Estimations Lead Profile" ||
-    role === "Nirmaan Admin User Profile";
+    isAdminRole(role);
   const isEstimationsTeam =
     role === "CRM Estimations User Profile" ||
     role === "Nirmaan Estimates User Profile" ||

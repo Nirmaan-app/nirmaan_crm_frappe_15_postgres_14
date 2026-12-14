@@ -5,6 +5,7 @@ import { useUserRoleLists } from "@/hooks/useUserRoleLists";
 import { SquarePen } from "lucide-react";
 import { useDialogStore } from "@/store/dialogStore";
 import { getStatusPillClass } from "@/pages/Home/components/EstimationsReviewTable";
+import { isAdminRole } from "@/utils/roles";
 
 export interface CRMProjectEstimation {
     name: string;
@@ -35,7 +36,7 @@ export const ProjectEstimationsTable = ({
     const { getUserFullNameByEmail } = useUserRoleLists();
 
     const isEstimationsLead =
-        role === "CRM Estimations Lead Profile" || role === "Nirmaan Admin User Profile";
+        role === "CRM Estimations Lead Profile" || isAdminRole(role);
     const isEstimationsTeam =
         role === "CRM Estimations User Profile" ||
         role === "Nirmaan Estimates User Profile" ||

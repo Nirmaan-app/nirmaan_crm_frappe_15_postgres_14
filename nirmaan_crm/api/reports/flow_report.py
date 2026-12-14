@@ -9,6 +9,7 @@ from nirmaan_crm.api.reports._shared import (
     _resolve_role_profile,
     _status_at,
 )
+from nirmaan_crm.roles import is_admin_profile
 
 ACTIVE = {"New", "In-Progress", "Partially Submitted", "Submitted"}
 NEG_HOLD = {"Negotiation", "Hold"}
@@ -62,7 +63,7 @@ def get_flow_report(window_months, assigned_sales=None):
         frappe.throw("At least one window month is required")
 
     role_profile = _resolve_role_profile()
-    is_admin = role_profile == "Nirmaan Admin User Profile"
+    is_admin = is_admin_profile(role_profile)
     is_sales = role_profile == "CRM Sales User Profile"
     if not (is_admin or is_sales):
         frappe.throw("Not permitted to view reports", frappe.PermissionError)

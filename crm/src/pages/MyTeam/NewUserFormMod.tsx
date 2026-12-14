@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import ReactSelect from 'react-select';
 import { useMemo } from "react";
+import { ADMIN_PROFILE } from "@/utils/roles";
 
 // 1. Zod schema for form validation
 const newUserSchema = z.object({
@@ -41,7 +42,7 @@ export const NewUserForm = ({ onSuccess }: NewUserFormProps) => {
     { label: "CRM Sales User Profile", value: "CRM Sales User Profile" },
     { label: "CRM Estimations User Profile", value: "CRM Estimations User Profile" },
     { label: "CRM Estimations Lead Profile", value: "CRM Estimations Lead Profile" },
-    { label: "Nirmaan Admin User Profile", value: "Nirmaan Admin User Profile" },
+    { label: ADMIN_PROFILE, value: ADMIN_PROFILE },
   ], []);
 
   const form = useForm<NewUserFormValues>({
