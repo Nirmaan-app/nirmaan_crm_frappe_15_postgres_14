@@ -138,6 +138,8 @@ permission_query_conditions = {
 
 doc_events={
   "User": {
+        # Adds the roles of the person's CRM profile after Frappe refills roles from the login's one profile.
+        "validate": "nirmaan_crm.role_service.apply_crm_roles",
         "after_insert": "nirmaan_crm.nirmaan_crm.doctype.crm_users.crm_users.create_user_profile",
 		"on_update": "nirmaan_crm.nirmaan_crm.doctype.crm_users.crm_users.on_user_update",
   },
