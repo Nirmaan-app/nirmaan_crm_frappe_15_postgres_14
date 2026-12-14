@@ -1,0 +1,121 @@
+suite: LOGIN
+description: >
+  Signing in and out. Plan decision 5 moves everyone to Stack's login page, with /crm/login
+  redirecting there; env.after.yaml can override the form labels under `login_form:`.
+
+cases:
+- id: LOGIN-001
+  title: Each role signs in through the login form and lands on CRM Home
+  area: login
+  feature: Login
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["Logged out", "QA login exists for the role"]
+  steps:
+    - "Open /crm/login"
+    - "Type the email in 'Email address' and the password in 'Password'"
+    - "Click 'Sign in'"
+  expected: {all: {route: /, role_in_storage: true}}
+  check: ui_login_form
+  merge: keep
+  notes: "After the merge: people in both apps first see the choice screen (plan decision 5); set login_form/landing in env.after.yaml."
+  stories: [US-AUTH-01]
+
+- id: LOGIN-002
+  title: Wrong password shows an error and stays on the login page
+  area: login
+  feature: Login
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["Logged out"]
+  steps: ["Open /crm/login", "Enter a valid email and a wrong password", "Click 'Sign in'"]
+  expected: {sales: {route: /login, error_shown: true}}
+  check: ui_login_form
+  params: {bad_password: true}
+  merge: keep
+  stories: [US-AUTH-01]
+
+- id: LOGIN-003
+  title: Deep links while logged out go to the login page
+  area: login
+  feature: Login
+  type: ui
+  priority: P1
+  roles: [anon]
+  preconditions: ["No session cookie"]
+  steps: ["Open /crm/boqs without logging in"]
+  expected: {anon: "redirect:/login"}
+  check: ui_logged_out
+  params: {path: /boqs}
+  merge: keep
+  stories: [US-AUTH-01]
+
+- id: LOGIN-004
+  title: My Team deep link while logged out goes to the login page
+  area: login
+  feature: Login
+  type: ui
+  priority: P2
+  roles: [anon]
+  preconditions: ["No session cookie"]
+  steps: ["Open /crm/team without logging in"]
+  expected: {anon: "redirect:/login"}
+  check: ui_logged_out
+  params: {path: /team}
+  merge: keep
+  stories: [US-AUTH-01]
+
+- id: LOGIN-005
+  title: Log out from the user menu clears the session and local data
+  area: login
+  feature: Login
+  type: ui
+  priority: P1
+  roles: [sales, admin]
+  preconditions: ["Logged in"]
+  steps:
+    - "Click the initials button top-right, then 'Log out'"
+    - "Open /crm/boqs again"
+  expected: {all: {route: /login, storage_cleared: true, deep_link_after_logout: /login}}
+  check: flow
+  params: {name: ui_logout}
+  merge: keep
+  notes: "After the merge, logging out of the CRM also ends the Stack session (one login)."
+  stories: [US-AUTH-04]
+
+- id: LOGIN-006
+  title: Forgot-password page sends a reset link
+  area: login
+  feature: Login
+  type: ui
+  priority: P3
+  roles: [anon]
+  preconditions: ["Logged out; site emails are muted in dev"]
+  steps:
+    - "On /crm/login click 'Forgot password?'"
+    - "Enter a registered email in 'Registered Email ID' and click 'Send Reset Link'"
+    - "Expect the toast 'Password Reset Email has been sent to your registered email ID.' and a return to /login"
+  expected: {anon: "toast shown, back on /login"}
+  check: manual
+  merge: review
+  notes: "Plan decision 5: one login page (Stack's). Confirm which reset flow survives."
+  stories: [US-AUTH-01]
+
+- id: LOGIN-007
+  title: A login without a CRM profile sees an empty CRM (no menu, no tabs)
+  area: login
+  feature: Login
+  type: ui
+  priority: P2
+  roles: [norole]
+  preconditions: ["qa.norole has no CRM profile"]
+  steps: ["Log in as qa.norole and open /crm"]
+  expected: {norole: []}
+  after_expected: {norole: "*"}
+  check: ui_nav
+  merge: change
+  phase: 1
+  notes: "After Phase 1 a Stack-only person should land on Stack and never see the CRM. Record the after value and confirm with the plan."
+  stories: [US-AUTH-03]

@@ -1,0 +1,674 @@
+suite: RBAC
+description: >
+  Which screens, menus, tabs and buttons each role gets in the CRM web app.
+  Expected values are the behaviour observed on the current CRM (baseline). "merge: keep" means
+  the merged app must behave the same; "merge: change" carries the planned new behaviour in
+  after_expected. Route outcome "allowed" = the page opens; "redirect:/" = silently sent to Home.
+  Role keys: admin, sales, est_user (Estimations User), est_lead (Estimations Lead),
+  norole (a login with no CRM profile).
+
+cases:
+# ------------------------------------------------------------------ route matrix
+- id: RBAC-ROUTE-001
+  title: Home page opens for every role
+  area: role-access
+  feature: Home
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead, norole]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm"
+  expected: {all: allowed}
+  check: ui_route
+  params: {path: /}
+  merge: keep
+  stories: [US-AUTH-02]
+
+- id: RBAC-ROUTE-002
+  title: Company list is for Admin and Sales only
+  area: role-access
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead, norole]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/companies"
+  expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/", norole: allowed}
+  check: ui_route
+  params: {path: /companies}
+  merge: keep
+  notes: norole is let through because the guard has no rule for an empty role (see SEC-ROLE-003).
+  stories: [US-COMP-01, US-EST-06]
+
+- id: RBAC-ROUTE-003
+  title: Company detail page is for Admin and Sales only
+  area: role-access
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA company QA-Co-Sales exists"
+  steps:
+    - "Open /crm/companies/company?id=QA-Co-Sales"
+  expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/"}
+  check: ui_route
+  params: {path: "/companies/company?id={company:sales}"}
+  merge: keep
+  stories: [US-COMP-02]
+
+- id: RBAC-ROUTE-004
+  title: Contact list is for Admin and Sales only
+  area: role-access
+  feature: Contacts
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/contacts"
+  expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/"}
+  check: ui_route
+  params: {path: /contacts}
+  merge: keep
+  stories: [US-CONT-01, US-EST-06]
+
+- id: RBAC-ROUTE-005
+  title: Contact detail page is for Admin and Sales only
+  area: role-access
+  feature: Contacts
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA contact exists"
+  steps:
+    - "Open /crm/contacts/contact?id=qa-contact-sales@nirmaan.test"
+  expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/"}
+  check: ui_route
+  params: {path: "/contacts/contact?id={contact:sales}"}
+  merge: keep
+  stories: [US-CONT-02]
+
+- id: RBAC-ROUTE-006
+  title: Projects list opens for every CRM role
+  area: role-access
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/boqs"
+  expected: {all: allowed}
+  check: ui_route
+  params: {path: /boqs}
+  merge: keep
+  stories: [US-BOQ-01]
+
+- id: RBAC-ROUTE-007
+  title: Project detail page opens for every CRM role
+  area: role-access
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA project QA-BOQ-Sales exists"
+  steps:
+    - "Open /crm/boqs/boq?id=QA-BOQ-Sales"
+  expected: {all: allowed}
+  check: ui_route
+  params: {path: "/boqs/boq?id={boq:sales}"}
+  merge: keep
+  stories: [US-BOQ-02]
+
+- id: RBAC-ROUTE-008
+  title: Tasks pages open for every CRM role
+  area: role-access
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/tasks"
+  expected: {all: allowed}
+  check: ui_route
+  params: {path: /tasks}
+  merge: keep
+  stories: [US-TASK-01]
+
+- id: RBAC-ROUTE-009
+  title: Task list variants (all / pending / completed) open for every CRM role
+  area: role-access
+  feature: Tasks
+  type: ui
+  priority: P3
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/tasks/pending"
+  expected: {all: allowed}
+  check: ui_route
+  params: {path: /tasks/pending}
+  merge: keep
+  stories: [US-TASK-01]
+
+- id: RBAC-ROUTE-010
+  title: Task detail page opens for every CRM role
+  area: role-access
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA task QA-Task-Sales exists"
+  steps:
+    - "Open /crm/tasks/task?id=<QA-Task-Sales id>"
+  expected: {all: allowed}
+  check: ui_route
+  params: {path: "/tasks/task?id={task:sales}"}
+  merge: keep
+  stories: [US-TASK-03]
+
+- id: RBAC-ROUTE-011
+  title: Calendar opens for every CRM role
+  area: role-access
+  feature: Calendar
+  type: ui
+  priority: P3
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/calendar"
+  expected: {all: allowed}
+  check: ui_route
+  params: {path: /calendar}
+  merge: keep
+  stories: [US-TASK-06]
+
+- id: RBAC-ROUTE-012
+  title: Reports are for Admin and Sales only
+  area: role-access
+  feature: Reports
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/reports"
+  expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/"}
+  check: ui_route
+  params: {path: /reports}
+  merge: keep
+  stories: [US-REP-01]
+
+- id: RBAC-ROUTE-013
+  title: Sales cohort report page is for Admin and Sales only
+  area: role-access
+  feature: Reports
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/reports/sales-cohort"
+  expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/"}
+  check: ui_route
+  params: {path: /reports/sales-cohort}
+  merge: keep
+  stories: [US-REP-01]
+
+- id: RBAC-ROUTE-014
+  title: Flow report page is for Admin and Sales only
+  area: role-access
+  feature: Reports
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/reports/flow"
+  expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/"}
+  check: ui_route
+  params: {path: /reports/flow}
+  merge: keep
+  stories: [US-REP-02]
+
+- id: RBAC-ROUTE-015
+  title: Settings page is Admin only
+  area: role-access
+  feature: Settings
+  type: ui
+  priority: P3
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/settings"
+  expected: {admin: allowed, sales: "redirect:/", est_user: "redirect:/", est_lead: "redirect:/"}
+  check: ui_route
+  params: {path: /settings}
+  merge: keep
+  notes: The repo doc role-access.md says every role may open /settings; the code (AuthorizationGuard) does not.
+  stories: [US-AUTH-02]
+
+- id: RBAC-ROUTE-016
+  title: My Team is Admin only
+  area: role-access
+  feature: My Team
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead, norole]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/team"
+  expected: {admin: allowed, default: "redirect:/"}
+  check: ui_route
+  params: {path: /team}
+  merge: keep
+  stories: [US-TEAM-01]
+
+- id: RBAC-ROUTE-017
+  title: Package (specialization) management is Admin only
+  area: role-access
+  feature: My Team
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/team/packages"
+  expected: {admin: allowed, default: "redirect:/"}
+  check: ui_route
+  params: {path: /team/packages}
+  merge: keep
+  stories: [US-TEAM-04]
+
+- id: RBAC-ROUTE-018
+  title: Team member detail page is Admin only
+  area: role-access
+  feature: My Team
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/team/details?memberId=qa.sales@nirmaan.test"
+  expected: {admin: allowed, default: "redirect:/"}
+  check: ui_route
+  params: {path: "/team/details?memberId={email:sales}"}
+  merge: keep
+  stories: [US-TEAM-02]
+
+- id: RBAC-ROUTE-019
+  title: First page load after login, before the role is stored, lets Sales into /settings
+  area: role-access
+  feature: Settings
+  type: ui
+  priority: P3
+  roles: [sales]
+  preconditions:
+    - "A brand-new browser session with the login cookie but empty localStorage"
+  steps:
+    - "Open /crm/settings directly as the very first page"
+  expected: {sales: "*"}
+  check: ui_route
+  params: {path: /settings, cold: true}
+  merge: review
+  notes: >
+    The guard reads localStorage 'role' synchronously, but the role is written later by
+    useCurrentUser. Recorded only ('*'); compare the observed value before/after.
+  stories: [US-AUTH-02]
+
+# ------------------------------------------------------------------ navigation
+- id: RBAC-NAV-001
+  title: Sidebar menu items per role (desktop)
+  area: role-access
+  feature: Navigation
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead, norole]
+  preconditions:
+    - "Logged in as the role"
+    - "desktop width 1440px"
+  steps:
+    - "Open Home"
+    - "read the left sidebar labels in order"
+  expected:
+    admin: [Home, My Team, Company, Contact, Projects, Tasks]
+    sales: [Home, Company, Contact, Projects, Tasks]
+    est_user: [Home, Projects, Tasks]
+    est_lead: [Home, Projects, Tasks]
+    norole: []
+  check: ui_nav
+  merge: keep
+  stories: [US-AUTH-02, US-EST-06]
+
+- id: RBAC-HOME-001
+  title: Home tabs per role
+  area: role-access
+  feature: Home
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead, norole]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open Home"
+    - "read the tab labels"
+  expected:
+    admin: [Sales Review, Estimations Review, BOQ/BCS Review, Project Review]
+    sales: [Sales Review]
+    est_user: [Estimations Review, BOQ/BCS Review]
+    est_lead: [Estimations Review, BOQ/BCS Review]
+    norole: []
+  check: ui_tabs
+  merge: keep
+  stories: [US-HOME-01, US-HOME-03, US-HOME-04]
+
+- id: RBAC-HOME-002
+  title: Home header buttons (Reports for Admin/Sales, Calendar for all)
+  area: role-access
+  feature: Home
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open Home"
+    - "look for the Reports and Calendar buttons"
+  expected:
+    admin: {Reports: true, Calendar: true}
+    sales: {Reports: true, Calendar: true}
+    est_user: {Reports: false, Calendar: true}
+    est_lead: {Reports: false, Calendar: true}
+  check: ui_buttons
+  params: {path: /, buttons: [Reports, Calendar], exact: true}
+  merge: keep
+  stories: [US-REP-01]
+
+- id: RBAC-HOME-003
+  title: Admin Sales Review shows team sections; Sales sees own pending tasks
+  area: role-access
+  feature: Home
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm?homeTab=sales_review"
+    - "look for section headings"
+  expected:
+    admin: {Sales Performance: true, Exception Report for Companies: true, Sales Tasks: true, Pending Tasks: false}
+    sales: {Sales Performance: false, Exception Report for Companies: false, Sales Tasks: false, Pending Tasks: true}
+  check: ui_texts
+  params: {path: "/?homeTab=sales_review", texts: [Sales Performance, Exception Report for Companies, Sales Tasks, Pending Tasks], exact: false}
+  merge: keep
+  stories: [US-HOME-01, US-HOME-02]
+
+- id: RBAC-HOME-004
+  title: Estimations Review banner differs for lead and user
+  area: role-access
+  feature: Home
+  type: ui
+  priority: P2
+  roles: [admin, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm?homeTab=estimations_review"
+    - "read the overview banner"
+  expected:
+    admin: {Team Task Allocation Overview: true, My Task Overview: false}
+    est_lead: {Team Task Allocation Overview: true, My Task Overview: false}
+    est_user: {Team Task Allocation Overview: false, My Task Overview: true}
+  check: ui_texts
+  params: {path: "/?homeTab=estimations_review", texts: [Team Task Allocation Overview, My Task Overview]}
+  merge: keep
+  stories: [US-HOME-03]
+
+- id: RBAC-FAB-001
+  title: Add (+) button options on Home per role
+  area: role-access
+  feature: Navigation
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open Home"
+    - "click the round + button bottom-right"
+    - "read the options"
+  expected:
+    admin: [Add New Company, Add New Contact, Add New Project, Add New Task]
+    sales: [Add New Company, Add New Contact, Add New Project, Add New Task]
+    est_user: [Add New Project]
+    est_lead: [Add New Project]
+  check: ui_fab
+  params: {path: /}
+  merge: keep
+  stories: [US-COMP-03, US-BOQ-03, US-TASK-02]
+
+- id: RBAC-FAB-002
+  title: Add (+) button on a company page offers project, contact and task
+  area: role-access
+  feature: Companies
+  type: ui
+  priority: P3
+  roles: [admin, sales]
+  preconditions:
+    - "QA company exists"
+  steps:
+    - "Open the company page"
+    - "click +"
+  expected: {all: [Add New Contact, Add New Project, Add New Task]}
+  check: ui_fab
+  params: {path: "/companies/company?id={company:sales}"}
+  merge: keep
+  stories: [US-COMP-02]
+
+- id: RBAC-FAB-003
+  title: Add (+) button on a project page offers a follow-up task
+  area: role-access
+  feature: Projects (BOQ)
+  type: ui
+  priority: P3
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA project exists"
+  steps:
+    - "Open the project page"
+    - "click +"
+  expected: {all: [Add Follow-up Task]}
+  check: ui_fab
+  params: {path: "/boqs/boq?id={boq:sales}"}
+  merge: keep
+  stories: [US-TASK-04]
+
+- id: RBAC-TASKNEW-001
+  title: New task opens the right dialog for the role
+  area: role-access
+  feature: Tasks
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/tasks"
+    - "click + then \"Add New Task\""
+    - "read the dialog title"
+  expected:
+    admin: {dialog: Select Task Profile}
+    sales: {dialog: Add New Task}
+    est_user: {dialog: Add New Estimation Task}
+    est_lead: {dialog: Add New Estimation Task}
+  check: ui_open_dialog
+  params: {path: /tasks, via_fab: true, trigger: Add New Task}
+  merge: keep
+  stories: [US-TASK-02, US-EST-04]
+
+- id: RBAC-TASKNEW-002
+  title: Only Admin can pick the salesperson on a new sales task
+  area: role-access
+  feature: Tasks
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open the new sales task dialog (Admin picks \"Sales Task\")"
+    - "look for \"Sales Person:\""
+  expected:
+    admin: {dialog: Add New Task, "Sales Person:": true}
+    sales: {dialog: Add New Task, "Sales Person:": false}
+  check: ui_open_dialog
+  params: {path: /tasks, via_fab: true, trigger: Add New Task, fields: ["Sales Person:"], then_click: {admin: Sales Task}}
+  merge: keep
+  stories: [US-TASK-02, US-TEAM-05]
+
+- id: RBAC-BOQ-001
+  title: Project detail controls per role
+  area: role-access
+  feature: Projects (BOQ)
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA project QA-BOQ-Sales exists with BCS enabled"
+  steps:
+    - "Open the project page"
+    - "check which controls are shown"
+  expected:
+    admin:    {Project Status: true,  Edit Project Details: true, "DEAL STATUS:": true,  Project Status Update History: true,  Margin: true,  Total BOQ Value: true}
+    sales:    {Project Status: true,  Edit Project Details: true, "DEAL STATUS:": true,  Project Status Update History: false, Margin: false, Total BOQ Value: true}
+    est_user: {Project Status: false, Edit Project Details: true, "DEAL STATUS:": false, Project Status Update History: true,  Margin: true,  Total BOQ Value: true}
+    est_lead: {Project Status: true,  Edit Project Details: true, "DEAL STATUS:": false, Project Status Update History: true,  Margin: true,  Total BOQ Value: true}
+  check: ui_texts
+  params:
+    path: "/boqs/boq?id={boq:sales}"
+    texts: [Project Status, Edit Project Details, "DEAL STATUS:", Project Status Update History, Margin, Total BOQ Value]
+  merge: keep
+  stories: [US-BOQ-02, US-BOQ-05, US-EST-02]
+
+- id: RBAC-BOQ-002
+  title: Sales tasks block on a project page (Sales can add, Admin read-only, Estimations hidden)
+  area: role-access
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA project exists with one sales task"
+  steps:
+    - "Open the project page"
+    - "look for \"Sales Tasks\" and its \"Add New Task\" button"
+  expected:
+    admin:    {Sales Tasks: true,  Add New Task: false}
+    sales:    {Sales Tasks: true,  Add New Task: true}
+    est_user: {Sales Tasks: false, Add New Task: false}
+    est_lead: {Sales Tasks: false, Add New Task: false}
+  check: ui_texts
+  params: {path: "/boqs/boq?id={boq:sales}", texts: [Sales Tasks, Add New Task], exact: false}
+  merge: keep
+  stories: [US-TASK-04]
+
+- id: RBAC-BOQ-003
+  title: Estimation rows on a project are editable by Admin and Estimations, not Sales
+  area: role-access
+  feature: Projects (BOQ)
+  type: ui
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA project has a BOQ and a BCS estimation row"
+  steps:
+    - "Open the project page"
+    - "look at the BOQ/BCS table for an ACTIONS column"
+  expected:
+    admin: {ACTIONS: true}
+    sales: {ACTIONS: false}
+    est_user: {ACTIONS: true}
+    est_lead: {ACTIONS: true}
+  check: ui_texts
+  params: {path: "/boqs/boq?id={boq:sales}", texts: [ACTIONS]}
+  merge: keep
+  stories: [US-EST-02]
+
+- id: RBAC-LIST-001
+  title: Projects table shows the Sales column to Admin and Estimations only
+  area: role-access
+  feature: Projects (BOQ)
+  type: ui
+  priority: P3
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "Desktop width"
+  steps:
+    - "Open /crm/boqs"
+    - "read the column headers"
+  expected:
+    admin: {Sales: true, Project Name: true}
+    sales: {Sales: false, Project Name: true}
+    est_user: {Sales: true, Project Name: true}
+    est_lead: {Sales: true, Project Name: true}
+  check: ui_texts
+  params: {path: /boqs, texts: [Sales, Project Name]}
+  merge: keep
+  stories: [US-BOQ-01]
+
+- id: RBAC-TEAM-001
+  title: My Team page actions for Admin
+  area: role-access
+  feature: My Team
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions:
+    - "Logged in as Admin"
+  steps:
+    - "Open /crm/team"
+  expected: {admin: {Team Members: true, Specialization Management: true}}
+  check: ui_texts
+  params: {path: /team, texts: [Team Members, Specialization Management]}
+  merge: keep
+  stories: [US-TEAM-01, US-TEAM-04]
+
+- id: RBAC-REP-001
+  title: Only Admin can choose salespeople on reports
+  area: role-access
+  feature: Reports
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions:
+    - "Logged in as the role"
+  steps:
+    - "Open /crm/reports/sales-cohort"
+    - "look for the Salespersons selector"
+  expected: {admin: {Salespersons: true}, sales: {Salespersons: false}}
+  check: ui_texts
+  params: {path: /reports/sales-cohort, texts: [Salespersons]}
+  merge: keep
+  stories: [US-REP-01]

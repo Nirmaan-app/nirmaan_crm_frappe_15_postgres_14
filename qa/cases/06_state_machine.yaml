@@ -1,0 +1,191 @@
+suite: STATE
+description: >
+  State machines, written out in full. A project's status is derived from its BOQ-type estimation
+  rows (crm_boq.py _derive_status): Done / Not Applicable rows are ignored; then, in this order,
+  all New -> New; all BOQ Submitted/Revision Submitted -> Submitted; any submitted kind ->
+  Partially Submitted; all New/In-Progress/Revision Pending -> In-Progress; otherwise NO CHANGE
+  (the project keeps its previous status). Won, Lost, Dropped, Hold, Negotiation lock the status.
+  Each combination below starts from all rows New and project New, then sets row 1, then row 2.
+
+cases:
+- id: STATE-DERIVE-001
+  title: One estimation row - project status for every row status
+  area: integration
+  feature: Estimations
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["Project with one package (one BOQ row), status New"]
+  steps: ["For each row status: reset row and project to New, set the row status (value 10 where required), read project status"]
+  expected:
+    admin:
+      New: New
+      In-Progress: In-Progress
+      Revision Pending: In-Progress
+      BOQ Submitted: Submitted
+      Revision Submitted: Submitted
+      Partial BOQ Submitted: Partially Submitted
+      Done: New
+      Not Applicable: New
+  check: flow
+  params:
+    name: derive_matrix
+    combos: [[New], [In-Progress], [Revision Pending], [BOQ Submitted], [Revision Submitted], [Partial BOQ Submitted], [Done], [Not Applicable]]
+  merge: keep
+  notes: "Done / Not Applicable alone leave the project where it was (New here) - no rule matches."
+  stories: [US-EST-03]
+
+- id: STATE-DERIVE-002
+  title: Two estimation rows - project status for mixed row statuses
+  area: integration
+  feature: Estimations
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["Project with two packages, both rows New"]
+  steps: ["For each pair: reset, set row 1 then row 2, read project status"]
+  expected:
+    admin:
+      New + New: New
+      In-Progress + New: In-Progress
+      Revision Pending + New: In-Progress
+      BOQ Submitted + New: Partially Submitted
+      BOQ Submitted + In-Progress: Partially Submitted
+      BOQ Submitted + Revision Submitted: Submitted
+      Partial BOQ Submitted + Revision Submitted: Partially Submitted
+      BOQ Submitted + Done: Submitted
+      In-Progress + Not Applicable: In-Progress
+      In-Progress + Done: In-Progress
+      Done + Not Applicable: New
+      Done + Done: New
+  check: flow
+  params:
+    name: derive_matrix
+    combos:
+      - [New, New]
+      - [In-Progress, New]
+      - [Revision Pending, New]
+      - [BOQ Submitted, New]
+      - [BOQ Submitted, In-Progress]
+      - [BOQ Submitted, Revision Submitted]
+      - [Partial BOQ Submitted, Revision Submitted]
+      - [BOQ Submitted, Done]
+      - [In-Progress, Not Applicable]
+      - [In-Progress, Done]
+      - [Done, Not Applicable]
+      - [Done, Done]
+  merge: keep
+  stories: [US-EST-03]
+
+- id: STATE-LOCK-001
+  title: Won / Lost / Dropped / Hold / Negotiation lock the project status; the value still updates
+  area: integration
+  feature: Projects (BOQ)
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["Project with one package"]
+  steps:
+    - "For each locking status: row New, set project status, then submit the row with value 40"
+    - "Finally set the project back to New by hand and change the row -> derivation resumes"
+  expected:
+    admin:
+      Won: {status: Won, value: "40", deal_status: Cold}
+      Lost: {status: Lost, value: "40", deal_status: Cold}
+      Dropped: {status: Dropped, value: "40", deal_status: null}
+      Hold: {status: Hold, value: "40", deal_status: null}
+      Negotiation: {status: Negotiation, value: "40", deal_status: null}
+      unlocked_then_row_changed: Submitted
+  check: flow
+  params: {name: lock_matrix, statuses: [Won, Lost, Dropped, Hold, Negotiation]}
+  merge: keep
+  notes: "Won and Lost force deal status Cold; the other locks leave it. The UI offers no way back from a lock; the API does."
+  stories: [US-BOQ-05, US-EST-03]
+
+- id: STATE-VALUE-001
+  title: Project value = sum of BOQ rows only (BCS excluded); projects without rows keep their typed value
+  area: integration
+  feature: Estimations
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: []
+  steps:
+    - "Two BOQ rows (12.5 and 100) and a BCS row (999) -> value 112.5"
+    - "Change first row to 20 -> value 120"
+    - "A project with no rows and typed value 55, saved again -> stays 55"
+  expected: {admin: {boq_rows_only_decimal: "112.5", integer_sum: "120", no_rows_keeps_typed_value: "55"}}
+  check: flow
+  params: {name: value_rules}
+  merge: keep
+  stories: [US-EST-03]
+
+- id: STATE-EST-001
+  title: Which estimation statuses need a value above 0 (server rule, every status x type)
+  area: integration
+  feature: Estimations
+  type: api
+  priority: P1
+  roles: [admin, est_lead]
+  preconditions: ["Row saved before (rule applies to edits, not inserts)"]
+  steps: ["For each status: set row to New/0, then save the status with value 0"]
+  expected:
+    all:
+      "BOQ:New": ok
+      "BOQ:In-Progress": ok
+      "BOQ:Revision Pending": ok
+      "BOQ:BOQ Submitted": validation_error
+      "BOQ:Partial BOQ Submitted": validation_error
+      "BOQ:Revision Submitted": validation_error
+      "BOQ:Done": validation_error
+      "BOQ:Not Applicable": ok
+      "BCS:New": ok
+      "BCS:In-Progress": ok
+      "BCS:Hold": ok
+      "BCS:Not Applicable": ok
+      "BCS:Done": validation_error
+  check: flow
+  params:
+    name: estimation_value_matrix
+    boq_statuses: [New, In-Progress, Revision Pending, BOQ Submitted, Partial BOQ Submitted, Revision Submitted, Done, Not Applicable]
+    bcs_statuses: [New, In-Progress, Hold, Not Applicable, Done]
+  merge: keep
+  stories: [US-EST-02]
+
+- id: STATE-SRV-001
+  title: Status fields are free text on the server (only the forms restrict them)
+  area: integration
+  feature: Data rules
+  type: api
+  priority: P2
+  roles: [sales]
+  preconditions: []
+  steps:
+    - "Create a project with status 'Banana', deal status 'Lukewarm'"
+    - "Create a task with status 'Maybe', type 'Telepathy'"
+    - "Set an estimation row document_type 'XYZ' (rejected) and status 'Sleeping' (accepted)"
+  expected: {sales: {project_status_any_text: ok, task_status_any_text: ok, estimation_doc_type_enforced: validation_error, estimation_status_any_text: ok}}
+  check: flow
+  params: {name: server_free_text_status}
+  merge: review
+  notes: "Anything bypassing the CRM screens (scripts, a Stack screen after the merge) can write invalid states. Decide whether the merge adds server-side checks."
+  stories: [US-BOQ-05, US-TASK-03]
+
+- id: STATE-TASK-001
+  title: Task status moves the server accepts (the screens only offer Scheduled -> Completed / Incomplete)
+  area: integration
+  feature: Tasks
+  type: api
+  priority: P2
+  roles: [sales]
+  preconditions: ["Own task"]
+  steps: ["Set the task to the first status as admin, then move it to the second as Sales"]
+  expected:
+    sales: {"Scheduled->Completed": ok, "Scheduled->Incomplete": ok, "Completed->Scheduled": ok, "Incomplete->Completed": ok, "Completed->Incomplete": ok}
+  check: flow
+  params:
+    name: task_transitions_server
+    moves: [[Scheduled, Completed], [Scheduled, Incomplete], [Completed, Scheduled], [Incomplete, Completed], [Completed, Incomplete]]
+  merge: review
+  notes: "Re-opening a finished task is not possible in the UI but is accepted by the server."
+  stories: [US-TASK-03]

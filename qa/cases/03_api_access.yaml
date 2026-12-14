@@ -1,0 +1,496 @@
+suite: API
+description: >
+  Server-side access per role, checked through the REST API with each role's real login.
+  This is what still protects the data if someone skips the web app. Records are the QA
+  dataset (QA-Co-Sales owned by sales, QA-Co-Sales2 owned by sales2, etc.).
+  Outcomes: ok, denied (403), not_found, validation_error, error_<http code>.
+  Cases tagged area=security describe today's gaps; merge=change means the merge plan
+  (Phase 0) fixes them and after_expected holds the fixed behaviour.
+
+cases:
+# ----------------------------------------------------------- list visibility
+- id: API-LIST-001
+  title: Company list - every role sees every company
+  area: role-access
+  feature: Companies
+  type: api
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions:
+    - "QA-Co-Sales assigned to qa.sales, QA-Co-Sales2 assigned to qa.sales2"
+  steps:
+    - "GET /api/resource/CRM Company?filters=company_name like QA-%"
+  expected: {all: {mine_sales: true, sales2: true}}
+  check: api_list_scope
+  params: {doctype: CRM Company, title_field: company_name, records: {mine_sales: "{company:sales}", sales2: "{company:sales2}"}}
+  merge: keep
+  notes: "No row filter exists for CRM Company (hooks.py lines 110-111 commented out). The UI offers Sales an 'Assigned to Me / All' toggle, so 'all' is by design."
+  stories: [US-COMP-01]
+
+- id: API-LIST-002
+  title: Contact list - every role sees every contact
+  area: role-access
+  feature: Contacts
+  type: api
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["QA contacts for sales and sales2 exist"]
+  steps: ["GET /api/resource/CRM Contacts filtered to QA-"]
+  expected: {all: {mine_sales: true, sales2: true}}
+  check: api_list_scope
+  params: {doctype: CRM Contacts, title_field: first_name, records: {mine_sales: "{contact:sales}", sales2: "{contact:sales2}"}}
+  merge: keep
+  stories: [US-CONT-01]
+
+- id: API-LIST-003
+  title: Project (BOQ) list - Sales sees only own; Admin and Estimations see all
+  area: role-access
+  feature: Projects (BOQ)
+  type: api
+  priority: P1
+  roles: [admin, sales, sales2, est_user, est_lead]
+  preconditions: ["QA-BOQ-Sales (sales) and QA-BOQ-Sales2 (sales2) exist"]
+  steps: ["GET /api/resource/CRM BOQ filtered to QA-"]
+  expected:
+    admin: {sales: true, sales2: true}
+    sales: {sales: true, sales2: false}
+    sales2: {sales: false, sales2: true}
+    est_user: {sales: true, sales2: true}
+    est_lead: {sales: true, sales2: true}
+  check: api_list_scope
+  params: {doctype: CRM BOQ, title_field: boq_name, records: {sales: "{boq:sales}", sales2: "{boq:sales2}"}}
+  merge: keep
+  notes: "Estimations see all only because their profiles carry System Manager. Phase 0 removes it and adds a CRM 'see everything' role - this case proves the replacement works."
+  stories: [US-BOQ-01, US-EST-01]
+
+- id: API-LIST-004
+  title: Task list - Sales and Estimations see only their own tasks; Admin sees all
+  area: role-access
+  feature: Tasks
+  type: api
+  priority: P1
+  roles: [admin, sales, sales2, est_user, est_lead]
+  preconditions: ["QA tasks assigned to sales, sales2, est_user, est_lead"]
+  steps: ["GET /api/resource/CRM Task filtered to title QA-"]
+  expected:
+    admin: {sales: true, sales2: true, est_user: true, est_lead: true}
+    sales: {sales: true, sales2: false, est_user: false, est_lead: false}
+    sales2: {sales: false, sales2: true, est_user: false, est_lead: false}
+    est_user: {sales: false, sales2: false, est_user: true, est_lead: false}
+    est_lead: {sales: false, sales2: false, est_user: false, est_lead: true}
+  check: api_list_scope
+  params: {doctype: CRM Task, title_field: title, records: {sales: QA-Task-Sales, sales2: QA-Task-Sales2, est_user: QA-Task-EstUser, est_lead: QA-Task-EstLead}}
+  merge: keep
+  stories: [US-TASK-01, US-EST-04]
+
+- id: API-LIST-005
+  title: Project estimations (BOQ/BCS rows) are visible to every role
+  area: role-access
+  feature: Estimations
+  type: api
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["QA-BOQ-Sales has a QA-Package BOQ row"]
+  steps: ["GET /api/resource/CRM Project Estimation filtered to QA-"]
+  expected: {all: {boq_row: true}}
+  check: api_list_scope
+  params: {doctype: CRM Project Estimation, title_field: title, records: {boq_row: "QA-BOQ-Sales - QA-Package BOQ"}}
+  merge: keep
+  stories: [US-EST-02]
+
+- id: API-LIST-006
+  title: Package master list is readable by every CRM role
+  area: role-access
+  feature: Packages
+  type: api
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["QA-Package exists"]
+  steps: ["GET /api/resource/CRM BOQ Package filtered to QA-"]
+  expected: {all: {pkg: true}}
+  check: api_list_scope
+  params: {doctype: CRM BOQ Package, title_field: package_name, records: {pkg: "{package}"}}
+  merge: keep
+  notes: >
+    The package doctype grants access to roles NAMED like the profiles ("Nirmaan Sales User Profile" role).
+    These roles exist on the site and are held by the users, so Sales can read. Phase 0 renames roles:
+    this permission row must be renamed too or Sales loses the Packages list in New Project.
+  stories: [US-BOQ-03, US-TEAM-04]
+
+- id: API-LIST-007
+  title: People list (CRM team) is readable by every CRM role
+  area: role-access
+  feature: My Team
+  type: api
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["QA users seeded"]
+  steps: ["GET /api/resource/<people table> filtered to the QA admin"]
+  expected: {all: {qa_admin: true}}
+  check: flow
+  params: {name: people_visible}
+  merge: keep
+  notes: "Assignee pickers need every role to list people. After Phase 1 the table is Nirmaan Users."
+  stories: [US-TEAM-01]
+
+# ------------------------------------------------------- single-record access
+- id: API-REC-001
+  title: Sales can open another salesperson's project by its name
+  area: security
+  feature: Projects (BOQ)
+  type: api
+  priority: P2
+  roles: [sales]
+  preconditions: ["QA-BOQ-Sales2 belongs to sales2"]
+  steps: ["As sales: GET /api/resource/CRM BOQ/QA-BOQ-Sales2"]
+  expected: {sales: ok}
+  check: api_get
+  params: {doctype: CRM BOQ, name: "{boq:sales2}"}
+  merge: review
+  notes: "The BOQ row filter only applies to lists; there is no has_permission hook. Not fixed by the plan - decide if it should be."
+  stories: [US-BOQ-01]
+
+- id: API-REC-002
+  title: Sales can edit another salesperson's task by its id
+  area: security
+  feature: Tasks
+  type: api
+  priority: P2
+  roles: [sales]
+  preconditions: ["QA-Task-Sales2 belongs to sales2"]
+  steps: ["As sales: PUT /api/resource/CRM Task/<id> {remarks: QA probe}", "Admin restores the old value"]
+  expected: {sales: ok}
+  check: api_update
+  params: {doctype: CRM Task, name: "{task:sales2}", values: {remarks: QA probe}}
+  merge: review
+  stories: [US-TASK-03]
+
+- id: API-REC-003
+  title: Any role can reassign another salesperson's company
+  area: security
+  feature: Companies
+  type: api
+  priority: P2
+  roles: [sales, est_user]
+  preconditions: ["QA-Co-Sales2 belongs to sales2"]
+  steps: ["PUT /api/resource/CRM Company/QA-Co-Sales2 {company_nick: QA-probe}", "Admin restores"]
+  expected: {all: ok}
+  check: api_update
+  params: {doctype: CRM Company, name: "{company:sales2}", values: {company_nick: QA-probe}}
+  merge: keep
+  stories: [US-COMP-04]
+
+# ------------------------------------------------------------- whitelisted APIs
+- id: API-CALL-001
+  title: Global search returns results only for CRM roles, grouped by doctype
+  area: feature
+  feature: Global search
+  type: api
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["QA dataset exists"]
+  steps: ["Call global_search(search_term='QA-Co-Sales', user_role=<own profile>)", "Projects match on name/type/city/status only, not company"]
+  expected:
+    admin: {outcome: ok, doctypes: [CRM Company]}
+    sales: {outcome: ok, doctypes: [CRM Company]}
+    est_user: {outcome: ok, doctypes: "*"}
+    est_lead: {outcome: ok, doctypes: "*"}
+  check: api_call
+  params: {method: global_search, args: {search_term: QA-Co-Sales, user_role: "{profile:self}"}, observe: {doctypes: doctypes}}
+  merge: keep
+  stories: [US-SRCH-01]
+
+- id: API-CALL-002
+  title: Global search for Sales returns only Sales' own companies
+  area: role-access
+  feature: Global search
+  type: api
+  priority: P1
+  roles: [sales, sales2]
+  preconditions: ["QA-Co-Sales (sales), QA-Co-Sales2 (sales2)"]
+  steps: ["Call global_search(search_term='QA-Co', user_role=<Sales profile>)", "Read the returned record names"]
+  expected:
+    sales: {outcome: ok, names: {contains: [QA-Co-Sales], excludes: [QA-Co-Sales2]}}
+    sales2: {outcome: ok, names: {contains: [QA-Co-Sales2], excludes: [QA-Co-Sales]}}
+  check: api_call
+  params: {method: global_search, args: {search_term: QA-Co, user_role: "{profile:self}"}, observe: {names: qa_names}}
+  merge: keep
+  stories: [US-SRCH-01]
+
+- id: API-CALL-003
+  title: Create CRM user API is Admin only
+  area: role-access
+  feature: My Team
+  type: api
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["qa.tmp-<role>@nirmaan.test does not exist"]
+  steps: ["Call create_crm_user(email, first_name, last_name, role_profile_name=<Sales profile>, mobile_no)", "Delete the created user"]
+  expected:
+    admin: {outcome: ok, people_row: true, people_role: "{profile:sales}"}
+    sales: {outcome: denied}
+    est_user: {outcome: denied}
+    est_lead: {outcome: denied}
+  check: flow
+  params: {name: create_user_via_api}
+  merge: keep
+  notes: "Plan decision 11: only the Admin profile adds CRM members. After the merge the people row lives in Nirmaan Users."
+  stories: [US-TEAM-03]
+
+- id: API-CALL-004
+  title: Update team member API - Admin and (today) Estimations may call it, Sales may not
+  area: security
+  feature: My Team
+  type: api
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["qa.sales2 exists with the Sales profile"]
+  steps: ["Call update_crm_member_profile for qa.sales2 with unchanged values"]
+  expected: {admin: ok, sales: denied, est_user: ok, est_lead: ok}
+  after_expected: {admin: ok, sales: denied, est_user: denied, est_lead: denied}
+  check: api_call
+  params:
+    method: update_member
+    args: {user_id: "{email:sales2}", first_name: QA, last_name: SalesTwo, mobile_no: "", role_profile_name: "{profile:sales}"}
+  merge: change
+  phase: 0
+  notes: "Estimations profiles include System Manager, which this API accepts, so an estimator can promote anyone (even themselves) to Admin. Phase 0 removes System Manager."
+  stories: [US-TEAM-05]
+
+- id: API-CALL-005
+  title: Sales cohort report - Admin and Sales only; Sales is forced to own data
+  area: role-access
+  feature: Reports
+  type: api
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["QA-BOQ-Sales2 (sales2) created this month"]
+  steps: ["Call get_sales_cohort_report(cohort_months=[this month], assigned_sales=[qa.sales2])", "Check whether QA-BOQ-Sales2 is in the result"]
+  expected:
+    admin: {outcome: ok, sees_sales2: true}
+    sales: {outcome: ok, sees_sales2: false}
+    est_user: {outcome: denied}
+    est_lead: {outcome: denied}
+  check: api_call
+  params: {method: sales_cohort, args: {cohort_months: ["{month}"], assigned_sales: ["{email:sales2}"]}, observe: {sees_sales2: has_other_sales}}
+  merge: keep
+  stories: [US-REP-01]
+
+- id: API-CALL-006
+  title: Flow report - Admin and Sales only; Sales is forced to own data
+  area: role-access
+  feature: Reports
+  type: api
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["QA-BOQ-Sales2 created this month"]
+  steps: ["Call get_flow_report(window_months=[this month], assigned_sales=[qa.sales2])"]
+  expected:
+    admin: {outcome: ok, sees_sales2: true}
+    sales: {outcome: ok, sees_sales2: false}
+    est_user: {outcome: denied}
+    est_lead: {outcome: denied}
+  check: api_call
+  params: {method: flow_report, args: {window_months: ["{month}"], assigned_sales: ["{email:sales2}"]}, observe: {sees_sales2: has_other_sales}}
+  merge: keep
+  stories: [US-REP-02]
+
+- id: API-CALL-007
+  title: Sales task feed returns tasks to every role (row filter applies)
+  area: feature
+  feature: Home
+  type: api
+  priority: P2
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["QA tasks exist"]
+  steps: ["Call get_sales_tasks(task_profiles='Sales')"]
+  expected: {all: {outcome: ok, keys: [boq_data, filter_options, salesperson_map, tasks]}}
+  check: api_call
+  params: {method: sales_tasks, args: {task_profiles: Sales}, observe: {keys: keys}}
+  merge: keep
+  stories: [US-HOME-02]
+
+- id: API-CALL-008
+  title: Sales performance metrics answer for every role
+  area: feature
+  feature: Home
+  type: api
+  priority: P3
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: []
+  steps: ["Call get_sales_performance_metrics()"]
+  expected: {all: {outcome: ok, type: list}}
+  check: api_call
+  params: {method: sales_performance, observe: {type: type}}
+  merge: keep
+  stories: [US-HOME-02]
+
+- id: API-CALL-009
+  title: Company exception report answers for every role
+  area: feature
+  feature: Home
+  type: api
+  priority: P3
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: []
+  steps: ["Call get_company_exception_report()"]
+  expected: {all: {outcome: ok, type: list}}
+  check: api_call
+  params: {method: exception_report, observe: {type: type}}
+  merge: keep
+  stories: [US-HOME-02]
+
+- id: API-CALL-010
+  title: Company table feed (with meetings and BOQs) answers for Admin and Sales
+  area: feature
+  feature: Companies
+  type: api
+  priority: P2
+  roles: [admin, sales]
+  preconditions: []
+  steps: ["Call get_modified_crm_companies()"]
+  expected: {all: {outcome: ok, type: list}}
+  check: api_call
+  params: {method: modified_companies, observe: {type: type}}
+  merge: keep
+  stories: [US-COMP-01]
+
+# ------------------------------------------------------------------ security
+- id: SEC-ROLE-001
+  title: Sales can change their own CRM role field (privilege escalation)
+  area: security
+  feature: My Team
+  type: api
+  priority: P1
+  roles: [sales]
+  preconditions: ["qa.sales has the Sales profile"]
+  steps: ["As sales: PUT /api/resource/<people table>/qa.sales {<role field>: <Admin profile>}", "Admin restores"]
+  expected: {sales: ok}
+  after_expected: {sales: denied}
+  check: flow
+  params: {name: edit_people_role, target: self}
+  merge: change
+  phase: 0
+  notes: "The task row filter and both reports trust this field. Plan Phase 0: role field read-only, changed only via an admin-only function."
+  stories: [US-TEAM-05]
+
+- id: SEC-ROLE-002
+  title: Sales can change another person's CRM role field
+  area: security
+  feature: My Team
+  type: api
+  priority: P1
+  roles: [sales]
+  preconditions: ["qa.sales2 exists"]
+  steps: ["As sales: PUT people row of qa.sales2 with the Admin profile", "Admin restores"]
+  expected: {sales: ok}
+  after_expected: {sales: denied}
+  check: flow
+  params: {name: edit_people_role, target: sales2}
+  merge: change
+  phase: 0
+  stories: [US-TEAM-05]
+
+- id: SEC-ROLE-003
+  title: A Sales login whose CRM role field is empty sees every task (row filter fails open)
+  area: security
+  feature: Tasks
+  type: api
+  priority: P1
+  roles: [blankrole]
+  preconditions: ["qa.blankrole has the Sales login profile but an EMPTY CRM role field"]
+  steps: ["As blankrole: GET /api/resource/CRM Task filtered to QA-"]
+  expected: {blankrole: {sales: true, est_user: true}}
+  after_expected: {blankrole: {anyof: [denied, {sales: false, est_user: false}]}}
+  check: api_list_scope
+  params: {doctype: CRM Task, title_field: title, records: {sales: QA-Task-Sales, est_user: QA-Task-EstUser}}
+  merge: change
+  phase: 1
+  notes: "After Phase 1 a person without crm_profile must not reach CRM data at all. after_expected only requires that the request does not return the rows; tighten to 'denied' once the merged behaviour is known."
+  stories: [US-AUTH-03]
+
+- id: SEC-ROLE-004
+  title: Sales can delete another person's CRM people row
+  area: security
+  feature: My Team
+  type: api
+  priority: P1
+  roles: [sales]
+  preconditions: ["A throw-away people row qa.tmp-del@nirmaan.test made by admin"]
+  steps: ["As sales: DELETE /api/resource/<people table>/qa.tmp-del@nirmaan.test"]
+  expected: {sales: ok}
+  after_expected: {sales: denied}
+  check: api_delete_other
+  params: {doctype: "{people_table}", doc: {first_name: QA-Tmp, email: qa.tmp-del@nirmaan.test}}
+  merge: change
+  phase: 1
+  notes: "In the old CRM this also tries to delete the Frappe login. Plan Phase 0 stops that; Phase 1 removes CRM Users."
+  stories: [US-TEAM-05]
+
+- id: SEC-SEARCH-001
+  title: Global search trusts the role sent by the browser
+  area: security
+  feature: Global search
+  type: api
+  priority: P1
+  roles: [sales]
+  preconditions: ["QA-Co-Sales2 belongs to sales2"]
+  steps: ["As sales: call global_search(search_term='QA-Co', user_role=<Admin profile>)"]
+  expected: {sales: {outcome: ok, names: {contains: [QA-Co-Sales2]}}}
+  after_expected: {sales: {outcome: ok, names: {excludes: [QA-Co-Sales2]}}}
+  check: api_call
+  params: {method: global_search, args: {search_term: QA-Co, user_role: "{profile:admin}"}, observe: {names: qa_names}}
+  merge: change
+  phase: 0
+  notes: "Plan Phase 0: take the role from the server, not from the browser."
+  stories: [US-SRCH-01]
+
+- id: SEC-SYS-001
+  title: Estimations users hold System Manager (can read system tables)
+  area: security
+  feature: Roles
+  type: api
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: []
+  steps: ["GET /api/resource/Role?limit=1"]
+  expected: {admin: ok, sales: denied, est_user: ok, est_lead: ok}
+  after_expected: {admin: "*", sales: denied, est_user: denied, est_lead: denied}
+  check: flow
+  params: {name: can_list, doctype: Role}
+  merge: change
+  phase: 0
+  notes: "Plan decision 1-2: System Manager removed from all CRM profiles."
+  stories: [US-AUTH-03]
+
+- id: SEC-DESK-001
+  title: User type per role (Sales are website users, others system users)
+  area: security
+  feature: Roles
+  type: api
+  priority: P3
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: []
+  steps: ["As Administrator: read User.user_type of the role's QA login"]
+  expected: {admin: System User, sales: Website User, est_user: System User, est_lead: System User}
+  check: flow
+  params: {name: user_type}
+  merge: review
+  notes: "Changes when System Manager is removed in Phase 0 and when Stack profiles are added. Review the after value; nothing in the CRM screens needs desk access."
+  stories: [US-AUTH-03]
+
+- id: SEC-ROLE-005
+  title: A login with no CRM roles at all is refused CRM data
+  area: security
+  feature: Roles
+  type: api
+  priority: P1
+  roles: [norole]
+  preconditions: ["qa.norole has no role profile"]
+  steps: ["As norole: GET CRM Task, CRM BOQ and CRM Company lists"]
+  expected: {norole: {task: denied, boq: denied, company: denied}}
+  check: flow
+  params: {name: norole_lists}
+  merge: keep
+  notes: "After Phase 1 this is a Stack-only person: they must still be refused CRM data (plan: Stack-only users see no CRM data)."
+  stories: [US-AUTH-03]
