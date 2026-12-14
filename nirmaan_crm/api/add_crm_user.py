@@ -3,6 +3,7 @@
 import frappe
 from frappe.utils import random_string
 
+from nirmaan_crm.people import crm_member_for, set_crm_role
 from nirmaan_crm.roles import is_admin
 
 # This decorator is crucial. It exposes the function as a public API endpoint.
@@ -23,22 +24,33 @@ def create_crm_user(email, first_name, last_name, role_profile_name,mobile_no):
 
     try:
         # 3. CREATE THE USER DOCUMENT: Create a new User doc in memory.
+        # The CRM role is set through set_crm_role (people.py), which also decides whether the login's
+        # role profile is written (yes on the CRM's own site; no on Stack's site, where it is the Stack profile).
         new_user = frappe.get_doc({
             "doctype": "User",
             "email": email,
             "first_name": first_name,
             "last_name": last_name,
             "mobile_no": mobile_no,
-            "role_profile_name": role_profile_name,
             "send_welcome_email": True,
             # Frappe will generate and send a password reset link in the welcome email.
         })
 
-        # 4. SAVE THE DOCUMENT: Use insert() with ignore_permissions=True.
-        # This is necessary because the 'Nirmaan Admin User' might not have
-        # direct permission on the User doctype, but this whitelisted function acts
-        # as a secure, trusted gateway.
-        new_user.insert(ignore_permissions=True)
+        # 4. The CRM people record is created here, with the role, BEFORE the login, so the role service
+        # gives the CRM roles as the login is created. (It used to be created afterwards by the User
+        # after_insert hook, copying the login's profile; that hook now finds the record and skips.)
+        crm_member = crm_member_for(email.strip().lower(), create=True)
+        crm_member.update({
+            "first_name": first_name,
+            "last_name": last_name,
+            "email": email.strip().lower(),
+            "mobile_no": mobile_no,
+        })
+
+        # 5. SAVE both, CRM record first. ignore_permissions: the Admin might not have direct permission
+        # on the User doctype, but this whitelisted function acts as a secure, trusted gateway.
+        # If the login cannot be created, the request fails and the CRM record is rolled back with it.
+        set_crm_role(new_user, role_profile_name, crm_member)
 
         return {
             "status": "success",
