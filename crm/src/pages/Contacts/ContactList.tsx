@@ -128,7 +128,7 @@ export const ContactList = ({ onContactSelect, activeContactId }: ContactListPro
             </div>
             <div className="mb-4">
                 {/* <div className="flex items-center justify-between mb-2"> */}
-                    {role === "Nirmaan Sales User Profile" && <span className="text-xs font-light">List Contacts:</span>}
+                    {role === "CRM Sales User Profile" && <span className="text-xs font-light">List Contacts:</span>}
                     <AssignmentFilterControls onFilterChange={setAssignmentFilters} filterType="contact" />
                 {/* </div> */}
             </div>

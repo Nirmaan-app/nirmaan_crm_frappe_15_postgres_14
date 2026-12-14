@@ -35,9 +35,9 @@ export const ProjectEstimationsTable = ({
     const { getUserFullNameByEmail } = useUserRoleLists();
 
     const isEstimationsLead =
-        role === "Nirmaan Estimations Lead Profile" || role === "Nirmaan Admin User Profile";
+        role === "CRM Estimations Lead Profile" || role === "Nirmaan Admin User Profile";
     const isEstimationsTeam =
-        role === "Nirmaan Estimations User Profile" ||
+        role === "CRM Estimations User Profile" ||
         role === "Nirmaan Estimates User Profile" ||
         isEstimationsLead;
 

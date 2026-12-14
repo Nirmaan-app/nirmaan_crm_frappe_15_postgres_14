@@ -66,9 +66,9 @@ export const OverviewTab = ({ member, tasks, contacts, boqs }: { member: Member;
 
     const [validationErrors, setValidationErrors] = useState<{ [key: string]: string }>({});
     const roleProfileOptions = useMemo(() => [
-        { label: "Nirmaan Sales User Profile", value: "Nirmaan Sales User Profile" },
-        { label: "Nirmaan Estimations User Profile", value: "Nirmaan Estimations User Profile" },
-        { label: "Nirmaan Estimations Lead Profile", value: "Nirmaan Estimations Lead Profile" },
+        { label: "CRM Sales User Profile", value: "CRM Sales User Profile" },
+        { label: "CRM Estimations User Profile", value: "CRM Estimations User Profile" },
+        { label: "CRM Estimations Lead Profile", value: "CRM Estimations Lead Profile" },
         { label: "Nirmaan Admin User Profile", value: "Nirmaan Admin User Profile" },
     ], []);
 
@@ -155,15 +155,15 @@ export const OverviewTab = ({ member, tasks, contacts, boqs }: { member: Member;
         };
 
         switch (memberRole) {
-            case 'Nirmaan Estimations Lead Profile':
-            case 'Nirmaan Estimations User Profile':
+            case 'CRM Estimations Lead Profile':
+            case 'CRM Estimations User Profile':
                 return [
                     allPossibleCards.boqReceived,
                     allPossibleCards.boqSent,
                     allPossibleCards.pendingBoq,
                     allPossibleCards.hotDeals,
                 ];
-            case 'Nirmaan Sales User Profile':
+            case 'CRM Sales User Profile':
                 return Object.values(allPossibleCards);
             default:
                 return []; // Admins and others see no stat cards
@@ -451,15 +451,15 @@ export const OverviewTab = ({ member, tasks, contacts, boqs }: { member: Member;
 //         };
         
 //         switch (memberRole) {
-//             case 'Nirmaan Estimations Lead Profile':
-//             case 'Nirmaan Estimations User Profile':
+//             case 'CRM Estimations Lead Profile':
+//             case 'CRM Estimations User Profile':
 //                 return [
 //                     allPossibleCards.boqReceived,
 //                     allPossibleCards.boqSent,
 //                     allPossibleCards.pendingBoq,
 //                     allPossibleCards.hotDeals,
 //                 ];
-//             case 'Nirmaan Sales User Profile':
+//             case 'CRM Sales User Profile':
 //                 return Object.values(allPossibleCards);
 //             default:
 //                 return []; // Admins and others see no stat cards

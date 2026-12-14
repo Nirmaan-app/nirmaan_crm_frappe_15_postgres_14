@@ -38,7 +38,7 @@ export const EditProjectEstimationForm = ({ estimationData, onSuccess }: EditPro
     const { updateDoc } = useFrappeUpdateDoc();
     const { estimationUserOptions } = useUserRoleLists();
 
-    const isEstimationsLead = role === "Nirmaan Estimations Lead Profile" || role === "Nirmaan Estimations User Profile" || role === "Nirmaan Admin User Profile";
+    const isEstimationsLead = role === "CRM Estimations Lead Profile" || role === "CRM Estimations User Profile" || role === "Nirmaan Admin User Profile";
 
     const [editingEst, setEditingEst] = useState<CRMProjectEstimation>(estimationData);
 

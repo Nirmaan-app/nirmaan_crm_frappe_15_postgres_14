@@ -342,7 +342,7 @@ class TestAPI(unittest.TestCase):
             email="test@test.com",
             first_name="Test",
             last_name="User",
-            role_profile_name="Nirmaan Sales User Profile",
+            role_profile_name="CRM Sales User Profile",
             mobile_no="1234567890"
         )
         self.assertEqual(result["message"], "success")

@@ -24,14 +24,14 @@ export const useUserRoles = () => {
         // Example mock: Uncomment the roles you want to test with.
         const mockRoles = [
             'System Manager',
-            'Nirmaan Sales User',
-            // 'Nirmaan Estimations User',
+            'CRM Sales User',
+            // 'CRM Estimations User',
             // 'Nirmaan Admin User',
         ];
         return {
             roles: mockRoles,
-            isSalesUser: mockRoles.includes('Nirmaan Sales User'),
-            isEstimationsUser: mockRoles.includes('Nirmaan Estimations User'),
+            isSalesUser: mockRoles.includes('CRM Sales User'),
+            isEstimationsUser: mockRoles.includes('CRM Estimations User'),
             isAdminUser: mockRoles.includes('Nirmaan Admin User'),
             isSystemManager: mockRoles.includes('System Manager'),
         };
@@ -39,8 +39,8 @@ export const useUserRoles = () => {
 
     return {
         roles,
-        isSalesUser: roles.includes('Nirmaan Sales User'),
-        isEstimationsUser: roles.includes('Nirmaan Estimations User'),
+        isSalesUser: roles.includes('CRM Sales User'),
+        isEstimationsUser: roles.includes('CRM Estimations User'),
         isAdminUser: roles.includes('Nirmaan Admin User'),
         isSystemManager: roles.includes('System Manager'),
     };

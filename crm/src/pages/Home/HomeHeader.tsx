@@ -124,9 +124,9 @@ export const HomeHeader = () => {
     const role = localStorage.getItem('role'); // From your code
 
     const isAdmin = role === 'Nirmaan Admin User Profile';
-    const isSalesUser = role === 'Nirmaan Sales User Profile';
+    const isSalesUser = role === 'CRM Sales User Profile';
     const isEstimationsUser =
-        role === 'Nirmaan Estimations User Profile' || role === 'Nirmaan Estimates User Profile' || role === 'Nirmaan Estimations Lead Profile' || role === 'Nirmaan Estimations lead Profile'
+        role === 'CRM Estimations User Profile' || role === 'Nirmaan Estimates User Profile' || role === 'CRM Estimations Lead Profile' || role === 'CRM Estimations lead Profile'
 
     const canViewSalesReview = isAdmin || isSalesUser;
     const canViewEstimationsReview = isAdmin || isEstimationsUser;

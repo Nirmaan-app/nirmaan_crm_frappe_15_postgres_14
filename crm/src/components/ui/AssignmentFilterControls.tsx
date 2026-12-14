@@ -35,10 +35,10 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
         fields: ["name", "full_name","nirmaan_role_name"],
         filters: {
             "nirmaan_role_name": ["in", [
-                "Nirmaan Sales User Profile",
+                "CRM Sales User Profile",
                 "Nirmaan Admin User Profile",
-                "Nirmaan Estimations User Profile",
-                "Nirmaan Estimations Lead Profile"
+                "CRM Estimations User Profile",
+                "CRM Estimations Lead Profile"
             ]]
         },
         limit: 0,
@@ -46,7 +46,7 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
 
     const { data: estimationUsers, isLoading: estimationLoading } = useFrappeGetDocList<CRMUsers>("CRM Users", {
         fields: ["name", "full_name"],
-        filters: { nirmaan_role_name: ["in", ["Nirmaan Estimations User Profile", "Nirmaan Estimations Lead Profile"]] },
+        filters: { nirmaan_role_name: ["in", ["CRM Estimations User Profile", "CRM Estimations Lead Profile"]] },
         limit: 0,
     }, "estimation-users-list");
 
@@ -87,11 +87,11 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
             return [];
         };
 
-        if (role === 'Nirmaan Sales User Profile') {
+        if (role === 'CRM Sales User Profile') {
             if (filterType === 'company' || filterType === 'contact') {
                 if (activeTab === 'me') newFilters.push(['assigned_sales', '=', user_id]);
             }
-        } else if (role === 'Nirmaan Estimations User Profile' || role === 'Nirmaan Estimations Lead Profile') {
+        } else if (role === 'CRM Estimations User Profile' || role === 'CRM Estimations Lead Profile') {
             // if (filterType === 'boq' && activeTab === 'me') {
             //     newFilters.push(['assigned_estimations', '=', user_id]);
             // }
@@ -119,7 +119,7 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
 
     // --- Role-Based UI Rendering ---
 
-    if (role === 'Nirmaan Sales User Profile') {
+    if (role === 'CRM Sales User Profile') {
         // Show tabs for Company/Contact list, but hide for BOQ and Task lists.
         if (filterType === 'company' || filterType === 'contact') {
             return (
@@ -134,7 +134,7 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
         return null;
     }
 
-    // if (role === 'Nirmaan Estimations User Profile') {
+    // if (role === 'CRM Estimations User Profile') {
     //     // Show tabs ONLY for the BOQ list.
     //     if (filterType === 'boq') {
     //         return (
@@ -149,7 +149,7 @@ export const AssignmentFilterControls = ({ onFilterChange, filterType }: Assignm
     //     return null;
     // }
 
-    if (role === 'Nirmaan Estimations User Profile' || role === 'Nirmaan Estimations Lead Profile') {
+    if (role === 'CRM Estimations User Profile' || role === 'CRM Estimations Lead Profile') {
         // Show tabs ONLY for the BOQ list.
         if (filterType === 'boq') {
             return (

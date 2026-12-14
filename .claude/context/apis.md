@@ -36,7 +36,7 @@ def create_crm_user(email, first_name, last_name, role_profile_name, mobile_no):
 | email | str | Yes | User email (unique) |
 | first_name | str | Yes | |
 | last_name | str | Yes | |
-| role_profile_name | str | Yes | "Nirmaan Sales User Profile", etc. |
+| role_profile_name | str | Yes | "CRM Sales User Profile", etc. |
 | mobile_no | str | No | Phone number |
 
 ### Authorization
@@ -296,7 +296,7 @@ const { call } = useFrappePostCall('nirmaan_crm.api.global_search.global_search'
 
 const results = await call({
   search_term: 'acme',
-  user_role: 'Nirmaan Sales User Profile'
+  user_role: 'CRM Sales User Profile'
 });
 ```
 

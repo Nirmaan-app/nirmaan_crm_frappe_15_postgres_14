@@ -495,11 +495,11 @@ export const EstimationsReviewTable = () => {
   const role = localStorage.getItem("role");
   const userEmail = localStorage.getItem("userId") || "";
   const isEstimationLead =
-    role === "Nirmaan Estimations lead Profile" ||
-    role === "Nirmaan Estimations Lead Profile" ||
+    role === "CRM Estimations lead Profile" ||
+    role === "CRM Estimations Lead Profile" ||
     role === "Nirmaan Admin User Profile";
   const isEstimationsTeam =
-    role === "Nirmaan Estimations User Profile" ||
+    role === "CRM Estimations User Profile" ||
     role === "Nirmaan Estimates User Profile" ||
     isEstimationLead;
 
@@ -539,7 +539,7 @@ export const EstimationsReviewTable = () => {
     "CRM Users",
     {
       fields: ["name", "full_name", "nirmaan_role_name"],
-      filters: [["nirmaan_role_name", "in", ["Nirmaan Estimations User Profile", "Nirmaan Estimates User Profile", "Nirmaan Estimations lead Profile", "Nirmaan Estimations Lead Profile"]]],
+      filters: [["nirmaan_role_name", "in", ["CRM Estimations User Profile", "Nirmaan Estimates User Profile", "CRM Estimations lead Profile", "CRM Estimations Lead Profile"]]],
       limit: 0,
     },
     "home-estimation-review-users",

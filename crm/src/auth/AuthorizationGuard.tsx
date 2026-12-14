@@ -35,14 +35,14 @@ export const AuthorizationGuard = () => {
 
   // --- The rest of your logic remains the same, but now uses the variables from localStorage ---
 
-  if (role === 'Nirmaan Sales User Profile') {
+  if (role === 'CRM Sales User Profile') {
     const allowedBasePaths = ['/', '/boqs', '/contacts', '/companies', '/tasks', '/calendar', '/reports'];
     if (!isPathAllowed(location.pathname, allowedBasePaths)) {
       return <Navigate to="/" replace />;
     }
   }
  
-  if (role === 'Nirmaan Estimations User Profile' || role === 'Nirmaan Estimations Lead Profile') {
+  if (role === 'CRM Estimations User Profile' || role === 'CRM Estimations Lead Profile') {
     const allowedBasePaths = ['/', '/boqs',"/calendar", "/tasks"];
     if (!isPathAllowed(location.pathname, allowedBasePaths)) {
       return <Navigate to="/" replace />;
@@ -90,7 +90,7 @@ export const AuthorizationGuard = () => {
 //   }
 
 //   // --- CORRECTED LOGIC for restricted Sales Users ---
-//   if (role === 'Nirmaan Sales User Profile') {
+//   if (role === 'CRM Sales User Profile') {
 //     // Define the base paths this user is allowed to access.
 //     const allowedBasePaths = ['/', '/boqs','/contacts','/companies','/tasks'];
     
@@ -100,7 +100,7 @@ export const AuthorizationGuard = () => {
 //       return <Navigate to="/" replace />;
 //     }
 //   }
-//    if (role === 'Nirmaan Estimations User Profile') {
+//    if (role === 'CRM Estimations User Profile') {
 //     // Define the base paths this user is allowed to access.
 //     const allowedBasePaths = ['/', '/boqs'];
     

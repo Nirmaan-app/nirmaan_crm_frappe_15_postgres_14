@@ -23,9 +23,11 @@ import sys
 
 DOCTYPES = ["CRM Company", "CRM Contacts", "CRM BOQ", "CRM Task", "CRM Project Estimation", "CRM Note",
             "CRM BOQ Package", "CRM Company Type"]
-ROLE_MAP = {  # old profile -> logical role; extend with the new names after Phase 0
+ROLE_MAP = {  # profile name -> logical role; old names kept so older snapshots still read
     "Nirmaan Admin User Profile": "admin", "Nirmaan Sales User Profile": "sales",
     "Nirmaan Estimations User Profile": "est_user", "Nirmaan Estimations Lead Profile": "est_lead",
+    "CRM Sales User Profile": "sales", "CRM Estimations User Profile": "est_user",
+    "CRM Estimations Lead Profile": "est_lead",
     "CRM Admin": "admin", "CRM Sales": "sales", "CRM Estimations User": "est_user", "CRM Estimations Lead": "est_lead",
 }
 

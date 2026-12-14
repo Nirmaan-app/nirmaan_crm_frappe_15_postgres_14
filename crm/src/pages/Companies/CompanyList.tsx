@@ -136,7 +136,7 @@ export const CompanyList = ({ onCompanySelect, activeCompanyId }: CompanyListPro
             
             <div className="mb-4">
                 {/* <div className="flex items-center justify-between mb-2"> */}
-                    {role === "Nirmaan Sales User Profile" && <span className="text-xs font-light">List Companies:</span>}
+                    {role === "CRM Sales User Profile" && <span className="text-xs font-light">List Companies:</span>}
                     <AssignmentFilterControls onFilterChange={setAssignmentFilters} filterType="company" />
                 {/* </div> */}
             </div>

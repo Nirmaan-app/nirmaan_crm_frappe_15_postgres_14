@@ -385,8 +385,8 @@ def script(args: list[str]) -> None:
 
 USERS_PY = '''
 import json, sys, frappe
-profiles = sys.argv[1:] or ["Nirmaan Admin User Profile", "Nirmaan Sales User Profile",
-                            "Nirmaan Estimations User Profile", "Nirmaan Estimations Lead Profile"]
+profiles = sys.argv[1:] or ["Nirmaan Admin User Profile", "CRM Sales User Profile",
+                            "CRM Estimations User Profile", "CRM Estimations Lead Profile"]
 for profile in profiles:
     rows = []
     for u in frappe.get_all("CRM Users", filters={"nirmaan_role_name": profile}, pluck="name"):

@@ -189,9 +189,9 @@ export const NewBoqForm = ({ onSuccess }: NewBoqFormProps) => {
   const { companyId: companyIdFromContext, contactId: contactIdFromContext } = newBoq.context;
   const isAdminOrEstimationsLead =
     normalizedRole === "nirmaan admin user profile" ||
-    normalizedRole === "nirmaan estimations lead profile";
+    normalizedRole === "crm estimations lead profile";
   const isEstimationsUser =
-    normalizedRole === "nirmaan estimations user profile";
+    normalizedRole === "crm estimations user profile";
   const canManageAssignments = isAdminOrEstimationsLead || isEstimationsUser;
 
   const form = useForm<BoqFormValues>({
@@ -741,7 +741,7 @@ export const NewBoqForm = ({ onSuccess }: NewBoqFormProps) => {
 //     <Form {...form}>
 //       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
 //         <FormField name="boq_name" control={form.control} render={({ field }) => ( <FormItem><FormLabel>BOQ Name<sup>*</sup></FormLabel><FormControl><Input placeholder="e.g. Zepto P1" {...field} /></FormControl><FormMessage /></FormItem> )} />
-//                  {(role==="Nirmaan Admin User Profile"||role==="Nirmaan Estimations User Profile") &&(
+//                  {(role==="Nirmaan Admin User Profile"||role==="CRM Estimations User Profile") &&(
 //                  <FormField
 //                             control={form.control}
 //                             name="assigned_sales"

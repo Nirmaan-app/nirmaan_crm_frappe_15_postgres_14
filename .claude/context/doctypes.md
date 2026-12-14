@@ -164,7 +164,7 @@ Value > 0 is required when:
 
 ### Permissions
 
-System Manager, Nirmaan Admin User, Nirmaan Estimations User, Nirmaan Sales User (all full CRUD).
+System Manager, Nirmaan Admin User, CRM Estimations User, CRM Sales User (all full CRUD).
 
 ---
 

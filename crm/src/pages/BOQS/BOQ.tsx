@@ -166,7 +166,7 @@ const BoqTaskDetails = ({ allTasks, boqId, companyId, contactId }: { allTasks: C
         );
     }
 
-    if (role === 'Nirmaan Sales User Profile') {
+    if (role === 'CRM Sales User Profile') {
         return <TaskListSection title="Sales Tasks" tasks={salesTasks} boqId={boqId} companyId={companyId} contactId={contactId} taskProfile="Sales" />;
     }
 
@@ -183,8 +183,8 @@ const ProjectOverviewCard = ({ boq, contact, company, estimations }: { boq: CRMB
     const getBoqStatusClass = useStatusStyles("boq");
     const { getUserFullNameByEmail } = useUserRoleLists();
     const role = localStorage.getItem('role');
-    const isSalesProfile = role === 'Nirmaan Sales User Profile';
-    const canManageStatus = role === 'Nirmaan Sales User Profile' || role === 'Nirmaan Admin User Profile' || role === 'Nirmaan Estimations Lead Profile';
+    const isSalesProfile = role === 'CRM Sales User Profile';
+    const canManageStatus = role === 'CRM Sales User Profile' || role === 'Nirmaan Admin User Profile' || role === 'CRM Estimations Lead Profile';
 
     const [financialOpen, setFinancialOpen] = useState(false);
 
@@ -1008,14 +1008,14 @@ export const BOQ = () => {
     const { data: remarksList, isLoading: remarksLoading } = useFrappeGetDocList<CRMNote>("CRM Note", { filters: { reference_doctype: "CRM BOQ", reference_docname: id }, fields: ["name", "title", "content", "creation"], orderBy: { field: "creation", order: "desc" }, limit: 0, }, `all-notes-filterbyBoq-id${id}`);
 
 
-    const canFetchVersionHistory = role != 'Nirmaan Sales User Profile';
+    const canFetchVersionHistory = role != 'CRM Sales User Profile';
 
     const { data: versionsList, isLoading: versionsLoading } = useFrappeGetDocList<DocVersion>("Version", {
         filters: { ref_doctype: "CRM BOQ", docname: id },
         fields: ["name", "owner", "creation", "data"],
         orderBy: { field: "creation", order: "desc" },
         limit: 0,
-        // enabled: role != 'Nirmaan Sales User Profile' //
+        // enabled: role != 'CRM Sales User Profile' //
     }, canFetchVersionHistory ? `all-boqs-filterbyBoq-id${id}` : null, {
         // Avoid recurring retry loops on 403 permission responses.
         shouldRetryOnError: false,
@@ -1076,7 +1076,7 @@ export const BOQ = () => {
             {/* 
             <div className="flex items-center gap-4 mb-4"> 
 
-                {(role != "Nirmaan Estimations User Profile" && role != "Nirmaan Estimations Lead Profile") && (
+                {(role != "CRM Estimations User Profile" && role != "CRM Estimations Lead Profile") && (
                     <Button variant="ghost" size="icon" onClick={handleBackToBoqsList} aria-label="Back to Company List"
                         className="hidden md:inline-flex" // Add these classes
                     >
@@ -1096,7 +1096,7 @@ export const BOQ = () => {
                 estimations={estimationsList}
             />
 
-            {(role != "Nirmaan Estimations User Profile" && role != "Nirmaan Estimations Lead Profile") && (
+            {(role != "CRM Estimations User Profile" && role != "CRM Estimations Lead Profile") && (
                 <BoqDealStatusCard boq={boqData} />
             )}
 
@@ -1114,7 +1114,7 @@ export const BOQ = () => {
                 companyId={boqData.company || ''}
                 contactId={boqData.contact || ''}
             />
-            {role !== "Nirmaan Sales User Profile" && (
+            {role !== "CRM Sales User Profile" && (
                 <BoqSubmissionHistory
                     versions={versionsList || []}
                     estVersions={estVersionsList || []}

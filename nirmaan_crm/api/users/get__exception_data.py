@@ -31,7 +31,7 @@ def get_company_exception_report():
     # --- 2. Get All Active Sales Users (CRM Users) ---
     sales_users = frappe.get_list(
         "CRM Users", 
-        filters={"nirmaan_role_name": "Nirmaan Sales User Profile"},
+        filters={"nirmaan_role_name": "CRM Sales User Profile"},
         fields=["full_name", "email"],
         limit=0
     )

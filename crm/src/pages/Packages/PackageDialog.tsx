@@ -25,7 +25,7 @@ export const PackageDialog = ({ isOpen, onClose, pkg }: PackageDialogProps) => {
     // Fetch ONLY users with the Estimation Lead Profile role
     const { data: leads, isLoading: usersLoading } = useFrappeGetDocList("CRM Users", {
         fields: ["name", "full_name"],
-        filters: [["nirmaan_role_name", "=", "Nirmaan Estimations Lead Profile"]],
+        filters: [["nirmaan_role_name", "=", "CRM Estimations Lead Profile"]],
         limit: 0
     });
 
