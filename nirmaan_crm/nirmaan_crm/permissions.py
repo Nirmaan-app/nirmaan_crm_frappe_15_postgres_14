@@ -2,6 +2,7 @@
 
 import frappe
 from nirmaan_crm.people import get_crm_role
+from nirmaan_crm.roles import sees_all_crm_records
 
 def get_company_permission_query_conditions(user):
     """
@@ -13,8 +14,8 @@ def get_company_permission_query_conditions(user):
     if not user:
         user = frappe.session.user
 
-    # Nirmaan Admin User has unrestricted access
-    if "System Manager" in frappe.get_roles(user):
+    # Admin and Estimations see every record (not hooked up in hooks.py today)
+    if sees_all_crm_records(user):
         return None  # Returning None or an empty string means no conditions are applied
 
     # General condition for Sales Users
@@ -30,8 +31,8 @@ def get_contact_permission_query_conditions(user):
     if not user:
         user = frappe.session.user
 
-    # Nirmaan Admin User has unrestricted access
-    if "System Manager" in frappe.get_roles(user):
+    # Admin and Estimations see every record (not hooked up in hooks.py today)
+    if sees_all_crm_records(user):
         return None  # Returning None or an empty string means no conditions are applied
 
     # General condition for Sales Users
@@ -47,9 +48,8 @@ def get_boq_permission_query_conditions(user):
     if not user:
         user = frappe.session.user
 
-    # Admins and Estimation Users have unrestricted access to BOQs
-    roles = frappe.get_roles(user)
-    if "System Manager" in roles:
+    # Admins and Estimation Users have unrestricted access to BOQs (their CRM roles, not System Manager: B1)
+    if sees_all_crm_records(user):
         return None
 
     # Sales Users are restricted to their own BOQs

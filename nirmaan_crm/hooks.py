@@ -136,32 +136,27 @@ permission_query_conditions = {
 # 	}
 # }
 
-doc_events={
-  "User": {
+# The CRM no longer hooks into logins, CRM Users deletes or User Permissions. On Stack's site these hooks would
+# run for every Stack login: copy each one into the CRM's people table, delete a Stack login when a CRM member is
+# deleted, and fail Stack's project assignment for anyone without a CRM record. People are created and updated
+# by the CRM's own Add / Edit (people.py), and after the merge by Stack's Users screen.
+doc_events = {
+    "User": {
         # Adds the roles of the person's CRM profile after Frappe refills roles from the login's one profile.
         "validate": "nirmaan_crm.role_service.apply_crm_roles",
-        "after_insert": "nirmaan_crm.nirmaan_crm.doctype.crm_users.crm_users.create_user_profile",
-		"on_update": "nirmaan_crm.nirmaan_crm.doctype.crm_users.crm_users.on_user_update",
-  },
-  "CRM Users": {
-        "on_trash": [
-            "nirmaan_crm.integrations.controllers.crm_users.on_trash",
-            # "nirmaan_crm.integrations.controllers.delete_doc_versions.generate_versions",
-        ],
+        # A renamed login keeps its CRM work: the CRM's plain-email person fields move to the new address (B10).
+        "after_rename": "nirmaan_crm.people.on_login_rename",
     },
-    "User Permission": {
-        "after_insert": [
-            "nirmaan_crm.integrations.controllers.user_permission.after_insert",
-            # "nirmaan_crm.integrations.controllers.user_permission.add_crm_user_permissions"
-        ],
-        # "on_trash": "nirmaan_crm.integrations.controllers.user_permission.on_trash"
+    # Stack's people table, on Stack's site only (plan step 2.4): a changed CRM Role reaches the login's roles.
+    "Nirmaan Users": {
+        "on_update": "nirmaan_crm.role_service.on_people_update",
     },
     "CRM Task": {
-		"on_update": "nirmaan_crm.integrations.controllers.last_meeting_on.on_meeting_update",
-  },
+        "on_update": "nirmaan_crm.integrations.controllers.last_meeting_on.on_meeting_update",
+    },
     "CRM Project Estimation": {
         "on_update": "nirmaan_crm.integrations.controllers.crm_project_estimation.on_estimation_update",
-    }
+    },
 }
 
 # Scheduled Tasks

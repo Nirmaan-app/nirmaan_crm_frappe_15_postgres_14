@@ -164,7 +164,9 @@ Value > 0 is required when:
 
 ### Permissions
 
-System Manager, Nirmaan Admin User, CRM Estimations User, CRM Sales User (all full CRUD).
+Nirmaan Admin User, CRM Estimations User, CRM Sales User (all full CRUD). System Manager was removed from every CRM
+table on 2026-12-15 (B1); CRM BOQ Package also grants CRM Estimations User and Nirmaan Admin User, which its old grants
+to role names like "CRM Estimations User Profile" (held by nobody) never did.
 
 ---
 

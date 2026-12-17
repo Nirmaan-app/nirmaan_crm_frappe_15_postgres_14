@@ -3,6 +3,7 @@
 import { Input } from "@/components/ui/input"
 import { Link } from "react-router-dom"
 import { UserNav } from "@/components/common/UserNav";
+import { AppSwitchButton } from "@/components/common/AppSwitchButton";
 // import logo from "@/assets/logo-svg.svg"; // Option 1: If logo is imported (e.g., from assets)
 import logo from "@/assets/nirmaan-red.svg"
 
@@ -31,6 +32,7 @@ export const NavBarDesktop = () => {
           {/* Your Input component (commented out) would go here if active */}
         </div>
         <div className="pl-4 flex items-center gap-4"> {/* Adjusted padding */}
+          <AppSwitchButton />
           <UserNav />
         </div>
       </div>

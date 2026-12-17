@@ -13,9 +13,9 @@ ALLOWED_ROLE_PROFILES = {
 
 
 def _require_admin_access():
-    roles = set(frappe.get_roles())
-    # System Manager is still let in here, as today; replacing it is a separate step (plan A9).
-    if "System Manager" in roles or is_admin():
+    # Admin only. System Manager used to be let in too, and the Estimations profiles carried it, so an estimator
+    # could make anyone (themselves included) an Admin (QA case API-CALL-004; B1, 15 Dec 2026).
+    if is_admin():
         return
     frappe.throw(
         "You do not have permission to update team members.",

@@ -540,7 +540,7 @@ export const EstimationsReviewTable = () => {
   const { data: teamUsers, isLoading: usersLoading } = useCrmPeople<CRMUser>(
     {
       fields: ["name", "full_name", ROLE_FIELD],
-      filters: [[ROLE_FIELD, "in", ["CRM Estimations User Profile", "Nirmaan Estimates User Profile", "CRM Estimations lead Profile", "CRM Estimations Lead Profile"]]],
+      filters: [[ROLE_FIELD, "in", ["CRM Estimations User Profile", "CRM Estimations Lead Profile"]]],
       limit: 0,
     },
     "home-estimation-review-users",

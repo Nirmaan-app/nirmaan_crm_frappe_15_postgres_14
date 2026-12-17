@@ -120,8 +120,8 @@ def method_name(required_param, optional_param=None):
 # permissions.py
 def get_doctype_permission_query_conditions(user):
     """Filter DocType records by user permissions."""
-    if "System Manager" in frappe.get_roles(user):
-        return ""  # No filter for admin
+    if sees_all_crm_records(user):  # roles.py: Admin and Estimations. Never check System Manager (B1)
+        return ""  # No filter
 
     # Sales users see own records
     return f"`tabDocType`.assigned_sales = '{user}'"
