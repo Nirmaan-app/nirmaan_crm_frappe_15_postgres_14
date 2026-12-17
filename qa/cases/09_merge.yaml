@@ -1,0 +1,103 @@
+suite: MRG
+description: >
+  CRM-side checks for running the CRM on Stack's site (the "Stack side" tab of the merge plan page,
+  test cases MRG-*). Each records how the CRM behaves today on its own site (expected) and what must change
+  once it shares Stack's site (after_expected). Run them with QA_ENV=before now and QA_ENV=after on the merge
+  rehearsal site. After the merge `norole` stands for a Stack-only person: a login with no CRM access.
+  Stack's own side of these checks is in the Stack repo (test_*_crm_merge.py, test_crm_coexistence.py).
+
+cases:
+- id: MRG-AUTH-003
+  title: A login with no CRM access cannot open the CRM's pages (the /crm door)
+  area: role-access
+  feature: Login + CRM door
+  type: ui
+  priority: P1
+  roles: [norole]
+  preconditions: ["qa.norole exists (seed_users); after the merge it is a Stack-only person"]
+  steps:
+    - "Sign in as a login with no CRM role"
+    - "Open /boqs (the CRM's project list)"
+  expected: {norole: allowed}
+  check: ui_route
+  params: {path: /boqs}
+  merge: change
+  after_expected: {norole: "*"}
+  notes: >
+    On the CRM's own site the door is off (www/crm.py turns it on only when Stack is installed on the same site),
+    and the route guard has no rule for an empty role, so the page opens (it shows no data: SEC-ROLE-005). On
+    Stack's site the door sends a person without CRM access to Stack's screens (/frontend).
+    Review the after-run by hand, then fix after_expected to the observed redirect.
+  stories: [US-AUTH-02, US-AUTH-03]
+
+- id: MRG-AUTH-005
+  title: Signing out of the CRM keeps Stack's saved browser data
+  area: login
+  feature: Logout
+  type: ui
+  priority: P1
+  roles: [sales]
+  preconditions: ["qa.sales exists (seed_users)"]
+  steps:
+    - "1. Sign in through the login form"
+    - "2. Stack's browser keys are saved beside the CRM's (a saved draft, a setting)"
+    - "3. User menu -> Log out"
+  expected:
+    sales:
+      1_sign_in: {role_in_app: "{profile:sales}"}
+      2_stack_keys_saved: {saved: true}
+      3_log_out: {route: /login, crm_role_cleared: true, stack_keys_kept: true}
+  check: flow
+  params: {name: ui_mrg_logout_keeps_stack_storage}
+  merge: change
+  after_expected: {sales: {1_sign_in: {role_in_app: "{profile:sales}"}, 2_stack_keys_saved: {saved: true}, 3_log_out: {route: /frontend/login, crm_role_cleared: true, stack_keys_kept: true}}}
+  notes: >
+    Both apps live on one web address after the merge, so they share the browser's storage. The CRM's sign-out
+    removes only its own keys (crm/src/auth/crmStorage.ts, step 2.7); it used to run localStorage.clear(), which
+    would also wipe Stack's drafts and settings. On Stack's site the sign-out page is Stack's login, so `route`
+    there is reviewed by hand.
+  stories: [US-AUTH-04]
+
+- id: MRG-LIST-003
+  title: My Team lists only people with CRM access
+  area: role-access
+  feature: My Team
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["qa.norole exists (seed_users); after the merge it is a Stack-only person"]
+  steps:
+    - "As Admin, open My Team"
+    - "Look for the login with no CRM role"
+  expected: {admin: {"QA NoRole": true}}
+  check: ui_texts
+  params: {path: /team, texts: ["QA NoRole"]}
+  merge: change
+  after_expected: {admin: {"QA NoRole": false}}
+  notes: >
+    Today every test login gets a CRM Users record (seed_users), and My Team lists every record with no role filter
+    (MyTeamPage.tsx), so a login with no CRM role is listed. After the merge Stack's people have a Nirmaan Users
+    record; My Team must list only people with CRM access (is_crm_user), or all of Stack appears (plan step 5.1).
+  stories: [US-TEAM-01]
+
+- id: MRG-NAV-001
+  title: A person in both apps can switch to Stack from the CRM's top bar
+  area: feature
+  feature: App switch
+  type: ui
+  priority: P2
+  roles: [admin, sales]
+  preconditions: ["seed_users; after the merge the QA Admin holds Stack's Admin profile (both apps), Sales the CRM only"]
+  steps:
+    - "Open the CRM's home page"
+    - "Look for 'Switch to Stack' in the top bar"
+  expected: {all: {"Switch to Stack": false}}
+  check: ui_texts
+  params: {path: /, texts: ["Switch to Stack"]}
+  merge: change
+  after_expected: {admin: {"Switch to Stack": true}, default: {"Switch to Stack": false}}
+  notes: >
+    Plan step 5.4, brought forward (15 Dec 2026). Shown only on Stack's site to a person who uses both apps (Stack
+    says so through get_my_access); one sign-in serves both, so it is a plain page change. Stack's top bar has the
+    twin "Switch to CRM" (frontend/src/components/nav/AppSwitchButton.tsx).
+  stories: [US-AUTH-01]

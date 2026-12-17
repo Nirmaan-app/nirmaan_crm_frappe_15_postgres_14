@@ -73,6 +73,12 @@ def seed(cfg):
         elif user.get("stack_role_profile"):
             # after merge: the login's role profile belongs to Stack
             doc.role_profile_name = user["stack_role_profile"]
+        if not after.get("user_table") and not frappe.db.exists("CRM Users", email):
+            # before merge: the CRM no longer copies new logins into CRM Users (hooks removed), so seed the
+            # CRM record here, before the login is saved, as the CRM's own Add does (people.set_crm_role)
+            frappe.get_doc({"doctype": "CRM Users", "email": email, "first_name": doc.first_name,
+                            "last_name": doc.last_name, "mobile_no": doc.mobile_no,
+                            "nirmaan_role_name": profile}).insert(ignore_permissions=True)
         doc.flags.ignore_permissions = True
         doc.save() if not doc.is_new() else doc.insert()
         update_password(email, pwd)
@@ -82,9 +88,14 @@ def seed(cfg):
             table = after["user_table"]
             field = after.get("crm_profile_field", "crm_profile")
             if frappe.db.exists(table, email):
-                frappe.db.set_value(table, email, field, profile)
+                # saved through Frappe: Stack sets the "uses CRM" flag and the CRM's hook gives the CRM roles
+                record = frappe.get_doc(table, email)
+                record.set(field, profile)
+                record.save(ignore_permissions=True)
         elif frappe.db.exists("CRM Users", email):
-            # before merge: user_role_override lets a case seed a broken profile
+            # before merge: keep the CRM role in step with the profile (the login hook used to copy it)
+            frappe.db.set_value("CRM Users", email, "nirmaan_role_name", profile)
+            # user_role_override lets a case seed a broken profile
             override = user.get("crm_users_role_override", "__keep__")
             if override != "__keep__":
                 frappe.db.set_value("CRM Users", email, "nirmaan_role_name", override)

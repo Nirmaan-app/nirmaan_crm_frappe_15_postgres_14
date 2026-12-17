@@ -472,3 +472,272 @@ def estimation_deadlines(ctx, role, p):
     rows = admin.get_list("CRM Project Estimation", fields=["deadline"],
                           filters=[["parent_project", "=", ctx.data["boqs"]["sales"]]]).data or []
     return {"row_deadlines": sorted({r["deadline"] or "" for r in rows})}
+
+
+# ------------------------------------------------- people records without the login hooks (HOOK-*)
+# The CRM no longer hooks into logins, CRM people deletes or User Permissions (nirmaan_crm/hooks.py). A CRM
+# record is made only by the CRM's own Add (create_crm_user) and changed only by its own Edit (update_member).
+HOOK_EMAIL = "qa.hook-{}@nirmaan.test"
+
+
+def _people_rows(admin, table, email):
+    return admin.get_list(table, fields=["name"], filters=[["email", "=", email]]).data or []
+
+
+def _remove_login(admin, email, table):
+    """Delete a temporary login with its User Permissions and any CRM record (no hook does this any more)."""
+    for r in admin.get_list("User Permission", fields=["name"], filters=[["user", "=", email]]).data or []:
+        admin.delete("User Permission", r["name"])
+    for r in _people_rows(admin, table, email):
+        admin.delete(table, r["name"])
+    if admin.get_doc("User", email).ok:
+        admin.delete("User", email)
+
+
+def _new_login(admin, email, last_name):
+    """A login made in the back office (not through the CRM's Add)."""
+    return admin.insert("User", {"email": email, "first_name": "QA", "last_name": last_name,
+                                 "send_welcome_email": 0})
+
+
+def _new_member(ctx, admin, email, last_name, mobile):
+    """A CRM member made through the CRM's own Add, as My Team does."""
+    return admin.call(ctx.env.api("create_user"), email=email, first_name="QA", last_name=last_name,
+                      role_profile_name=ctx.env.profile("sales"), mobile_no=mobile)
+
+
+def _need_ok(r, what):
+    if not r.ok:
+        raise AssertionError(f"{what} failed: {r.outcome()}")
+    return r
+
+
+def hook_back_office_login(ctx, role, p):
+    """HOOK-001: creating and then saving a login in the back office makes no CRM record (was: hooks 1 and 2)."""
+    admin, (table, _) = ctx.client("admin"), _people(ctx)
+    email = HOOK_EMAIL.format("login")
+    _remove_login(admin, email, table)
+    try:
+        r = _new_login(admin, email, "HookLogin")
+        out = {"login_created": r.ok, "crm_record_after_create": bool(_people_rows(admin, table, email))}
+        if r.ok:
+            s = admin.update("User", email, {"last_name": "HookLoginSaved"})
+            out.update(login_saved=s.ok, crm_record_after_save=bool(_people_rows(admin, table, email)))
+        return out
+    finally:
+        _remove_login(admin, email, table)
+
+
+def hook_login_save_keeps_crm_record(ctx, role, p):
+    """HOOK-002: editing a member's login in the back office leaves their CRM record as it was (was: hook 2).
+    Name, mobile and role on the CRM record change only through the CRM's own Edit."""
+    admin, (table, field) = ctx.client("admin"), _people(ctx)
+    email = ctx.env.email("sales2")
+    before = admin.get_doc(table, email).data or {}
+    login = admin.get_doc("User", email).data or {}
+    try:
+        s = admin.update("User", email, {"last_name": "SalesTwoHook", "mobile_no": "9000000095"})
+        after = admin.get_doc(table, email).data or {}
+        return {"login_saved": s.ok,
+                "crm_last_name_unchanged": after.get("last_name") == before.get("last_name"),
+                "crm_mobile_unchanged": after.get("mobile_no") == before.get("mobile_no"),
+                "crm_role": ctx.unfmt(after.get(field))}
+    finally:
+        admin.update("User", email, {"last_name": login.get("last_name"), "mobile_no": login.get("mobile_no")})
+
+
+def hook_member_delete_keeps_login(ctx, role, p):
+    """HOOK-003: deleting a CRM record in the back office keeps the login and its User Permissions (was: hook 3,
+    which deleted both). After the merge, deleting the CRM record could otherwise delete a Stack login."""
+    admin, (table, _) = ctx.client("admin"), _people(ctx)
+    email = HOOK_EMAIL.format("member")
+    _remove_login(admin, email, table)
+    try:
+        _need_ok(_new_member(ctx, admin, email, "HookMember", "9000000097"), "creating the member")
+        perm = admin.insert("User Permission", {"user": email, "allow": "CRM Company",
+                                                "for_value": ctx.data["companies"]["sales"]})
+        rows = _people_rows(admin, table, email)
+        d = admin.delete(table, rows[0]["name"]) if rows else None
+        login = admin.get_doc("User", email)
+        perms = admin.get_list("User Permission", fields=["name"], filters=[["user", "=", email]]).data or []
+        return {"permission_added": perm.ok, "crm_record_deleted": bool(d and d.ok),
+                "login_kept": login.ok, "login_enabled": bool(login.ok and login.data.get("enabled")),
+                "permission_kept": len(perms) == 1}
+    finally:
+        _remove_login(admin, email, table)
+
+
+def hook_permission_without_crm_record(ctx, role, p):
+    """HOOK-004: a User Permission can be added for a login with no CRM record (was: hook 4 failed the save, so
+    on Stack's site assigning a project to anyone without a CRM record would fail), and adding one for a member
+    leaves their CRM record unchanged."""
+    admin, (table, _) = ctx.client("admin"), _people(ctx)
+    bare, member = HOOK_EMAIL.format("bare"), HOOK_EMAIL.format("perm")
+    company = ctx.data["companies"]["sales"]
+    for e in (bare, member):
+        _remove_login(admin, e, table)
+    try:
+        _need_ok(_new_login(admin, bare, "HookBare"), "creating the login")
+        _need_ok(_new_member(ctx, admin, member, "HookPerm", "9000000096"), "creating the member")
+        rec_before = (admin.get_doc(table, _people_rows(admin, table, member)[0]["name"]).data or {})
+        p_bare = admin.insert("User Permission", {"user": bare, "allow": "CRM Company", "for_value": company})
+        p_member = admin.insert("User Permission", {"user": member, "allow": "CRM Company", "for_value": company})
+        rec_after = (admin.get_doc(table, rec_before.get("name")).data or {})
+        return {"added_for_login_without_crm_record": p_bare.ok,
+                "crm_record_created": bool(_people_rows(admin, table, bare)),
+                "added_for_member": p_member.ok,
+                "member_record_unchanged": rec_after.get("modified") == rec_before.get("modified")}
+    finally:
+        for e in (bare, member):
+            _remove_login(admin, e, table)
+
+
+def hook_crm_edit_updates_both(ctx, role, p):
+    """HOOK-005: the CRM's own Edit (My Team) still writes name and mobile to both the login and the CRM record,
+    now without the login hook copying them across."""
+    admin, (table, field) = ctx.client("admin"), _people(ctx)
+    email = HOOK_EMAIL.format("edit")
+    _remove_login(admin, email, table)
+    try:
+        _need_ok(_new_member(ctx, admin, email, "HookEdit", "9000000094"), "creating the member")
+        r = admin.call(ctx.env.api("update_member"), user_id=email, first_name="QA", last_name="HookEdited",
+                       mobile_no="9000000093", role_profile_name=ctx.env.profile("est_user"))
+        login = admin.get_doc("User", email).data or {}
+        rec = admin.get_doc(table, _people_rows(admin, table, email)[0]["name"]).data or {}
+        return {"saved": r.ok,
+                "login": {"last_name": login.get("last_name"), "mobile_no": login.get("mobile_no")},
+                "crm_record": {"last_name": rec.get("last_name"), "mobile_no": rec.get("mobile_no"),
+                               "role": ctx.unfmt(rec.get(field))}}
+    finally:
+        _remove_login(admin, email, table)
+
+
+def link_to_login_without_crm_record(ctx, role, p):
+    """HOOK-006 (plan step 2.3): a package lead and an estimation assignee may be any login. Both fields link to
+    User, not to the CRM's people table, which goes away at the merge; a login with no CRM record is accepted."""
+    admin, (table, _) = ctx.client("admin"), _people(ctx)
+    email = HOOK_EMAIL.format("linked")
+    pkg, est = ctx.data["package"], _est(admin, ctx.data["boqs"]["sales"], ctx.data["package"])
+    old_lead = (admin.get_doc("CRM BOQ Package", pkg).data or {}).get("assigned_lead")
+    old_to = (admin.get_doc("CRM Project Estimation", est).data or {}).get("assigned_to")
+    _remove_login(admin, email, table)
+    try:
+        _need_ok(_new_login(admin, email, "HookLinked"), "creating the login")
+        lead = admin.update("CRM BOQ Package", pkg, {"assigned_lead": email})
+        to = admin.update("CRM Project Estimation", est, {"assigned_to": email})
+        return {"login_has_crm_record": bool(_people_rows(admin, table, email)),
+                "package_lead_saved": lead.ok, "estimation_assignee_saved": to.ok}
+    finally:
+        admin.update("CRM BOQ Package", pkg, {"assigned_lead": old_lead})
+        admin.update("CRM Project Estimation", est, {"assigned_to": old_to})
+        _remove_login(admin, email, table)
+
+
+# ------------------------------------------------- the merge fixes (cases/11_merge_fixes.yaml)
+# B1 (System Manager off the Estimations profiles and the CRM's tables), B2 (the role service removes only the CRM's
+# own roles) and B7 (a Sales <-> Estimations change no longer signs the person out). Checks that need Stack's tables
+# or Stack's profiles return "n/a" on the CRM's own site.
+NA = "n/a"
+STACK_TABLES = ["Projects", "Procurement Orders", "Project Payments", "Vendors"]
+CRM_TABLES = ["CRM Company", "CRM Contacts", "CRM BOQ", "CRM Task", "CRM Project Estimation"]
+PROBE_EMAIL = "qa.fix-{}@nirmaan.test"
+
+
+def _on_stack_site(ctx):
+    return ctx.env.label == "after"
+
+
+def _desk(client):
+    """Can this session open Desk (/app)? 'ok' or 'denied' (Frappe answers 403 to a website user)."""
+    r = client.s.get(client.base + "/app/projects", timeout=60, allow_redirects=True)
+    return "ok" if r.status_code == 200 and "/app" in r.url else ("denied" if r.status_code == 403 else f"error_{r.status_code}")
+
+
+def _temp_login(ctx, key, **user):
+    """A throw-away login with the QA password, made by the QA Admin; returns (email, signed-in client)."""
+    from .api import FrappeClient
+
+    admin, email = ctx.client("admin"), PROBE_EMAIL.format(key)
+    _drop_temp_login(ctx, email)
+    made = admin.insert("User", {"email": email, "first_name": "QA", "last_name": key.title(), "send_welcome_email": 0,
+                                 "new_password": ctx.env.password, **user})
+    if not made.ok:
+        raise RuntimeError(f"could not make {email}: {made.outcome()} {made.text[:200] if hasattr(made, 'text') else ''}")
+    client = FrappeClient(ctx.env)
+    client.login(email, ctx.env.password)
+    return email, client
+
+
+def _drop_temp_login(ctx, email):
+    admin = ctx.client("admin")
+    table, _ = _people(ctx)
+    for dt in (table, "User"):
+        if admin.get_doc(dt, email).ok:
+            admin.delete(dt, email)
+
+
+def fix_estimations_cannot_reach_stack(ctx, role, p):
+    """B1: an estimator is refused on Stack's tables and on Desk (they reached all of it through System Manager)."""
+    if not _on_stack_site(ctx):
+        return NA
+    c = ctx.client(role)
+    out = {dt: c.get_list(dt, fields=["name"], limit=1).outcome() for dt in STACK_TABLES}
+    out["desk"] = _desk(c)
+    return out
+
+
+def fix_stack_system_manager_cannot_reach_crm(ctx, role, p):
+    """B1, the other direction: a Stack person whose profile carries System Manager (HR) and who has no CRM access is
+    refused on every CRM table (the tables granted System Manager)."""
+    if not _on_stack_site(ctx):
+        return NA
+    email, hr = _temp_login(ctx, "stackhr", role_profile_name=p["stack_profile"])
+    try:
+        return {dt: hr.get_list(dt, fields=["name"], limit=1).outcome() for dt in CRM_TABLES}
+    finally:
+        _drop_temp_login(ctx, email)
+
+
+def fix_estimations_use_packages(ctx, role, p):
+    """B1: packages are read and written through the CRM's own roles (they were reached through System Manager)."""
+    c, pkg = ctx.client(role), ctx.data["package"]
+    read = c.get_doc("CRM BOQ Package", pkg)
+    if not read.ok:
+        return {"read": read.outcome()}
+    lead = read.data.get("assigned_lead")
+    return {"read": "ok", "write": c.update("CRM BOQ Package", pkg, {"assigned_lead": lead}).outcome()}
+
+
+def fix_role_change_keeps_session(ctx, role, p):
+    """B7: an Admin changes a person Sales -> Estimations -> Sales; the person's open session still works. It used to
+    end (Estimations made the login a System User, Sales a Website User, and Frappe signs a person out everywhere when
+    that changes)."""
+    from .api import FrappeClient
+
+    admin, target = ctx.client("admin"), ctx.env.email("sales2")
+    session = FrappeClient(ctx.env, "sales2")  # a session of its own, so no other case's session is touched
+    args = dict(user_id=target, first_name="QA", last_name="SalesTwo", mobile_no="")
+    types = [(admin.get_doc("User", target).data or {}).get("user_type")]
+    try:
+        admin.call(ctx.env.api("update_member"), role_profile_name=ctx.env.profile("est_user"), **args)
+        types.append((admin.get_doc("User", target).data or {}).get("user_type"))
+    finally:
+        admin.call(ctx.env.api("update_member"), role_profile_name=ctx.env.profile("sales"), **args)
+    types.append((admin.get_doc("User", target).data or {}).get("user_type"))
+    return {"still_signed_in": session.logged_user() == target, "login_type_changed": len(set(types)) > 1}
+
+
+def fix_hand_given_roles_kept(ctx, role, p):
+    """B2: on Stack's site a login with no role profile and roles given by hand keeps System Manager when it is saved
+    again (the CRM's clean-up used to take it off, as a role a CRM profile gives)."""
+    if not _on_stack_site(ctx):
+        return NA
+    admin = ctx.client("admin")
+    email, _ = _temp_login(ctx, "handmade")
+    try:
+        admin.update("User", email, {"roles": [{"role": "System Manager"}, {"role": "Nirmaan Project Lead"}]})
+        admin.update("User", email, {"last_name": "Saved Again"})
+        roles = {r["role"] for r in (admin.get_doc("User", email).data or {}).get("roles", [])}
+        return {"system_manager": "System Manager" in roles, "project_lead": "Nirmaan Project Lead" in roles}
+    finally:
+        _drop_temp_login(ctx, email)

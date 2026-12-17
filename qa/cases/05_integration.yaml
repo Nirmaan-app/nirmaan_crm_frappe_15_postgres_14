@@ -256,7 +256,9 @@ cases:
   expected: {admin: {company: validation_error, boq: validation_error, contact: validation_error}}
   check: flow
   params: {name: duplicate_names}
-  merge: keep
+  merge: change
+  after_expected: {admin: {company: error_409, boq: error_409, contact: error_409}}
+  notes: Newer Frappe (15.126 on Stack's bench, 15.130 on live) answers a duplicate with 409 DuplicateEntryError; the CRM's local bench runs 15.77.
   stories: [US-COMP-03, US-BOQ-03]
 
 - id: INT-UNK-001
