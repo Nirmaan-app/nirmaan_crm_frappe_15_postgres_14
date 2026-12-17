@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Feature Map</title>
+<meta name="description" content="__TITLE__">
+<style>
+:root {
+  --bg: #F6F5F1; --surface: #FFFFFF; --surface-2: #F0EEE8; --line: #DDD9CF; --ink: #1C2027; --muted: #5B6270;
+  --accent: #2B5FD0; --accent-soft: #E4ECFB;
+  --pass: #1E8E4E; --pass-soft: #DFF2E6; --fail: #C0343C; --fail-soft: #FBE3E4;
+  --gap: #B26A00; --gap-soft: #FBEFD9; --manual: #5A6B86; --manual-soft: #E6EAF1; --none: #8A909B; --none-soft: #ECEDEF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171C; --surface: #1C2027; --surface-2: #242932; --line: #343B47; --ink: #E9E7E1; --muted: #A2AAB7;
+    --accent: #7FA7F5; --accent-soft: #23304A;
+    --pass: #5CC488; --pass-soft: #1D3328; --fail: #F0787E; --fail-soft: #3A2225;
+    --gap: #E9A84A; --gap-soft: #3A2E1B; --manual: #9DB0CF; --manual-soft: #262E3B; --none: #8A909B; --none-soft: #2A2E35;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171C; --surface: #1C2027; --surface-2: #242932; --line: #343B47; --ink: #E9E7E1; --muted: #A2AAB7;
+  --accent: #7FA7F5; --accent-soft: #23304A;
+  --pass: #5CC488; --pass-soft: #1D3328; --fail: #F0787E; --fail-soft: #3A2225;
+  --gap: #E9A84A; --gap-soft: #3A2E1B; --manual: #9DB0CF; --manual-soft: #262E3B; --none: #8A909B; --none-soft: #2A2E35;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 20px 24px 12px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; padding: 4px 24px 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tile .n { font-size: 26px; font-weight: 700; }
+.tile .l { color: var(--muted); font-size: 13px; }
+.tile .bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 8px; background: var(--none-soft); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 4px 24px 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 8px; }
+.tabs button { border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 6px; font: inherit; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+input[type=search] { flex: 1; min-width: 200px; max-width: 420px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 12px; border-radius: 8px; font: inherit; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+label.chk { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.s-pass, .s-fits { --c: var(--pass); --cs: var(--pass-soft); }
+.s-fail, .s-error, .s-broken { --c: var(--fail); --cs: var(--fail-soft); }
+.s-gap, .s-fits_with_gaps { --c: var(--gap); --cs: var(--gap-soft); }
+.s-manual, .s-manual_only { --c: var(--manual); --cs: var(--manual-soft); }
+.s-not_run { --c: var(--none); --cs: var(--none-soft); }
+.dot { background: var(--c); }
+main { padding: 16px 24px 40px; }
+.hint { color: var(--muted); margin: 0 0 12px; }
+.sel-banner { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; display: none; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sel-banner.on { display: flex; }
+.trace { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(280px, 1.4fr) minmax(280px, 1.4fr); gap: 14px; }
+.col { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-height: 0; }
+.col h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+.list { overflow: auto; max-height: calc(100vh - 290px); min-height: 300px; padding: 6px; }
+.item { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: transparent; color: var(--ink); padding: 8px 9px; border-radius: 8px; cursor: pointer; font: inherit; margin-bottom: 2px; }
+.item:hover { background: var(--surface-2); }
+.item.sel { border-color: var(--accent); background: var(--accent-soft); }
+.item.rel { background: var(--surface-2); }
+.item.dim { opacity: .35; }
+.item .top { display: flex; align-items: center; gap: 7px; }
+.item .id { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.item .meta { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.item .txt { color: var(--muted); font-size: 13px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; background: var(--cs); color: var(--c); white-space: nowrap; }
+.roles { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.role { font: 11px ui-monospace, Menlo, monospace; padding: 0 5px; border-radius: 4px; background: var(--cs); color: var(--c); }
+.grouphead { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 8px 9px 2px; }
+.matrix-wrap { overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; max-height: calc(100vh - 230px); }
+table.matrix { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.matrix th, .matrix td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0; }
+.matrix thead th { position: sticky; top: 0; background: var(--surface); z-index: 2; height: 150px; vertical-align: bottom; }
+.matrix thead th div { writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 4px; white-space: nowrap; font-weight: 600; }
+.matrix th.rowh { position: sticky; left: 0; background: var(--surface); z-index: 1; text-align: left; padding: 4px 10px; min-width: 300px; max-width: 360px; font-weight: 400; }
+.matrix thead th.rowh { z-index: 3; }
+.matrix th.rowh .id { font: 600 12px ui-monospace, Menlo, monospace; margin-right: 6px; }
+.matrix th.rowh .t { color: var(--muted); }
+.matrix tr.grp th { text-align: left; background: var(--surface-2); padding: 4px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); position: sticky; left: 0; }
+.cell { width: 34px; min-width: 34px; height: 30px; text-align: center; }
+.cell button { width: 100%; height: 100%; border: 0; background: var(--cs); color: var(--c); font: 600 12px system-ui; cursor: pointer; }
+.cell button:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cards { align-items: start; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.card h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.card p.d { color: var(--muted); margin: 0 0 10px; font-size: 13px; }
+.card ul { margin: 0; padding-left: 0; list-style: none; }
+.card li { padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+a.lk, button.lk { color: var(--accent); background: none; border: 0; padding: 0; font: 600 12px ui-monospace, Menlo, monospace; cursor: pointer; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: var(--surface); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.12); transform: translateX(105%); visibility: hidden; transition: transform .18s ease, visibility 0s .18s; z-index: 20; display: flex; flex-direction: column; }
+.drawer.open { transform: none; visibility: visible; transition: transform .18s ease; }
+.drawer header { display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+.drawer header h2 { font-size: 16px; margin: 0; flex: 1; }
+.drawer .body { overflow: auto; padding: 14px 16px 30px; }
+.drawer h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+.drawer .kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; font-size: 13px; }
+.drawer .kv div:nth-child(odd) { color: var(--muted); }
+.acc { padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.chip { font: 11px ui-monospace, Menlo, monospace; padding: 1px 6px; border-radius: 4px; background: var(--cs, var(--surface-2)); color: var(--c, var(--ink)); border: 0; cursor: pointer; }
+.warn { color: var(--gap); }
+table.runs { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.runs td, table.runs th { border-top: 1px solid var(--line); padding: 5px 4px; text-align: left; vertical-align: top; }
+table.runs code { font-size: 11px; word-break: break-word; white-space: pre-wrap; }
+.empty { color: var(--muted); padding: 12px; }
+[hidden] { display: none !important; }
+@media (max-width: 900px) {
+  header, .tiles, .controls, main { padding-left: 16px; padding-right: 16px; }
+  .trace { grid-template-columns: 1fr; }
+  .list { max-height: 50vh; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>CRM feature map</h1>
+  <p class="sub" id="sub"></p>
+</header>
+<section class="tiles" id="tiles"></section>
+<div class="controls">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="trace" aria-selected="true">Trace</button>
+    <button role="tab" data-tab="matrix" aria-selected="false">Matrix</button>
+    <button role="tab" data-tab="attention" aria-selected="false">Needs attention <span id="attn-n"></span></button>
+  </div>
+  <input type="search" id="q" placeholder="Search id, title or story text">
+  <label class="chk"><input type="checkbox" id="only"> Show only linked</label>
+  <div class="legend">
+    <span class="s-pass"><i class="dot"></i>Pass / fits</span>
+    <span class="s-gap"><i class="dot"></i>Known gap</span>
+    <span class="s-fail"><i class="dot"></i>Fail / broken</span>
+    <span class="s-manual"><i class="dot"></i>Manual</span>
+    <span class="s-not_run"><i class="dot"></i>Not run</span>
+  </div>
+</div>
+<main>
+  <section id="tab-trace">
+    <p class="hint">Click any feature, story or test case. Everything linked to it is highlighted in the other two columns; click again to clear.</p>
+    <div class="sel-banner" id="banner"></div>
+    <div class="trace">
+      <div class="col"><h2><span>Features</span><span id="n-f"></span></h2><div class="list" id="l-f"></div></div>
+      <div class="col"><h2><span>User stories</span><span id="n-s"></span></h2><div class="list" id="l-s"></div></div>
+      <div class="col"><h2><span>Test cases</span><span id="n-c"></span></h2><div class="list" id="l-c"></div></div>
+    </div>
+  </section>
+  <section id="tab-matrix" hidden>
+    <p class="hint">Rows are user stories, columns are features. A cell counts the story's test cases for that feature, coloured by the worst result. Click a cell to see those cases.</p>
+    <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+  </section>
+  <section id="tab-attention" hidden>
+    <p class="hint">What to check by hand. Each list is computed from the catalogue and the run, so it stays current when either changes.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+<aside class="drawer" id="drawer" aria-label="Details">
+  <header><h2 id="d-title"></h2><button class="btn" id="d-close">Close</button></header>
+  <div class="body" id="d-body"></div>
+</aside>
+<script>
+const DATA = __DATA__;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CASE = Object.fromEntries(DATA.cases.map((c) => [c.id, c]));
+const STORY = Object.fromEntries(DATA.stories.map((s) => [s.id, s]));
+const FEAT = Object.fromEntries(DATA.features.map((f) => [f.name, f]));
+const FIT_LABEL = {fits: "fits", fits_with_gaps: "known gap", broken: "broken", manual_only: "manual only", not_run: "not run"};
+const ST_LABEL = {pass: "pass", fail: "fail", error: "error", manual: "manual", not_run: "not run"};
+const ROLE = {admin: "Admin", sales: "Sales", sales2: "Sales 2", est_user: "Est User", est_lead: "Est Lead", norole: "No role", blankrole: "Empty role", anon: "Logged out"};
+const gapCases = new Set(DATA.stories.flatMap((s) => Object.keys(s.gaps)));
+const caseCls = (c) => c.status === "pass" && gapCases.has(c.id) ? "gap" : c.status;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
+const ID_RE = /\b[A-Z]+(?:-[A-Z0-9]+)*-\d{3}\b/g;
+
+// ---- acceptance check: case ids named in the acceptance text vs the linked cases
+for (const s of DATA.stories) {
+  const named = new Set(s.acceptance.join(" ").match(ID_RE) || []);
+  s.namedNotLinked = [...named].filter((id) => !s.cases.includes(id));
+  s.accRows = s.acceptance.map((a) => ({text: a, ids: a.match(ID_RE) || []}));
+}
+
+// ---- header
+const m = DATA.meta;
+$("#sub").textContent = m.run ? `Run ${m.run} (${m.env})${m.after ? " · with after-merge results" : ""} · ${m.results_file}` : "No results file found: links only, every case shows as not run.";
+function bar(parts) { const t = parts.reduce((a, p) => a + p[1], 0) || 1; return `<div class="bar">${parts.map(([cls, n]) => n ? `<i class="s-${cls}" style="width:${100*n/t}%;background:var(--c)"></i>` : "").join("")}</div>`; }
+const cnt = (arr, key) => arr.reduce((o, x) => (o[x[key]] = (o[x[key]] || 0) + 1, o), {});
+const fc = cnt(DATA.stories, "fit"), cc = cnt(DATA.cases.map((c) => ({k: caseCls(c)})), "k");
+$("#tiles").innerHTML = `
+  <div class="tile"><div class="n">${DATA.features.length}</div><div class="l">Features</div></div>
+  <div class="tile"><div class="n">${DATA.stories.length}</div><div class="l">User stories · ${fc.fits||0} fit, ${fc.fits_with_gaps||0} with gaps, ${fc.broken||0} broken</div>${bar([["fits",fc.fits||0],["gap",fc.fits_with_gaps||0],["fail",fc.broken||0],["manual",fc.manual_only||0],["not_run",fc.not_run||0]])}</div>
+  <div class="tile"><div class="n">${DATA.cases.length}</div><div class="l">Test cases · ${cc.pass||0} pass, ${cc.gap||0} known gap, ${cc.fail||0} fail, ${cc.manual||0} manual</div>${bar([["pass",cc.pass||0],["gap",cc.gap||0],["fail",cc.fail||0],["manual",cc.manual||0],["not_run",cc.not_run||0]])}</div>
+  ${m.summary ? `<div class="tile"><div class="n">${Object.values(m.summary).reduce((a,b)=>a+b,0)}</div><div class="l">Case × role runs · ${m.summary.pass} pass, ${m.summary.fail + m.summary.error} fail/error, ${m.summary.manual} manual</div></div>` : ""}`;
+
+// ---- trace view
+let sel = null; // {kind:'f'|'s'|'c', id}
+function related(kind, id) {
+  const r = {f: new Set(), s: new Set(), c: new Set()};
+  if (kind === "f") { r.f.add(id); FEAT[id].cases.forEach((c) => r.c.add(c)); FEAT[id].stories.forEach((s) => r.s.add(s)); }
+  if (kind === "s") { r.s.add(id); STORY[id].cases.forEach((c) => r.c.add(c)); STORY[id].features.forEach((f) => r.f.add(f)); }
+  if (kind === "c") { r.c.add(id); CASE[id].stories.forEach((s) => r.s.add(s)); CASE[id].features.forEach((f) => r.f.add(f)); }
+  return r;
+}
+function matches(q, ...fields) { return !q || fields.some((f) => String(f).toLowerCase().includes(q)); }
+function roleChips(c) { return c.runs.length ? `<div class="roles">${c.runs.map((r) => `<span class="role s-${r.status}" title="${esc(ROLE[r.role]||r.role)}: ${r.status}">${esc(ROLE[r.role]||r.role)} ${r.status === "pass" ? "✓" : r.status === "manual" ? "M" : "✗"}</span>`).join("")}</div>` : ""; }
+function renderTrace() {
+  const q = $("#q").value.trim().toLowerCase();
+  const only = $("#only").checked;
+  const rel = sel ? related(sel.kind, sel.id) : null;
+  const state = (kind, id) => !rel ? "" : (sel.kind === kind && sel.id === id) ? "sel" : rel[kind].has(id) ? "rel" : "dim";
+  const show = (kind, id) => !(only && rel && !rel[kind].has(id));
+
+  const fItems = DATA.features.filter((f) => show("f", f.name) && matches(q, f.name));
+  $("#l-f").innerHTML = fItems.map((f) => {
+    const cs = f.cases.map((id) => caseCls(CASE[id]));
+    const worst = cs.includes("fail") ? "fail" : cs.includes("gap") ? "gap" : cs.every((x) => x === "manual") ? "manual" : cs.includes("not_run") && !cs.includes("pass") ? "not_run" : "pass";
+    return `<button class="item ${state("f", f.name)}" data-k="f" data-id="${esc(f.name)}"><div class="top"><i class="dot s-${worst}"></i><span>${esc(f.name)}</span><span class="meta">${plural(f.stories.length, "story", "stories")} · ${plural(f.cases.length, "case")}</span></div></button>`;
+  }).join("") || `<div class="empty">No match</div>`;
+
+  let last = null;
+  const sItems = DATA.stories.filter((s) => show("s", s.id) && matches(q, s.id, s.story, s.role));
+  $("#l-s").innerHTML = sItems.map((s) => {
+    const g = s.group !== last ? `<div class="grouphead">${esc(s.group)}</div>` : ""; last = s.group;
+    return `${g}<button class="item ${state("s", s.id)}" data-k="s" data-id="${esc(s.id)}"><div class="top"><i class="dot s-${s.fit}"></i><span class="id">${esc(s.id)}</span><span class="badge s-${s.fit}">${FIT_LABEL[s.fit]}</span><span class="meta">${plural(s.cases.length, "case")}</span></div><div class="txt">${esc(s.story)}</div></button>`;
+  }).join("") || `<div class="empty">No match</div>`;
+
+  const cItems = DATA.cases.filter((c) => show("c", c.id) && matches(q, c.id, c.title, c.features.join(" ")));
+  $("#l-c").innerHTML = cItems.map((c) => `<button class="item ${state("c", c.id)}" data-k="c" data-id="${esc(c.id)}"><div class="top"><i class="dot s-${caseCls(c)}"></i><span class="id">${esc(c.id)}</span><span class="meta">${esc(c.type)} · ${esc(c.priority)}${c.stories.length ? "" : " · no story"}</span></div><div class="txt">${esc(c.title)}</div>${rel && rel.c.has(c.id) ? roleChips(c) : ""}</button>`).join("") || `<div class="empty">No match</div>`;
+
+  const n = (k, all) => rel ? `${rel[k].size} linked of ${all}` : String(all);
+  $("#n-f").textContent = n("f", DATA.features.length);
+  $("#n-s").textContent = n("s", DATA.stories.length);
+  $("#n-c").textContent = n("c", DATA.cases.length);
+
+  const b = $("#banner");
+  if (sel) {
+    const label = sel.kind === "f" ? `Feature <b>${esc(sel.id)}</b>` : sel.kind === "s" ? `Story <b>${esc(sel.id)}</b>` : `Case <b>${esc(sel.id)}</b>`;
+    b.innerHTML = `<span>${label}: ${plural(rel.f.size, "feature")}, ${plural(rel.s.size, "story", "stories")}, ${plural(rel.c.size, "case")} linked.</span><button class="btn" data-open>Details</button><button class="btn" data-clear>Clear</button>`;
+    b.classList.add("on");
+  } else b.classList.remove("on");
+  const cur = document.querySelector(".item.sel"); if (cur) cur.scrollIntoView({block: "nearest"});
+}
+document.querySelector(".trace").addEventListener("click", (e) => {
+  const it = e.target.closest(".item"); if (!it) return;
+  const k = it.dataset.k, id = it.dataset.id;
+  sel = sel && sel.kind === k && sel.id === id ? null : {kind: k, id};
+  renderTrace();
+});
+$("#banner").addEventListener("click", (e) => {
+  if (e.target.closest("[data-clear]")) { sel = null; renderTrace(); }
+  if (e.target.closest("[data-open]") && sel) openDetail(sel.kind, sel.id);
+});
+$("#q").addEventListener("input", () => { renderTrace(); renderMatrix(); });
+$("#only").addEventListener("change", renderTrace);
+
+// ---- matrix
+function renderMatrix() {
+  const q = $("#q").value.trim().toLowerCase();
+  const feats = DATA.features.map((f) => f.name);
+  let h = `<thead><tr><th class="rowh">Story</th>${feats.map((f) => `<th><div>${esc(f)}</div></th>`).join("")}</tr></thead><tbody>`;
+  let last = null;
+  for (const s of DATA.stories.filter((s) => matches(q, s.id, s.story, s.role))) {
+    if (s.group !== last) { h += `<tr class="grp"><th colspan="${feats.length + 1}">${esc(s.group)}</th></tr>`; last = s.group; }
+    h += `<tr><th class="rowh"><span class="dot s-${s.fit}"></span> <span class="id">${esc(s.id)}</span><span class="t">${esc(s.story.replace(/^As an? [^,]*?I want (to )?/i, ""))}</span></th>`;
+    for (const f of feats) {
+      const ids = s.cases.filter((id) => CASE[id].features.includes(f));
+      if (!ids.length) { h += `<td class="cell"></td>`; continue; }
+      const cs = ids.map((id) => caseCls(CASE[id]));
+      const worst = cs.includes("fail") ? "fail" : cs.some((x, i) => s.gaps[ids[i]]) ? "gap" : cs.every((x) => x === "manual") ? "manual" : cs.every((x) => x === "not_run") ? "not_run" : "pass";
+      h += `<td class="cell s-${worst}"><button data-s="${esc(s.id)}" data-f="${esc(f)}" title="${esc(s.id)} × ${esc(f)}: ${ids.join(", ")}">${ids.length}</button></td>`;
+    }
+    h += `</tr>`;
+  }
+  $("#matrix").innerHTML = h + `</tbody>`;
+}
+$("#matrix").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-s]"); if (!b) return;
+  const s = STORY[b.dataset.s], f = b.dataset.f;
+  const ids = s.cases.filter((id) => CASE[id].features.includes(f));
+  showDrawer(`${s.id} × ${f}`, `<p>${esc(s.story)}</p><h4>${ids.length} test cases</h4>${caseList(ids, s)}`);
+});
+
+// ---- needs attention
+function renderAttention() {
+  const sections = [];
+  const add = (title, cls, desc, items) => sections.push({title, cls, desc, items});
+  add("Broken stories", "fail", "A linked automated case failed or errored in this run.",
+    DATA.stories.filter((s) => s.fit === "broken").map((s) => [s.id, "s", s.story]));
+  add("Failing test cases", "fail", "At least one role failed or errored.",
+    DATA.cases.filter((c) => c.status === "fail").map((c) => [c.id, "c", c.title + " — " + c.runs.filter((r) => r.status !== "pass" && r.status !== "manual").map((r) => ROLE[r.role] || r.role).join(", ")]));
+  add("Open known gaps", "gap", "Today's behaviour contradicts part of the story. Passing tests record today's behaviour, not the intended one.",
+    DATA.stories.flatMap((s) => Object.entries(s.gaps).map(([cid, why]) => [cid, "c", `${s.id}: ${why}`])));
+  add("Acceptance names a case that is not linked", "gap", "The acceptance text mentions a case id that is not in the story's case list.",
+    DATA.stories.filter((s) => s.namedNotLinked.length).map((s) => [s.id, "s", "Not linked: " + s.namedNotLinked.join(", ")]));
+  add("Linked case missing from the catalogue", "fail", "The story lists a case id that no YAML file defines.",
+    DATA.stories.filter((s) => s.missing.length).map((s) => [s.id, "s", "Missing: " + s.missing.join(", ")]));
+  add("Test cases with no story", "manual", "Nothing says which user need they prove.",
+    DATA.cases.filter((c) => !c.stories.length).map((c) => [c.id, "c", c.title]));
+  add("Stories proven only by hand", "manual", "Only manual cases are linked; verify by hand each run.",
+    DATA.stories.filter((s) => s.fit === "manual_only").map((s) => [s.id, "s", s.story]));
+  add("Cases not in this run", "not_run", "Linked cases with no result in the results file.",
+    m.run ? DATA.cases.filter((c) => c.status === "not_run").map((c) => [c.id, "c", c.title]) : []);
+  if (m.after) add("Changed after the merge", "gap", "Overall result differs between the before and after runs.",
+    DATA.cases.filter((c) => c.after_status && c.after_status !== c.status).map((c) => [c.id, "c", `${ST_LABEL[c.status]} → ${ST_LABEL[c.after_status]} · ${c.title}`]));
+  const total = sections.filter((s) => s.cls === "fail" || s.cls === "gap").reduce((a, s) => a + s.items.length, 0);
+  $("#attn-n").textContent = total ? `(${total})` : "";
+  $("#cards").innerHTML = sections.map((s) => `<div class="card"><h3><i class="dot s-${s.cls}"></i>${esc(s.title)} <span class="badge s-${s.items.length ? s.cls : "pass"}">${s.items.length}</span></h3><p class="d">${esc(s.desc)}</p>${s.items.length ? `<ul>${s.items.map(([id, k, t]) => `<li><button class="lk" data-k="${k}" data-id="${esc(id)}">${esc(id)}</button> ${esc(t)}</li>`).join("")}</ul>` : `<p class="d">None.</p>`}</div>`).join("");
+}
+$("#cards").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) openDetail(b.dataset.k, b.dataset.id); });
+
+// ---- drawer
+function showDrawer(title, body) { $("#d-title").textContent = title; $("#d-body").innerHTML = body; $("#drawer").classList.add("open"); }
+$("#d-close").addEventListener("click", () => $("#drawer").classList.remove("open"));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#drawer").classList.remove("open"); });
+$("#d-body").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) openDetail(b.dataset.k, b.dataset.id); });
+function caseList(ids, story) {
+  return ids.map((id) => { const c = CASE[id]; if (!c) return `<div class="acc warn">${esc(id)}: not in the catalogue</div>`;
+    const gap = story && story.gaps[id];
+    return `<div class="acc"><button class="lk" data-k="c" data-id="${esc(id)}">${esc(id)}</button> <span class="badge s-${gap ? "gap" : caseCls(c)}">${gap ? "known gap" : ST_LABEL[c.status]}</span> ${esc(c.title)}${gap ? `<div class="warn">${esc(gap)}</div>` : ""}${roleChips(c)}</div>`; }).join("");
+}
+const chip = (k, id, cls) => `<button class="chip ${cls ? "s-" + cls : ""}" data-k="${k}" data-id="${esc(id)}">${esc(id)}</button>`;
+function openDetail(kind, id) {
+  if (kind === "f") {
+    const f = FEAT[id];
+    showDrawer(`Feature: ${id}`, `<div class="kv"><div>Stories</div><div>${f.stories.length}</div><div>Test cases</div><div>${f.cases.length}</div></div>
+      <h4>User stories</h4><div class="chips">${f.stories.map((s) => chip("s", s, STORY[s].fit)).join("")}</div>
+      <h4>Test cases</h4>${caseList(f.cases)}`);
+  } else if (kind === "s") {
+    const s = STORY[id];
+    showDrawer(`${s.id}`, `<p>${esc(s.story)}</p>
+      <div class="kv"><div>Role</div><div>${esc(s.role)}</div><div>Fit</div><div><span class="badge s-${s.fit}">${FIT_LABEL[s.fit]}</span></div><div>Features</div><div class="chips">${s.features.map((f) => chip("f", f)).join("")}</div>${s.merge_note ? `<div>Merge note</div><div>${esc(s.merge_note)}</div>` : ""}</div>
+      <h4>Acceptance criteria → cases</h4>${s.accRows.map((a) => `<div class="acc">${esc(a.text)}<div class="chips">${a.ids.map((cid) => s.cases.includes(cid) ? chip("c", cid, caseCls(CASE[cid])) : `<span class="chip s-fail" title="Named here but not linked">${esc(cid)} not linked</span>`).join("")}</div></div>`).join("")}
+      ${Object.keys(s.gaps).length ? `<h4>Known gaps</h4>${Object.entries(s.gaps).map(([c, w]) => `<div class="acc">${chip("c", c, "gap")} <span class="warn">${esc(w)}</span></div>`).join("")}` : ""}
+      <h4>All linked cases (${s.cases.length})</h4>${caseList(s.cases, s)}`);
+  } else {
+    const c = CASE[id];
+    const fmt = (v) => esc(typeof v === "string" ? v : JSON.stringify(v));
+    const runs = (rs) => `<table class="runs"><tr><th>Role</th><th>Result</th><th>Expected</th><th>Observed</th></tr>${rs.map((r) => `<tr><td>${esc(ROLE[r.role] || r.role)}</td><td><span class="badge s-${r.status}">${r.status}</span></td><td><code>${fmt(r.expected)}</code></td><td><code>${fmt(r.observed)}</code></td></tr>`).join("")}</table>`;
+    showDrawer(`${c.id}`, `<p><b>${esc(c.title)}</b></p>
+      <div class="kv"><div>Result</div><div><span class="badge s-${caseCls(c)}">${gapCases.has(c.id) && c.status === "pass" ? "pass · known gap" : ST_LABEL[c.status]}</span></div>
+      <div>Features</div><div class="chips">${c.features.map((f) => chip("f", f)).join("")}</div>
+      <div>Stories</div><div class="chips">${c.stories.map((s) => chip("s", s, STORY[s].fit)).join("") || '<span class="warn">none</span>'}</div>
+      <div>Type</div><div>${esc(c.type)} · ${esc(c.area)} · ${esc(c.priority)} · check ${esc(c.check)}</div>
+      <div>Merge</div><div>${esc(c.merge)}</div><div>File</div><div>cases/${esc(c.file)}</div></div>
+      ${c.notes ? `<h4>Notes</h4><p>${esc(c.notes)}</p>` : ""}
+      <h4>Steps</h4><ol>${c.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+      <h4>Results by role</h4>${c.runs.length ? runs(c.runs) : '<p class="empty">Not in this run.</p>'}
+      ${c.after_runs.length ? `<h4>After the merge</h4>${runs(c.after_runs)}` : ""}`);
+  }
+}
+
+// ---- tabs
+document.querySelector(".tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+  ["trace", "matrix", "attention"].forEach((t) => $("#tab-" + t).hidden = t !== b.dataset.tab);
+});
+renderTrace(); renderMatrix(); renderAttention();
+</script>
+</body>
+</html>

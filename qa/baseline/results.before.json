@@ -2,10 +2,10 @@
  "meta": {
   "env": "before",
   "base_url": "http://127.0.0.1:8001",
-  "started": "20261211-180255",
-  "count": 374,
+  "started": "20261212-200542",
+  "count": 375,
   "summary": {
-   "pass": 352,
+   "pass": 353,
    "fail": 0,
    "error": 0,
    "manual": 22
@@ -6629,16 +6629,16 @@
    "title": "Changing the deadline asks whether estimation rows follow; 'Yes, update all' cascades",
    "expected": {
     "dialog_open": false,
-    "saved:boq_submission_date": "2026-12-21",
+    "saved:boq_submission_date": "2026-12-22",
     "row_deadlines": [
-     "2026-12-21"
+     "2026-12-22"
     ]
    },
    "observed": {
     "dialog_open": false,
-    "saved:boq_submission_date": "2026-12-21",
+    "saved:boq_submission_date": "2026-12-22",
     "row_deadlines": [
-     "2026-12-21"
+     "2026-12-22"
     ]
    },
    "status": "pass"
@@ -6654,10 +6654,10 @@
    "merge": "keep",
    "title": "Changing the deadline then 'No, keep as is' discards the whole edit (defect)",
    "expected": {
-    "saved:boq_submission_date": "2026-12-11"
+    "saved:boq_submission_date": "2026-12-12"
    },
    "observed": {
-    "saved:boq_submission_date": "2026-12-11"
+    "saved:boq_submission_date": "2026-12-12"
    },
    "status": "pass"
   },
@@ -7758,19 +7758,21 @@
    "role": "admin",
    "suite": "E2E",
    "area": "feature",
-   "feature": "My Team + Companies",
+   "feature": "My Team + Login + Companies + Packages",
    "type": "ui",
    "priority": "P1",
    "merge": "change",
-   "title": "Team journey - Admin adds a salesperson, they work, Admin changes their role",
+   "title": "Team journey - Admin adds a salesperson, they work, Admin changes their role, and what follows",
    "expected": {
     "1_admin_creates_user": {
      "user_created": true,
      "profile": "{profile:sales}",
      "crm_profile_row": true,
-     "crm_role": "{profile:sales}"
+     "crm_role": "{profile:sales}",
+     "listed_on_my_team": true
     },
     "2_new_user_signs_in": {
+     "login_form_lands_on": "/",
      "role_in_app": "{profile:sales}",
      "companies_opens": true
     },
@@ -7778,13 +7780,40 @@
      "saved": true,
      "owner_is_new_user": true
     },
-    "4_admin_changes_role": {
+    "4_admin_opens_member_page": {
+     "tabs": [
+      "Overview",
+      "Contacts",
+      "Tasks",
+      "BOQs"
+     ],
+     "shows_email": true
+    },
+    "5_admin_changes_role": {
      "profile": "{profile:est_user}",
      "crm_role": "{profile:est_user}"
     },
-    "5_new_role_takes_effect": {
+    "6_open_session_after_role_change": {
+     "role_in_open_app": "{profile:sales}",
+     "menu_move_to_contacts": "/contacts",
+     "first_reload_on_companies": "/companies",
+     "role_after_reload": "{profile:est_user}",
+     "second_load_on_companies": "/"
+    },
+    "7_sign_in_again": {
      "role_in_app": "{profile:est_user}",
      "companies_redirects_home": true
+    },
+    "8_their_company_afterwards": {
+     "still_owned_by_member": true,
+     "member_offered_as_salesperson": false,
+     "closed": true,
+     "company_owner_after_reassign": "{email:sales}"
+    },
+    "9_promote_to_lead": {
+     "profile": "{profile:est_lead}",
+     "crm_role": "{profile:est_lead}",
+     "offered_as_package_lead": true
     }
    },
    "observed": {
@@ -7792,9 +7821,11 @@
      "user_created": true,
      "profile": "{profile:sales}",
      "crm_profile_row": true,
-     "crm_role": "{profile:sales}"
+     "crm_role": "{profile:sales}",
+     "listed_on_my_team": true
     },
     "2_new_user_signs_in": {
+     "login_form_lands_on": "/",
      "role_in_app": "{profile:sales}",
      "companies_opens": true
     },
@@ -7802,13 +7833,40 @@
      "saved": true,
      "owner_is_new_user": true
     },
-    "4_admin_changes_role": {
+    "4_admin_opens_member_page": {
+     "tabs": [
+      "Overview",
+      "Contacts",
+      "Tasks",
+      "BOQs"
+     ],
+     "shows_email": true
+    },
+    "5_admin_changes_role": {
      "profile": "{profile:est_user}",
      "crm_role": "{profile:est_user}"
     },
-    "5_new_role_takes_effect": {
+    "6_open_session_after_role_change": {
+     "role_in_open_app": "{profile:sales}",
+     "menu_move_to_contacts": "/contacts",
+     "first_reload_on_companies": "/companies",
+     "role_after_reload": "{profile:est_user}",
+     "second_load_on_companies": "/"
+    },
+    "7_sign_in_again": {
      "role_in_app": "{profile:est_user}",
      "companies_redirects_home": true
+    },
+    "8_their_company_afterwards": {
+     "still_owned_by_member": true,
+     "member_offered_as_salesperson": false,
+     "closed": true,
+     "company_owner_after_reassign": "{email:sales}"
+    },
+    "9_promote_to_lead": {
+     "profile": "{profile:est_lead}",
+     "crm_role": "{profile:est_lead}",
+     "offered_as_package_lead": true
     }
    },
    "status": "pass"
@@ -7818,7 +7876,7 @@
    "role": "admin",
    "suite": "E2E",
    "area": "feature",
-   "feature": "Packages + Projects + Estimations",
+   "feature": "Packages + Projects (BOQ) + Estimations",
    "type": "ui",
    "priority": "P1",
    "merge": "keep",
@@ -8123,7 +8181,7 @@
    "role": "sales",
    "suite": "E2E",
    "area": "feature",
-   "feature": "Companies + Projects + Tasks + Search",
+   "feature": "Companies + Projects (BOQ) + Tasks + Global search",
    "type": "ui",
    "priority": "P2",
    "merge": "change",
@@ -8228,6 +8286,74 @@
      ],
      "company_hot_deals_up_by_1": true,
      "home_hot_deals_up_by_1": true
+    }
+   },
+   "status": "pass"
+  },
+  {
+   "case_id": "E2E-AUTH-001",
+   "role": "sales",
+   "suite": "E2E",
+   "area": "feature",
+   "feature": "Login + Companies + Logout",
+   "type": "ui",
+   "priority": "P1",
+   "merge": "change",
+   "title": "Session journey - sign in through the form, work, log out; the old session ends; a login without a CRM role gets nothing",
+   "expected": {
+    "1_sign_in_form": {
+     "lands_on": "/",
+     "role_in_app": "{profile:sales}"
+    },
+    "2_work": {
+     "companies_opens": true,
+     "sees_own_qa_company": true,
+     "admin_page_sends_home": true
+    },
+    "3_log_out": {
+     "route": "/login",
+     "storage_cleared": true
+    },
+    "4_old_session_refused": {
+     "deep_link_after_logout": "/login",
+     "old_cookie_is_logged_in": false,
+     "old_cookie_reads_companies": false
+    },
+    "5_no_role_login": {
+     "lands_on": "/",
+     "role_in_app": "",
+     "menu_items": [
+      "CRM"
+     ],
+     "server_gives_companies": false
+    }
+   },
+   "observed": {
+    "1_sign_in_form": {
+     "lands_on": "/",
+     "role_in_app": "{profile:sales}"
+    },
+    "2_work": {
+     "companies_opens": true,
+     "sees_own_qa_company": true,
+     "admin_page_sends_home": true
+    },
+    "3_log_out": {
+     "route": "/login",
+     "storage_cleared": true
+    },
+    "4_old_session_refused": {
+     "deep_link_after_logout": "/login",
+     "old_cookie_is_logged_in": false,
+     "old_cookie_reads_companies": false
+    },
+    "5_no_role_login": {
+     "lands_on": "/",
+     "role_in_app": "",
+     "menu_items": [
+      "CRM"
+     ],
+     "server_gives_companies": false
     }
    },
    "status": "pass"
