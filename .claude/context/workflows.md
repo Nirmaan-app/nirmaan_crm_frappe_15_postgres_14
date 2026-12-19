@@ -117,13 +117,13 @@ Active conditions in `hooks.py`:
 | DocType | Function | Behavior |
 |---------|----------|----------|
 | CRM Task | `get_task_permission_query_conditions` | Administrator → no filter; Sales/Estimations → `assigned_sales = user`; Admin role profile → no filter |
-| CRM BOQ | `get_boq_permission_query_conditions` | System Manager → no filter; all others → `assigned_sales = user` |
+| CRM BOQ | `get_boq_permission_query_conditions` | Admin and Estimations (`roles.sees_all_crm_records`) → no filter; Sales → `assigned_sales = user` |
 
 **Commented-out** (defined in permissions.py but not wired in hooks.py):
 - `CRM Company` → would filter by `assigned_sales`
 - `CRM Contacts` → would filter by `assigned_sales`
 
-**Implementation note:** Task permissions check `CRM Users.nirmaan_role_name` to determine role, not `frappe.get_roles()`. BOQ permissions use `frappe.get_roles()` to check for System Manager.
+**Implementation note:** Task permissions check `CRM Users.nirmaan_role_name` to determine role, not `frappe.get_roles()`. BOQ permissions use the CRM's roles through `roles.sees_all_crm_records` (Administrator, the Admin role, or CRM Estimations User); until B1 (2026-12-15) they checked System Manager, which the Estimations profiles no longer carry.
 
 ---
 

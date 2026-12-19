@@ -7,7 +7,7 @@ import { CRMCompany } from "@/types/NirmaanCRM/CRMCompany";
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { CRMNote } from "@/types/NirmaanCRM/CRMNote";
 import { CRMTask } from "@/types/NirmaanCRM/CRMTask";
-import { useFrappeGetDoc, useFrappeGetDocList, useSWRConfig, useFrappeUpdateDoc } from "frappe-react-sdk";
+import { useFrappeGetCall, useFrappeGetDoc, useFrappeGetDocList, useSWRConfig, useFrappeUpdateDoc } from "frappe-react-sdk";
 import { AlertTriangle, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Plus, RefreshCw, SquarePen, Wallet, Calendar, Clock, FolderOpen, AlarmClock, CalendarPlus, History, ExternalLink } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { useStateSyncedWithParams } from "@/hooks/useSearchParamsManager";
@@ -652,6 +652,9 @@ export const RemarksDisplayItem = ({ label, value, className }) => {
 
 
 // --- TYPE DEFINITIONS ---
+/** Admin and Estimations only; returns Version rows, newest first. */
+const RECORD_HISTORY_API = "nirmaan_crm.api.record_history.get_record_history";
+
 interface DocVersion {
     data: string; // A JSON string containing changes
     creation: string; // ISO date string for when the version was created
@@ -1011,16 +1014,16 @@ export const BOQ = () => {
 
     const canFetchVersionHistory = role != 'CRM Sales User Profile';
 
-    const { data: versionsList, isLoading: versionsLoading } = useFrappeGetDocList<DocVersion>("Version", {
-        filters: { ref_doctype: "CRM BOQ", docname: id },
-        fields: ["name", "owner", "creation", "data"],
-        orderBy: { field: "creation", order: "desc" },
-        limit: 0,
-        // enabled: role != 'CRM Sales User Profile' //
-    }, canFetchVersionHistory ? `all-boqs-filterbyBoq-id${id}` : null, {
+    // Status history through the CRM's own check (nirmaan_crm.api.record_history), not a direct read of Frappe's
+    // Version table, which only System Manager may read (B1: the Estimations profiles no longer carry it).
+    const { data: versionsResponse, isLoading: versionsLoading } = useFrappeGetCall<{ message: DocVersion[] }>(
+        RECORD_HISTORY_API,
+        { doctype: "CRM BOQ", names: JSON.stringify([id]) },
+        canFetchVersionHistory ? `all-boqs-filterbyBoq-id${id}` : null,
         // Avoid recurring retry loops on 403 permission responses.
-        shouldRetryOnError: false,
-    });
+        { shouldRetryOnError: false },
+    );
+    const versionsList = versionsResponse?.message;
 
     const { data: estimationsList, isLoading: estimationsLoading } = useFrappeGetDocList<CRMProjectEstimation>("CRM Project Estimation", {
         filters: [['parent_project', '=', id]],
@@ -1030,15 +1033,14 @@ export const BOQ = () => {
 
     const estimationNames = estimationsList?.map(e => e.name) || [];
 
-    const { data: estVersionsList, isLoading: estVersionsLoading } = useFrappeGetDocList<DocVersion>("Version", {
-        filters: [['ref_doctype', '=', 'CRM Project Estimation'], ['docname', 'in', estimationNames]],
-        fields: ["name", "owner", "creation", "data", "docname"],
-        orderBy: { field: "creation", order: "desc" },
-        limit: 0,
-    }, canFetchVersionHistory && estimationNames.length > 0 ? `all-est-versions-project-${id}` : null, {
+    const { data: estVersionsResponse, isLoading: estVersionsLoading } = useFrappeGetCall<{ message: DocVersion[] }>(
+        RECORD_HISTORY_API,
+        { doctype: "CRM Project Estimation", names: JSON.stringify(estimationNames) },
+        canFetchVersionHistory && estimationNames.length > 0 ? `all-est-versions-project-${id}` : null,
         // Avoid recurring retry loops on 403 permission responses.
-        shouldRetryOnError: false,
-    });
+        { shouldRetryOnError: false },
+    );
+    const estVersionsList = estVersionsResponse?.message;
 
     if (boqLoading || companyLoading || contactLoading || tasksLoading || remarksLoading || estimationsLoading || estVersionsLoading) {
         return <FullPageSkeleton />

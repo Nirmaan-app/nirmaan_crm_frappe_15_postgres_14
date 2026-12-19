@@ -75,6 +75,7 @@ import { PendingTasks } from "./PendingTasks";
 import { StatsGrid } from "./StatsGrid";
 import { useFrappeGetDocList } from "frappe-react-sdk";
 import { useEffect, useMemo } from "react";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cn } from "@/lib/utils";
 import { EstimationsReviewTable } from "./components/EstimationsReviewTable";
 import { BoqBcsReviewTable } from "./components/BoqBcsReviewTable";
@@ -121,8 +122,11 @@ const PROJECT_REVIEW_STATUSES = ["New", "In-Progress", "Partially Submitted"];
 
 export const HomeHeader = () => {
     const navigate = useNavigate();
-    const fullName = localStorage.getItem('fullName'); // From your code
-    const role = localStorage.getItem('role'); // From your code
+    // From the person's record, which HomePage waits for: browser storage is filled from it a moment later, so
+    // straight after sign-in it is still empty and the tabs would pick one tab, then flip to the right one.
+    const { role: liveRole, user: liveUser } = useCurrentUser();
+    const fullName = liveUser?.full_name || localStorage.getItem('fullName');
+    const role = liveRole || localStorage.getItem('role');
 
     const isAdmin = isAdminRole(role);
     const isSalesUser = role === 'CRM Sales User Profile';

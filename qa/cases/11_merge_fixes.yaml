@@ -1,0 +1,138 @@
+suite: FIX
+description: >
+  Checks for the problems the merge QA found and fixed on 15 Dec 2026 (build guide, "QA after the merge"):
+  B1, System Manager off the Estimations profiles and the CRM's tables; B2, the role service removes only the CRM's
+  own roles; B7, a Sales <-> Estimations change no longer signs the person out. The server-side tests are
+  nirmaan_crm/test_no_system_manager.py and test_crm_only_roles.py; these run the same things as a person would.
+  A check that needs Stack's tables or profiles records "n/a" on the CRM's own site.
+
+cases:
+- id: FIX-B1-001
+  title: Admin and Estimations see a project's status history; Sales get no panel
+  area: role-access
+  feature: Project page
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user, est_lead]
+  preconditions: ["a project with status changes (any real project on either site)"]
+  steps:
+    - "Open a project whose status has changed"
+    - "Look for 'Project Status Update History' and its rows"
+  expected:
+    admin: {panel: true, has_entries: true, history_calls: ok}
+    est_user: {panel: true, has_entries: true, history_calls: ok}
+    est_lead: {panel: true, has_entries: true, history_calls: ok}
+    sales: {panel: false, history_calls: none}
+  check: flow
+  params: {name: ui_fix_history_panel}
+  merge: keep
+  notes: >
+    B1: the page used to read Frappe's Version table, which only System Manager may read, and the Estimations
+    profiles carried System Manager for it. Now it asks nirmaan_crm.api.record_history.get_record_history, which
+    lets Admin and Estimations read the history of records they can read. Same on both sites.
+  stories: [US-BOQ-01]
+
+- id: FIX-B1-002
+  title: Estimations are refused on Stack's tables and on Desk
+  area: security
+  feature: Roles
+  type: api
+  priority: P1
+  roles: [est_user, est_lead]
+  preconditions: ["Stack's site: the QA Estimations logins"]
+  steps:
+    - "As the Estimations login, list Projects, Purchase Orders, Project Payments and Vendors"
+    - "Open /app/projects"
+  expected: {all: n/a}
+  check: flow
+  params: {name: fix_estimations_cannot_reach_stack}
+  merge: change
+  after_expected:
+    all: {Projects: denied, Procurement Orders: denied, Project Payments: denied, Vendors: denied, desk: denied}
+  notes: >
+    B1: through System Manager they could read, create, edit and delete all of these and open Desk (measured 15 Dec:
+    389 projects, 7,565 purchase orders, 8,778 payments, 1,307 vendors). n/a on the CRM's own site (no Stack tables).
+
+- id: FIX-B1-003
+  title: A Stack person who carries System Manager (HR) and has no CRM access is refused on every CRM table
+  area: security
+  feature: Roles
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["Stack's site: a throw-away login with Stack's HR profile, made and removed by the check"]
+  steps:
+    - "As Admin, make a login with the Nirmaan HR Executive Profile (it carries System Manager)"
+    - "As that login, list each CRM table"
+  expected: {all: n/a}
+  check: flow
+  params: {name: fix_stack_system_manager_cannot_reach_crm, stack_profile: Nirmaan HR Executive Profile}
+  merge: change
+  after_expected:
+    all: {CRM Company: denied, CRM Contacts: denied, CRM BOQ: denied, CRM Task: denied, CRM Project Estimation: denied}
+  notes: >
+    B1, the other direction: the CRM's tables granted System Manager, and 8 Stack profiles carry it, so 11 Stack-only
+    people could read all CRM data (measured 15 Dec: 439 companies, 512 contacts, 1,050 projects, 6,399 tasks).
+
+- id: FIX-B1-004
+  title: Estimations read and edit packages through their own role
+  area: role-access
+  feature: Packages
+  type: api
+  priority: P1
+  roles: [admin, est_user, est_lead]
+  preconditions: ["QA-Package exists (QA data)"]
+  steps:
+    - "Read QA-Package"
+    - "Save it unchanged (needs write permission)"
+  expected: {all: {read: ok, write: ok}}
+  check: flow
+  params: {name: fix_estimations_use_packages}
+  merge: keep
+  notes: >
+    B1: CRM BOQ Package granted only role names nobody holds ("CRM Estimations User Profile", ...) and System Manager,
+    so Estimations and Admin reached packages through System Manager. It now grants CRM Estimations User and
+    Nirmaan Admin User. Same on both sites.
+
+- id: FIX-B7-001
+  title: Changing a person Sales -> Estimations -> Sales keeps them signed in
+  area: login
+  feature: My Team
+  type: api
+  priority: P2
+  roles: [admin]
+  preconditions: ["qa.sales2 (a Sales person); the check opens a session of its own for them"]
+  steps:
+    - "Sign in as the Sales person"
+    - "As Admin, change them to Estimations, then back to Sales"
+    - "The Sales person's session still works"
+  expected: {all: {still_signed_in: true, login_type_changed: false}}
+  check: flow
+  params: {name: fix_role_change_keeps_session}
+  merge: keep
+  notes: >
+    B7: Estimations carried System Manager (desk access), Sales did not, so the change flipped the login between
+    System User and Website User and Frappe signed the person out everywhere (frappe user.py, user_type change).
+    Since B1 both are website users. Same on both sites.
+  stories: [US-TEAM-01]
+
+- id: FIX-B2-001
+  title: A login with no role profile and roles given by hand keeps System Manager when saved again
+  area: security
+  feature: Roles
+  type: api
+  priority: P2
+  roles: [admin]
+  preconditions: ["Stack's site: a throw-away login made by the check"]
+  steps:
+    - "As Admin, make a login with no role profile; give it System Manager and Nirmaan Project Lead by hand"
+    - "Save it again"
+  expected: {all: n/a}
+  check: flow
+  params: {name: fix_hand_given_roles_kept}
+  merge: change
+  after_expected: {all: {system_manager: true, project_lead: true}}
+  notes: >
+    B2: on Stack's site every login has a people record, so the role service's clean-up ran for any login with no
+    role profile and took off every role a CRM profile gives, System Manager included. It now removes only roles no
+    other profile gives (role_service.crm_only_roles). n/a on the CRM's own site.

@@ -3,6 +3,7 @@ Each flow: open the screen as `role`, do what a user does, then read the saved r
 back as admin and report what was stored. All created records start with 'QA-' and are removed."""
 import datetime as dt
 import re
+from urllib.parse import quote
 
 from . import ui
 
@@ -1642,3 +1643,188 @@ def ui_e2e_deal_followup(ctx, role, p):
     return _run_journey([("1_company_and_project", s1_company_and_project), ("2_mark_hot", s2_mark_hot),
                          ("3_add_remark", s3_add_remark), ("4_lead_submits_then_counters_move", s4_lead_submits_then_counters_move)],
                         cleanup, pages=(page, pl))
+
+
+# ---- MRG-AUTH-005 Signing out of the CRM must not wipe Stack's saved browser data (one web address after the merge)
+STACK_BROWSER_KEYS = {  # keys Stack keeps in the browser (frontend/src/zustand, settings); values are made up
+    "nirmaan-approve-pr-drafts": '{"state":{"qa":"draft"},"version":0}',
+    "nirmaan-boq-locks-disabled": "1",
+}
+
+
+def ui_mrg_logout_keeps_stack_storage(ctx, role, p):
+    """Sign in through the form, put Stack's browser keys beside the CRM's, sign out of the CRM, and see which keys
+    survive. The CRM's sign-out removes only its own keys (step 2.7)."""
+    st, shots = {}, []
+
+    def cleanup():
+        if st.get("page"):
+            try:
+                st["page"].context.close()
+            except Exception:  # noqa: BLE001
+                pass
+            st["page"] = None
+
+    def s1_sign_in():
+        st["page"] = page = _login_via_form(ctx, ctx.env.email(role), ctx.env.password)
+        shots.append(page)
+        return {"role_in_app": ctx.unfmt(_stored_role(page))}
+
+    def s2_stack_keys_saved():
+        page = st["page"]
+        page.evaluate("keys => { for (const [k, v] of Object.entries(keys)) localStorage.setItem(k, v); }",
+                      STACK_BROWSER_KEYS)
+        return {"saved": all(page.evaluate("k => localStorage.getItem(k)", k) == v
+                             for k, v in STACK_BROWSER_KEYS.items())}
+
+    def s3_log_out():
+        page = st["page"]
+        ui.goto(ctx, page, "/")
+        page.locator("header button, nav button").filter(has_text="Q").last.click()
+        page.get_by_text("Log out", exact=True).click()
+        page.wait_for_timeout(2500)
+        return {"route": ctx.env.strip_app(page.url),
+                "crm_role_cleared": page.evaluate("localStorage.getItem('role')") is None,
+                "stack_keys_kept": all(page.evaluate("k => localStorage.getItem(k)", k) == v
+                                       for k, v in STACK_BROWSER_KEYS.items())}
+
+    return _run_journey([("1_sign_in", s1_sign_in), ("2_stack_keys_saved", s2_stack_keys_saved),
+                         ("3_log_out", s3_log_out)], cleanup, pages=shots)
+
+
+# ---- E2E-HOOK-* People records without the login hooks: a login is a CRM member only if the CRM added it,
+# and removing a CRM record never removes the login (both matter once the CRM shares Stack's logins).
+def _shows_text(page, text, timeout=3000):
+    try:
+        page.get_by_text(text, exact=True).locator("visible=true").first.wait_for(state="visible", timeout=timeout)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _close(st, *keys):
+    for k in keys:
+        if st.get(k):
+            try:
+                st[k].context.close()
+            except Exception:  # noqa: BLE001
+                pass
+            st[k] = None
+
+
+def ui_e2e_hook_back_office_login(ctx, role, p):
+    """A login made in the back office (as Stack's Users screen will) signs in but is not a CRM member,
+    is not on My Team, and can be given a User Permission (Stack's project assignment)."""
+    from .flows import HOOK_EMAIL, _new_login, _people_rows, _remove_login, _need_ok
+    admin, pa = ctx.client("admin"), ctx.page(role)
+    table = ctx.env.names["people_table"]
+    email, pw, name = HOOK_EMAIL.format("journey"), ctx.env.password + "x", "QA HookJourney"
+    st, shots = {}, [pa]
+
+    def cleanup():
+        _close(st, "page")
+        _remove_login(admin, email, table)
+
+    def s1_back_office_login():
+        _need_ok(_new_login(admin, email, "HookJourney"), "creating the login")
+        _need_ok(admin.update("User", email, {"new_password": pw}), "setting the password")
+        return {"login_created": True, "crm_record": bool(_people_rows(admin, table, email))}
+
+    def s2_signs_in():
+        st["page"] = page = _login_via_form(ctx, email, pw)
+        shots.append(page)
+        nav = [t.strip() for t in page.locator("nav a, aside a").locator("visible=true").all_inner_texts() if t.strip()]
+        return {"lands_on": ctx.env.strip_app(page.url), "role_in_app": _stored_role(page) or "", "menu_items": nav}
+
+    def s3_not_on_my_team():
+        ui.goto(ctx, pa, "/team")
+        return {"listed": _shows_text(pa, name)}
+
+    def s4_project_assignment():
+        r = admin.insert("User Permission", {"user": email, "allow": "CRM Company",
+                                             "for_value": ctx.data["companies"]["sales"]})
+        return {"saved": r.ok, "crm_record": bool(_people_rows(admin, table, email))}
+
+    return _run_journey([("1_back_office_login", s1_back_office_login), ("2_signs_in", s2_signs_in),
+                         ("3_not_on_my_team", s3_not_on_my_team), ("4_project_assignment", s4_project_assignment)],
+                        cleanup, pages=shots)
+
+
+def ui_e2e_hook_member_removed(ctx, role, p):
+    """A member added by the CRM works; their CRM record is deleted in the back office; the login is kept and
+    still signs in, now with no CRM role, and is gone from My Team."""
+    from .flows import HOOK_EMAIL, _new_member, _people_rows, _remove_login, _need_ok
+    admin, pa = ctx.client("admin"), ctx.page(role)
+    table = ctx.env.names["people_table"]
+    email, pw, name = HOOK_EMAIL.format("removed"), ctx.env.password + "x", "QA HookRemoved"
+    st, shots = {}, [pa]
+
+    def cleanup():
+        _close(st, "page", "page2")
+        _remove_login(admin, email, table)
+
+    def s1_crm_adds_member():
+        _need_ok(_new_member(ctx, admin, email, "HookRemoved", "9000000092"), "adding the member")
+        _need_ok(admin.update("User", email, {"new_password": pw}), "setting the password")
+        ui.goto(ctx, pa, "/team")
+        return {"crm_record": bool(_people_rows(admin, table, email)), "listed": _shows_text(pa, name)}
+
+    def s2_member_signs_in():
+        st["page"] = page = _login_via_form(ctx, email, pw)
+        shots.append(page)
+        return {"lands_on": ctx.env.strip_app(page.url), "role_in_app": ctx.unfmt(_stored_role(page))}
+
+    def s3_crm_record_deleted():
+        _close(st, "page")
+        rows = _people_rows(admin, table, email)
+        d = admin.delete(table, _need(rows, "the CRM record")[0]["name"])
+        login = admin.get_doc("User", email)
+        return {"deleted": d.ok, "login_kept": login.ok, "login_enabled": bool(login.ok and login.data.get("enabled"))}
+
+    def s4_signs_in_again():
+        st["page2"] = page = _login_via_form(ctx, email, pw)
+        shots.append(page)
+        return {"lands_on": ctx.env.strip_app(page.url), "role_in_app": _stored_role(page) or ""}
+
+    def s5_gone_from_my_team():
+        ui.goto(ctx, pa, "/team")
+        return {"listed": _shows_text(pa, name)}
+
+    return _run_journey([("1_crm_adds_member", s1_crm_adds_member), ("2_member_signs_in", s2_member_signs_in),
+                         ("3_crm_record_deleted", s3_crm_record_deleted), ("4_signs_in_again", s4_signs_in_again),
+                         ("5_gone_from_my_team", s5_gone_from_my_team)], cleanup, pages=shots)
+
+
+# ---- B1: the project page's status history, through the CRM's own check (cases/11_merge_fixes.yaml)
+HISTORY_HEADING = "Project Status Update History"
+
+
+def ui_fix_history_panel(ctx, role, p):
+    """Open a project that has status history. Admin and Estimations see the history panel with its rows, read through
+    nirmaan_crm.api.record_history (the page used to read Frappe's Version table, which only System Manager may read);
+    Sales get no panel and the page asks for no history."""
+    admin = ctx.client("admin")
+    rows = admin.get_list("Version", fields=["docname"], limit=50, order_by="creation desc",
+                          filters=[["ref_doctype", "=", "CRM BOQ"], ["data", "like", "%boq_status%"],
+                                   ["docname", "not like", f"{ctx.env.prefix}%"]]).data or []
+    # The newest history can belong to a project deleted since (QA data): take one that still exists.
+    project = next((r["docname"] for r in rows if admin.get_doc("CRM BOQ", r["docname"]).ok), None)
+    if not project:
+        return "no project with history on this site"
+    page = ctx.page(role)
+    calls = []
+    listener = lambda r: calls.append(r.status) if "record_history" in r.url else None  # noqa: E731
+    page.on("response", listener)
+    try:
+        ui.goto(ctx, page, f"/boqs/boq?id={quote(project)}")
+        page.wait_for_timeout(2500)
+        panel = page.get_by_text(HISTORY_HEADING).locator("visible=true")
+        shown = panel.count() > 0
+        entries = 0
+        if shown:
+            panel.first.scroll_into_view_if_needed()
+            entries = panel.first.locator("xpath=ancestor::div[2]").locator("tbody tr").count()
+        return {"panel": shown, "has_entries": entries > 0,
+                "history_calls": "none" if not calls else ("ok" if all(s == 200 for s in calls) else f"failed {calls}")}
+    finally:
+        page.remove_listener("response", listener)

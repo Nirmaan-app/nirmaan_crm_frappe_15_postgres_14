@@ -60,7 +60,7 @@ cases:
   check: api_list_scope
   params: {doctype: CRM BOQ, title_field: boq_name, records: {sales: "{boq:sales}", sales2: "{boq:sales2}"}}
   merge: keep
-  notes: "Estimations see all only because their profiles carry System Manager. Phase 0 removes it and adds a CRM 'see everything' role - this case proves the replacement works."
+  notes: "Until B1 (15 Dec 2026) Estimations saw all only because their profiles carried System Manager. B1 removed it; permissions.py now lets Admin and the CRM Estimations role see every project (roles.sees_all_crm_records). This case proves the replacement works."
   stories: [US-BOQ-01, US-EST-01]
 
 - id: API-LIST-004
@@ -129,8 +129,9 @@ cases:
   expected: {all: {qa_admin: true}}
   check: flow
   params: {name: people_visible}
-  merge: keep
-  notes: "Assignee pickers need every role to list people. After Phase 1 the table is Nirmaan Users."
+  merge: change
+  after_expected: {admin: {qa_admin: true}, default: denied}
+  notes: Assignee pickers need every role to list people. After Phase 1 the table is Nirmaan Users. On Stack's site CRM people cannot read Stack's people table directly; the screens go through people.get_crm_people (plan step 2.4). Estimations still read it until System Manager leaves their profile (step 2.1).
   stories: [US-TEAM-01]
 
 # ------------------------------------------------------- single-record access
@@ -246,7 +247,7 @@ cases:
   roles: [admin, sales, est_user, est_lead]
   preconditions: ["qa.sales2 exists with the Sales profile"]
   steps: ["Call update_crm_member_profile for qa.sales2 with unchanged values"]
-  expected: {admin: ok, sales: denied, est_user: ok, est_lead: ok}
+  expected: {admin: ok, sales: denied, est_user: denied, est_lead: denied}
   after_expected: {admin: ok, sales: denied, est_user: denied, est_lead: denied}
   check: api_call
   params:
@@ -254,7 +255,7 @@ cases:
     args: {user_id: "{email:sales2}", first_name: QA, last_name: SalesTwo, mobile_no: "", role_profile_name: "{profile:sales}"}
   merge: change
   phase: 0
-  notes: "Estimations profiles include System Manager, which this API accepts, so an estimator can promote anyone (even themselves) to Admin. Phase 0 removes System Manager."
+  notes: "Until B1 (15 Dec 2026) the Estimations profiles included System Manager, which this API accepted, so an estimator could promote anyone (even themselves) to Admin. B1 removed System Manager from them and from this API's check, on both sites (decided 15 Dec 2026)."
   stories: [US-TEAM-05]
 
 - id: API-CALL-005
@@ -446,7 +447,7 @@ cases:
   stories: [US-SRCH-01]
 
 - id: SEC-SYS-001
-  title: Estimations users hold System Manager (can read system tables)
+  title: Estimations users cannot read system tables (no System Manager since B1)
   area: security
   feature: Roles
   type: api
@@ -454,17 +455,17 @@ cases:
   roles: [admin, sales, est_user, est_lead]
   preconditions: []
   steps: ["GET /api/resource/Role?limit=1"]
-  expected: {admin: ok, sales: denied, est_user: ok, est_lead: ok}
+  expected: {admin: ok, sales: denied, est_user: denied, est_lead: denied}
   after_expected: {admin: "*", sales: denied, est_user: denied, est_lead: denied}
   check: flow
   params: {name: can_list, doctype: Role}
   merge: change
   phase: 0
-  notes: "Plan decision 1-2: System Manager removed from all CRM profiles."
+  notes: "B1 (15 Dec 2026): System Manager removed from the Estimations profiles on both sites; the CRM Admin profile keeps it (decided 15 Dec 2026)."
   stories: [US-AUTH-03]
 
 - id: SEC-DESK-001
-  title: User type per role (Sales are website users, others system users)
+  title: User type per role (Sales and Estimations are website users, Admin a system user)
   area: security
   feature: Roles
   type: api
@@ -472,11 +473,11 @@ cases:
   roles: [admin, sales, est_user, est_lead]
   preconditions: []
   steps: ["As Administrator: read User.user_type of the role's QA login"]
-  expected: {admin: System User, sales: Website User, est_user: System User, est_lead: System User}
+  expected: {admin: System User, sales: Website User, est_user: Website User, est_lead: Website User}
   check: flow
   params: {name: user_type}
   merge: review
-  notes: "Changes when System Manager is removed in Phase 0 and when Stack profiles are added. Review the after value; nothing in the CRM screens needs desk access."
+  notes: "B1 (15 Dec 2026): without System Manager no Estimations role opens Desk, so Estimations are website users like Sales (nothing in the CRM screens needs desk access), and a Sales <-> Estimations change no longer flips the login type, which signed the person out everywhere (B7). Review the after value when Stack profiles are added."
   stories: [US-AUTH-03]
 
 - id: SEC-ROLE-005

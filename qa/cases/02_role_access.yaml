@@ -23,7 +23,9 @@ cases:
   expected: {all: allowed}
   check: ui_route
   params: {path: /}
-  merge: keep
+  merge: change
+  after_expected: {admin: allowed, sales: allowed, est_user: allowed, est_lead: allowed, norole: "*"}
+  notes: After the merge a login with no CRM access (norole, a Stack-only person) is sent away from /crm by the server check (plan step 2.6, MRG-AUTH-003), so its run changes; review it by hand. The other roles keep today's result.
   stories: [US-AUTH-02]
 
 - id: RBAC-ROUTE-002
@@ -40,8 +42,9 @@ cases:
   expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/", norole: allowed}
   check: ui_route
   params: {path: /companies}
-  merge: keep
-  notes: norole is let through because the guard has no rule for an empty role (see SEC-ROLE-003).
+  merge: change
+  after_expected: {admin: allowed, sales: allowed, est_user: "redirect:/", est_lead: "redirect:/", norole: "*"}
+  notes: norole is let through because the guard has no rule for an empty role (see SEC-ROLE-003). After the merge a login with no CRM access (norole, a Stack-only person) is sent away from /crm by the server check (plan step 2.6, MRG-AUTH-003), so its run changes; review it by hand. The other roles keep today's result.
   stories: [US-COMP-01, US-EST-06]
 
 - id: RBAC-ROUTE-003
@@ -280,7 +283,9 @@ cases:
   expected: {admin: allowed, default: "redirect:/"}
   check: ui_route
   params: {path: /team}
-  merge: keep
+  merge: change
+  after_expected: {admin: allowed, norole: "*", default: "redirect:/"}
+  notes: After the merge a login with no CRM access (norole, a Stack-only person) is sent away from /crm by the server check (plan step 2.6, MRG-AUTH-003), so its run changes; review it by hand. The other roles keep today's result.
   stories: [US-TEAM-01]
 
 - id: RBAC-ROUTE-017
@@ -358,7 +363,14 @@ cases:
     est_lead: [Home, Projects, Tasks]
     norole: []
   check: ui_nav
-  merge: keep
+  merge: change
+  after_expected:
+    admin: [Home, My Team, Company, Contact, Projects, Tasks]
+    sales: [Home, Company, Contact, Projects, Tasks]
+    est_user: [Home, Projects, Tasks]
+    est_lead: [Home, Projects, Tasks]
+    norole: "*"
+  notes: After the merge a login with no CRM access (norole, a Stack-only person) is sent away from /crm by the server check (plan step 2.6, MRG-AUTH-003), so its run changes; review it by hand. The other roles keep today's result.
   stories: [US-AUTH-02, US-EST-06]
 
 - id: RBAC-HOME-001
@@ -380,7 +392,14 @@ cases:
     est_lead: [Estimations Review, BOQ/BCS Review]
     norole: []
   check: ui_tabs
-  merge: keep
+  merge: change
+  after_expected:
+    admin: [Sales Review, Estimations Review, BOQ/BCS Review, Project Review]
+    sales: [Sales Review]
+    est_user: [Estimations Review, BOQ/BCS Review]
+    est_lead: [Estimations Review, BOQ/BCS Review]
+    norole: "*"
+  notes: After the merge a login with no CRM access (norole, a Stack-only person) is sent away from /crm by the server check (plan step 2.6, MRG-AUTH-003), so its run changes; review it by hand. The other roles keep today's result.
   stories: [US-HOME-01, US-HOME-03, US-HOME-04]
 
 - id: RBAC-HOME-002

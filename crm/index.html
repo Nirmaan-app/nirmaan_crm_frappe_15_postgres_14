@@ -22,6 +22,7 @@
 <body>
   <div id="root"></div>
   <script>window.csrf_token = '{{ frappe.session.csrf_token }}';</script>
+  <script>window.crm_on_stack = '{{ on_stack or 0 }}' === '1';</script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

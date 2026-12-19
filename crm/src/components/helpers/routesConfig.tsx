@@ -23,15 +23,17 @@ import { FlowReport } from "@/pages/Reports/FlowReport";
 // --- CHANGE 1: Import the new AuthorizationGuard ---
 import { AuthorizationGuard } from "@/auth/AuthorizationGuard";
 import ForgotPassword from "@/pages/forgot-password";
+import { onStackSite, StackLoginRedirect } from "@/auth/crmSite";
 
 export const appRoutes = [
   {
     path: "/login",
-    element: <LoginPage />,
+    // On Stack's site, Stack's sign-in serves both apps (plan step 2.6).
+    element: onStackSite ? <StackLoginRedirect /> : <LoginPage />,
   },
   {
     path:"/forgot-password",
-    element:<ForgotPassword/>
+    element: onStackSite ? <StackLoginRedirect /> : <ForgotPassword/>
   },
   {
     path: "/",

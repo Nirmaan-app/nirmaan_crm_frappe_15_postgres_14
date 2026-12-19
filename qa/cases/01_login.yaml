@@ -18,8 +18,9 @@ cases:
     - "Click 'Sign in'"
   expected: {all: {route: /, role_in_storage: true}}
   check: ui_login_form
-  merge: keep
-  notes: "After the merge: people in both apps first see the choice screen (plan decision 5); set login_form/landing in env.after.yaml."
+  merge: change
+  after_expected: {admin: {route: /frontend/choose-app, role_in_storage: false}, default: {route: /, role_in_storage: true}}
+  notes: 'After the merge: people in both apps first see the choice screen (plan decision 5); set login_form/landing in env.after.yaml. On Stack''s site sign-in is Stack''s (plan steps 1.6, 2.6): /crm/login and every signed-out visit go to Stack''s sign-in at /frontend/login. An Admin uses both apps, so lands on Stack''s choice page.'
   stories: [US-AUTH-01]
 
 - id: LOGIN-002
@@ -34,7 +35,9 @@ cases:
   expected: {sales: {route: /login, error_shown: true}}
   check: ui_login_form
   params: {bad_password: true}
-  merge: keep
+  merge: change
+  after_expected: {sales: {route: /frontend/login, error_shown: true}}
+  notes: 'On Stack''s site sign-in is Stack''s (plan steps 1.6, 2.6): /crm/login and every signed-out visit go to Stack''s sign-in at /frontend/login.'
   stories: [US-AUTH-01]
 
 - id: LOGIN-003
@@ -49,7 +52,9 @@ cases:
   expected: {anon: "redirect:/login"}
   check: ui_logged_out
   params: {path: /boqs}
-  merge: keep
+  merge: change
+  after_expected: {anon: "redirect:/frontend/login"}
+  notes: 'On Stack''s site sign-in is Stack''s (plan steps 1.6, 2.6): /crm/login and every signed-out visit go to Stack''s sign-in at /frontend/login.'
   stories: [US-AUTH-01]
 
 - id: LOGIN-004
@@ -64,7 +69,9 @@ cases:
   expected: {anon: "redirect:/login"}
   check: ui_logged_out
   params: {path: /team}
-  merge: keep
+  merge: change
+  after_expected: {anon: "redirect:/frontend/login"}
+  notes: 'On Stack''s site sign-in is Stack''s (plan steps 1.6, 2.6): /crm/login and every signed-out visit go to Stack''s sign-in at /frontend/login.'
   stories: [US-AUTH-01]
 
 - id: LOGIN-005
@@ -81,8 +88,9 @@ cases:
   expected: {all: {route: /login, storage_cleared: true, deep_link_after_logout: /login}}
   check: flow
   params: {name: ui_logout}
-  merge: keep
-  notes: "After the merge, logging out of the CRM also ends the Stack session (one login)."
+  merge: change
+  after_expected: {all: {route: /frontend/login, storage_cleared: true, deep_link_after_logout: /frontend/login}}
+  notes: 'After the merge, logging out of the CRM also ends the Stack session (one login). On Stack''s site sign-in is Stack''s (plan steps 1.6, 2.6): /crm/login and every signed-out visit go to Stack''s sign-in at /frontend/login.'
   stories: [US-AUTH-04]
 
 - id: LOGIN-006

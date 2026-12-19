@@ -3,6 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { UserNav } from "@/components/common/UserNav";
+import { AppSwitchButton } from "@/components/common/AppSwitchButton";
 // import logo from "@/assets/logo-svg.svg"; // Option 1: If logo is imported (e.g., from assets)
 import logo from "@/assets/nirmaan-red.svg"
 
@@ -39,7 +40,10 @@ export const MobileNavBar = ({ title, showBackButton }: MobileNavBarProps) => {
                         </Link>
                         <h1 className="text-xl text-primary font-bold whitespace-nowrap">CRM</h1>
                     </div>
-                    <UserNav />
+                    <div className="flex items-center gap-2">
+                        <AppSwitchButton />
+                        <UserNav />
+                    </div>
                 </div>
             ) : (
                 <div className="dark:text-white relative flex justify-center items-center h-6">

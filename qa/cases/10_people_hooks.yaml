@@ -1,0 +1,204 @@
+suite: HOOK
+description: >
+  The CRM no longer hooks into logins (nirmaan_crm/hooks.py, plan step 2.2): it used to copy every new or saved
+  login into CRM Users, delete the login when a CRM Users record was deleted, and open the person's CRM record
+  whenever a User Permission was added (which failed for anyone without one). On Stack's site those hooks would
+  turn every Stack login into a CRM member, delete Stack logins, and break Stack's project assignment. These cases
+  check that a CRM record is now made only by the CRM's own Add, changed only by its own Edit, and that the login
+  and the CRM record are independent. E2E-TEAM-001 covers Add and Edit through the screens.
+  The API cases use the QA Admin, who can still create logins and permissions in the back office today (System
+  Manager, plan A9); after the merge the people table is Stack's Nirmaan Users, so they are reviewed by hand.
+
+cases:
+- id: HOOK-001
+  title: A login made in the back office gets no CRM record, on creation or on save
+  area: integration
+  feature: People records
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["No login qa.hook-login@nirmaan.test (created and removed by the case)"]
+  steps:
+    - "Create a login in the back office (not through My Team)"
+    - "Look for a CRM record for it"
+    - "Save the login again (change its last name) and look again"
+  expected: {admin: {login_created: true, crm_record_after_create: false, login_saved: true, crm_record_after_save: false}}
+  check: flow
+  params: {name: hook_back_office_login}
+  merge: change
+  after_expected: {admin: {login_created: true, crm_record_after_create: true, login_saved: true, crm_record_after_save: true}}
+  notes: Was User after_insert and on_update (create_user_profile). Also proves the role service lets a login with no CRM record be saved. On Stack's site Stack gives every login a Nirmaan Users record and keeps its name and mobile in step with the login; CRM access is the CRM Role on that record, not the record itself (plan step 2.4).
+  stories: [US-TEAM-01, US-AUTH-03]
+
+- id: HOOK-002
+  title: Editing a member's login in the back office leaves their CRM record unchanged
+  area: integration
+  feature: People records
+  type: api
+  priority: P2
+  roles: [admin]
+  preconditions: ["qa.sales2 exists with the Sales profile"]
+  steps:
+    - "Change qa.sales2's last name and mobile on the login (back office)"
+    - "Read their CRM record; restore the login"
+  expected: {admin: {login_saved: true, crm_last_name_unchanged: true, crm_mobile_unchanged: true, crm_role: "{profile:sales}"}}
+  check: flow
+  params: {name: hook_login_save_keeps_crm_record}
+  merge: change
+  after_expected: {admin: {login_saved: true, crm_last_name_unchanged: false, crm_mobile_unchanged: false, crm_role: "{profile:sales}"}}
+  notes: >
+    Was User on_update (on_user_update), which copied name, mobile and profile into CRM Users. The CRM's own Edit
+    (HOOK-005, INT-TEAM-001) writes both records; edits made directly on the login no longer reach the CRM.
+    On Stack's site Stack gives every login a Nirmaan Users record and keeps its name and mobile in step with the login; CRM access is the CRM Role on that record, not the record itself (plan step 2.4).
+  stories: [US-TEAM-05]
+
+- id: HOOK-003
+  title: Deleting a CRM record keeps the person's login and User Permissions
+  area: integration
+  feature: People records
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["No login qa.hook-member@nirmaan.test (created and removed by the case)"]
+  steps:
+    - "Add a member through the CRM's Add (create_crm_user)"
+    - "Give the login a User Permission"
+    - "Delete the member's CRM record in the back office"
+    - "Check the login and its User Permission"
+  expected: {admin: {permission_added: true, crm_record_deleted: true, login_kept: true, login_enabled: true, permission_kept: true}}
+  check: flow
+  params: {name: hook_member_delete_keeps_login}
+  merge: change
+  after_expected: {admin: {permission_added: true, crm_record_deleted: "*", login_kept: true, login_enabled: "*", permission_kept: "*"}}
+  notes: >
+    Was CRM Users on_trash (integrations/controllers/crm_users.py), which deleted the login and all its User
+    Permissions. After the merge the record is Stack's Nirmaan Users, whose delete runs Stack's exit (switches the
+    login off, removes permissions; System Manager only), so those values are recorded and reviewed.
+  stories: [US-TEAM-01]
+
+- id: HOOK-004
+  title: A User Permission can be added for a login with no CRM record
+  area: integration
+  feature: People records
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["No logins qa.hook-bare@ / qa.hook-perm@nirmaan.test (created and removed by the case)"]
+  steps:
+    - "Create a login in the back office, with no CRM record"
+    - "Add a User Permission for it (what Stack does when it assigns a project)"
+    - "Add a member through the CRM's Add and give them a User Permission too"
+  expected: {admin: {added_for_login_without_crm_record: true, crm_record_created: false, added_for_member: true, member_record_unchanged: true}}
+  check: flow
+  params: {name: hook_permission_without_crm_record}
+  merge: change
+  after_expected: {admin: {added_for_login_without_crm_record: true, crm_record_created: true, added_for_member: true, member_record_unchanged: true}}
+  notes: >
+    Was User Permission after_insert (integrations/controllers/user_permission.py): it opened the person's CRM
+    record without a check, so for a login with no record the whole save failed. On Stack's site that is every
+    project assignment for a Stack-only person (project-form/index.tsx, useProjectOverviewTabApi.ts).
+    On Stack's site Stack gives every login a Nirmaan Users record and keeps its name and mobile in step with the login; CRM access is the CRM Role on that record, not the record itself (plan step 2.4).
+    The member's record stays unchanged on Stack's site too: Stack copies and counts as a project only a
+    permission on Projects, so one on a CRM Company does not set has_project (Stack's B5 fix, 16 Dec 2026).
+  stories: [US-AUTH-03]
+
+- id: HOOK-005
+  title: The CRM's own Edit writes name, mobile and role to both the login and the CRM record
+  area: integration
+  feature: My Team
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["No login qa.hook-edit@nirmaan.test (created and removed by the case)"]
+  steps:
+    - "Add a member through the CRM's Add"
+    - "Edit them through the CRM's Edit (update_crm_member_profile): new last name, mobile and designation"
+    - "Read the login and the CRM record"
+  expected:
+    admin:
+      saved: true
+      login: {last_name: HookEdited, mobile_no: "9000000093"}
+      crm_record: {last_name: HookEdited, mobile_no: "9000000093", role: "{profile:est_user}"}
+  check: flow
+  params: {name: hook_crm_edit_updates_both}
+  merge: review
+  notes: "The login hook used to copy these across; now set_crm_role (people.py) saves both records itself."
+  stories: [US-TEAM-05]
+
+- id: E2E-HOOK-001
+  title: Journey - a login made in the back office signs in but is not a CRM member
+  area: integration
+  feature: Login + My Team + People records
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["No login qa.hook-journey@nirmaan.test (created and removed by the journey)"]
+  steps:
+    - "1. Admin creates a login in the back office (as Stack's Users screen will after the merge)"
+    - "2. The person signs in through the login form"
+    - "3. Admin opens My Team: the person is not listed"
+    - "4. The login is given a User Permission (Stack's project assignment)"
+  expected:
+    admin:
+      1_back_office_login: {login_created: true, crm_record: false}
+      2_signs_in: {lands_on: /, role_in_app: "", menu_items: [CRM]}
+      3_not_on_my_team: {listed: false}
+      4_project_assignment: {saved: true, crm_record: false}
+  check: flow
+  params: {name: ui_e2e_hook_back_office_login}
+  merge: change
+  after_expected: {admin: {1_back_office_login: {login_created: true, crm_record: true}, 2_signs_in: {lands_on: /frontend, role_in_app: "", menu_items: []}, 3_not_on_my_team: {listed: false}, 4_project_assignment: {saved: true, crm_record: true}}}
+  notes: Step 2 matches a login with no CRM role (E2E-AUTH-001 step 5). After the merge the /crm door (MRG-AUTH-003) sends this person to Stack. On Stack's site Stack gives every login a Nirmaan Users record and keeps its name and mobile in step with the login; CRM access is the CRM Role on that record, not the record itself (plan step 2.4). A login with no CRM access lands on Stack (the /crm door).
+  stories: [US-AUTH-01, US-AUTH-03, US-TEAM-01]
+
+- id: E2E-HOOK-002
+  title: Journey - a member's CRM record is deleted; their login stays and signs in with no CRM role
+  area: integration
+  feature: Login + My Team + People records
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["No login qa.hook-removed@nirmaan.test (created and removed by the journey)"]
+  steps:
+    - "1. Admin adds a member through the CRM's Add; My Team lists them"
+    - "2. The member signs in: Sales role"
+    - "3. The member's CRM record is deleted in the back office: the login stays, switched on"
+    - "4. The person signs in again: no CRM role"
+    - "5. Admin opens My Team: no longer listed"
+  expected:
+    admin:
+      1_crm_adds_member: {crm_record: true, listed: true}
+      2_member_signs_in: {lands_on: /, role_in_app: "{profile:sales}"}
+      3_crm_record_deleted: {deleted: true, login_kept: true, login_enabled: true}
+      4_signs_in_again: {lands_on: /, role_in_app: ""}
+      5_gone_from_my_team: {listed: false}
+  check: flow
+  params: {name: ui_e2e_hook_member_removed}
+  merge: change
+  after_expected: {admin: {1_crm_adds_member: {crm_record: true, listed: true}, 2_member_signs_in: {lands_on: /, role_in_app: "{profile:sales}"}, 3_crm_record_deleted: {deleted: true, login_kept: true, login_enabled: false}, 4_signs_in_again: {lands_on: /frontend/login, role_in_app: ""}, 5_gone_from_my_team: {listed: false}}}
+  notes: 'Before the hooks were removed, step 3 also deleted the login and step 4 could not sign in. After the merge removing CRM access is Stack''s ''Remove CRM access'' (plan step 5.2). On Stack''s site deleting the person''s Nirmaan Users record is Stack''s exit: the login stays but is switched off, so they cannot sign in (plan step 5.2 adds Remove CRM access).'
+  stories: [US-AUTH-01, US-TEAM-01]
+
+- id: HOOK-006
+  title: A package lead and an estimation assignee may be any login, with or without a CRM record
+  area: integration
+  feature: Packages + Estimations
+  type: api
+  priority: P1
+  roles: [admin]
+  preconditions: ["QA-Package and the Sales QA project's estimation row exist (data setup)"]
+  steps:
+    - "Create a login in the back office, with no CRM record"
+    - "Make it QA-Package's lead and the assignee of an estimation row; restore both"
+  expected: {admin: {login_has_crm_record: false, package_lead_saved: true, estimation_assignee_saved: true}}
+  check: flow
+  params: {name: link_to_login_without_crm_record}
+  merge: change
+  after_expected: {admin: {login_has_crm_record: true, package_lead_saved: true, estimation_assignee_saved: true}}
+  notes: >
+    Plan step 2.3: CRM BOQ Package.assigned_lead and CRM Project Estimation.assigned_to link to User. They linked
+    to CRM Users, which goes away at the merge, so saving either would fail on a link to a missing table. Stored
+    values are emails, the same in both tables.
+    On Stack's site Stack gives every login a Nirmaan Users record and keeps its name and mobile in step with the login; CRM access is the CRM Role on that record, not the record itself (plan step 2.4).
+  stories: [US-EST-06]
+

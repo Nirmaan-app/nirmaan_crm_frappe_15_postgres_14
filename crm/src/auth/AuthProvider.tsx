@@ -3,6 +3,7 @@
 import { FrappeError, useFrappeAuth,useSWRConfig } from 'frappe-react-sdk';
 import { createContext, PropsWithChildren, useContext, FC } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { clearCrmStorage } from "@/auth/crmStorage";
 
 // Define the shape of the authentication context
 interface AuthContextType {
@@ -87,12 +88,9 @@ export const AuthProvider: FC<PropsWithChildren> = ({ children }) => {
     // };
 
       const handleLogout = async () => {
-        localStorage.removeItem("app-cache");
         return sdkLogout().then(() => {
-          //Clear cache on logout
-          sessionStorage.clear();
-          localStorage.clear();
-          
+          // Only the CRM's own keys: Stack shares this browser storage on its site (plan step 2.7).
+          clearCrmStorage();
           return mutate(() => true, undefined, false);
         });
     }

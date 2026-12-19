@@ -108,9 +108,14 @@ Path aliases configured: `@/*` → `./src/*`
 
 Custom permission query conditions in `permissions.py`:
 - `task_permission_query_conditions` - Filter tasks by assigned_sales
-- `boq_permission_query_conditions` - Filter BOQs by assigned_sales
+- `boq_permission_query_conditions` - Admin and Estimations see every BOQ (`roles.sees_all_crm_records`); Sales only their own (assigned_sales)
 
-User creation auto-generates CRM Users profile via `integrations/controllers/crm_users.py`.
+No CRM profile except Admin carries System Manager, and no CRM table grants it (B1, 2026-12-15): on Stack's site that
+Frappe-wide role opened all of Stack to Estimations, and the CRM's tables to Stack's HR, PMO and others who carry it.
+Use the CRM's own roles (`roles.py`), never `"System Manager" in frappe.get_roles()`. A project's status history is read
+through `api/record_history.get_record_history` (Frappe's Version table is System Manager-only).
+
+People are created and changed only by the CRM's own Add / Edit (`people.py`); on Stack's site by Stack's Users screen.
 
 4 role profiles exist: Admin, Sales, Estimations User, Estimations Lead. The Lead profile shares backend roles with Estimations User but is differentiated by role-profile name string.
 

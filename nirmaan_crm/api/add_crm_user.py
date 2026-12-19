@@ -37,8 +37,9 @@ def create_crm_user(email, first_name, last_name, role_profile_name,mobile_no):
         })
 
         # 4. The CRM people record is created here, with the role, BEFORE the login, so the role service
-        # gives the CRM roles as the login is created. (It used to be created afterwards by the User
-        # after_insert hook, copying the login's profile; that hook now finds the record and skips.)
+        # gives the CRM roles as the login is created. This is the only place a CRM record is created: the
+        # User hooks that copied every new login into the CRM's people table are removed (they would copy all
+        # of Stack's logins once the CRM shares Stack's site).
         crm_member = crm_member_for(email.strip().lower(), create=True)
         crm_member.update({
             "first_name": first_name,
