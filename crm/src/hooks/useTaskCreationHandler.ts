@@ -1,4 +1,5 @@
 import { useDialogStore } from "@/store/dialogStore";
+import { isAdminRole } from "@/utils/roles";
 
 
 export const useTaskCreationHandler = () => {
@@ -14,7 +15,7 @@ export const useTaskCreationHandler = () => {
             openNewTaskDialog({ ...context, task_profile: 'Sales' });
         } else if (role === 'CRM Estimations User Profile' || role === 'CRM Estimations Lead Profile') {
             openNewEstimationTaskDialog({ ...context, task_profile: 'Estimates' });
-        } else if (role === 'Nirmaan Admin User Profile') {
+        } else if (isAdminRole(role)) {
             openSelectTaskProfileDialog({
                 originalContext: context,
                 onSelect: (profile) => {

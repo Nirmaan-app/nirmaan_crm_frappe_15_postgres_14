@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ADMIN_ROLE } from "@/utils/roles";
 
 /**
  * A custom hook to check user roles based on Frappe's boot information.
@@ -32,7 +33,7 @@ export const useUserRoles = () => {
             roles: mockRoles,
             isSalesUser: mockRoles.includes('CRM Sales User'),
             isEstimationsUser: mockRoles.includes('CRM Estimations User'),
-            isAdminUser: mockRoles.includes('Nirmaan Admin User'),
+            isAdminUser: mockRoles.includes(ADMIN_ROLE),
             isSystemManager: mockRoles.includes('System Manager'),
         };
     }
@@ -41,7 +42,7 @@ export const useUserRoles = () => {
         roles,
         isSalesUser: roles.includes('CRM Sales User'),
         isEstimationsUser: roles.includes('CRM Estimations User'),
-        isAdminUser: roles.includes('Nirmaan Admin User'),
+        isAdminUser: roles.includes(ADMIN_ROLE),
         isSystemManager: roles.includes('System Manager'),
     };
 };

@@ -3,6 +3,8 @@
 import frappe
 from frappe.utils import random_string
 
+from nirmaan_crm.roles import is_admin
+
 # This decorator is crucial. It exposes the function as a public API endpoint.
 @frappe.whitelist()
 def create_crm_user(email, first_name, last_name, role_profile_name,mobile_no):
@@ -12,7 +14,7 @@ def create_crm_user(email, first_name, last_name, role_profile_name,mobile_no):
     """
     # 1. SECURITY: Check if the currently logged-in user has the required role.
     # This is the most important part.
-    if "Nirmaan Admin User" not in frappe.get_roles():
+    if not is_admin():
         frappe.throw("You do not have permission to create new users.", frappe.PermissionError)
 
     # 2. VALIDATION: Check if the user already exists.

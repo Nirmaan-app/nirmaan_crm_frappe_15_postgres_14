@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { useDialogStore } from '@/store/dialogStore';
 import { CRMBOQ } from '@/types/NirmaanCRM/CRMBOQ';
 import { SquarePen } from 'lucide-react';
+import { isAdminRole } from "@/utils/roles";
 
 interface BoqBcsStatusCardProps {
     boq: CRMBOQ;
@@ -20,7 +21,7 @@ export const BoqBcsStatusCard = ({ boq }: BoqBcsStatusCardProps) => {
     const { openEditBcsStatusDialog } = useDialogStore();
 
     const role = localStorage.getItem('role');
-    const canEdit = role === 'Nirmaan Admin User Profile' || role === 'CRM Estimations User Profile' || role === 'CRM Estimations Lead Profile';
+    const canEdit = isAdminRole(role) || role === 'CRM Estimations User Profile' || role === 'CRM Estimations Lead Profile';
 
     const handleUpdateBcsStatusClick = () => {
         if (boq) {

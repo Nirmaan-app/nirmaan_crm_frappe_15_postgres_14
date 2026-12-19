@@ -19,6 +19,7 @@ import { nameValidationSchema, INVALID_NAME_CHARS_REGEX } from "@/constants/name
 import { PackagesMultiSelect } from "./components/PackagesMultiSelect";
 import { serializePackages } from "@/constants/boqPackages";
 import { httpUrlSchema } from "@/constants/boqZodValidation";
+import { ADMIN_PROFILE } from "@/utils/roles";
 
 const normalizeStatus = (status?: string) =>
   (status || "")
@@ -188,7 +189,7 @@ export const NewBoqForm = ({ onSuccess }: NewBoqFormProps) => {
   
   const { companyId: companyIdFromContext, contactId: contactIdFromContext } = newBoq.context;
   const isAdminOrEstimationsLead =
-    normalizedRole === "nirmaan admin user profile" ||
+    normalizedRole === ADMIN_PROFILE.toLowerCase() ||
     normalizedRole === "crm estimations lead profile";
   const isEstimationsUser =
     normalizedRole === "crm estimations user profile";

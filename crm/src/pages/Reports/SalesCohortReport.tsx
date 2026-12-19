@@ -12,11 +12,12 @@ import { CohortMatrix } from './components/CohortMatrix';
 import { CohortSummaryStrip } from './components/CohortSummaryStrip';
 import { CohortEmptyState } from './components/CohortEmptyState';
 import { getLatestCohortKey } from './utils/cohortRange';
+import { isAdminRole } from "@/utils/roles";
 
 export const SalesCohortReport = () => {
   const navigate = useNavigate();
   const role = localStorage.getItem('role');
-  const isAdmin = role === 'Nirmaan Admin User Profile';
+  const isAdmin = isAdminRole(role);
 
   const [cohortRaw, setCohortRaw] = useStateSyncedWithParams<string>(
     'cohort',

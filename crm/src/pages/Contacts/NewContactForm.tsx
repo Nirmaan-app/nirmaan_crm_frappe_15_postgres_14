@@ -17,6 +17,7 @@ import {CRMContacts} from "@/types/NirmaanCRM/CRMContacts"
 import {CustomAttachment} from "@/components/helpers/CustomAttachment"
 //Getting Role For Assigned
 import {useUserRoleLists} from "@/hooks/useUserRoleLists"
+import { isAdminRole } from "@/utils/roles";
 
 
 const contactFormSchema = z.object({
@@ -315,7 +316,7 @@ const dataToSave={
           )}
         />
 
-        {role==="Nirmaan Admin User Profile" &&(
+        {isAdminRole(role) &&(
                  <FormField
                             control={form.control}
                             name="assigned_sales"

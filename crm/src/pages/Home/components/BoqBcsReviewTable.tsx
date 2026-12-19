@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useFrappeGetDocList } from "frappe-react-sdk";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PendingEstimationsTable } from "./PendingEstimationsTable";
+import { isAdminRole } from "@/utils/roles";
 
 const TARGET_STATUSES = new Set(["new", "in progress", "in-progress", "partial boq submitted", "revision pending", "hold"]);
 const EXCLUDED_PROJECT_STATUSES = new Set(["won", "lost", "dropped", "hold"]);
@@ -10,7 +11,7 @@ const normalizeStatus = (status: string) => (status || "").toLowerCase().replace
 export const BoqBcsReviewTable = () => {
     // role based access
     const role = localStorage.getItem("role");
-    const isEstimationLead = role === "CRM Estimations lead Profile" || role === "CRM Estimations Lead Profile" || role === "Nirmaan Admin User Profile";
+    const isEstimationLead = role === "CRM Estimations lead Profile" || role === "CRM Estimations Lead Profile" || isAdminRole(role);
     const isEstimationsTeam = role === "CRM Estimations User Profile" || role === "Nirmaan Estimates User Profile" || isEstimationLead;
     const userEmail = localStorage.getItem("userId") || "";
 

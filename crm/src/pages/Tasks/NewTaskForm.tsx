@@ -19,6 +19,7 @@ import { UNKNOWN_CONTACT_OPTION } from "@/constants/unknownContact";
 
 // import { taskTypeOptions } from "@/constants/dropdownData";
 import { salesTaskTypeOptions } from "@/constants/dropdownData"; // --- CHANGE 1: Import sales-specific options ---
+import { isAdminRole } from "@/utils/roles";
 
 const taskFormSchema = z.object({
   type: z.string().min(1, "Task type is required"),
@@ -155,7 +156,7 @@ export const NewTaskForm = ({ onSuccess }: NewTaskFormProps) => {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {/* Task Type, Date, Time are always selectable */}
-        {role === "Nirmaan Admin User Profile" && (
+        {isAdminRole(role) && (
           <FormField
             control={form.control}
             name="assigned_sales"

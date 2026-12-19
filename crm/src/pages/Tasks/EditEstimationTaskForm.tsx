@@ -18,6 +18,7 @@ import { formatDateWithOrdinal } from "@/utils/FormatDate";
 import { Calendar } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useUserRoleLists } from "@/hooks/useUserRoleLists"
+import { isAdminRole } from "@/utils/roles";
 
 
 // --- CHANGE 1: Create a flexible Zod schema for all modes ---
@@ -191,7 +192,7 @@ export const EditEstimationTaskForm = ({ onSuccess }: EditEstimationTaskFormProp
                 {/* --- CHANGE 5: Conditional UI for 'edit' and 'scheduleNext' modes --- */}
                 {(mode === 'edit' || mode === 'scheduleNext') && (
                     <>
-                    {role === "Nirmaan Admin User Profile" && (
+                    {isAdminRole(role) && (
                                               <FormField
                                                 control={form.control}
                                                 name="assigned_sales"

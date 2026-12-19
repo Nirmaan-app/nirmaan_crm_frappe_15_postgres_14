@@ -14,6 +14,7 @@ from nirmaan_crm.api.reports._shared import (
     _serialize_dt,
     _status_at,
 )
+from nirmaan_crm.roles import is_admin_profile
 
 
 def _build_month_specs(cohort_months):
@@ -93,7 +94,7 @@ def get_sales_cohort_report(cohort_months, assigned_sales=None):
         frappe.throw("At least one cohort month is required")
 
     role_profile = _resolve_role_profile()
-    is_admin = role_profile == "Nirmaan Admin User Profile"
+    is_admin = is_admin_profile(role_profile)
     is_sales = role_profile == "CRM Sales User Profile"
     if not (is_admin or is_sales):
         frappe.throw("Not permitted to view reports", frappe.PermissionError)

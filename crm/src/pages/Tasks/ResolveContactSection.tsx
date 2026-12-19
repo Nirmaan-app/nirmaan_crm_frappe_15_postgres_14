@@ -17,6 +17,7 @@ import { toast } from "@/hooks/use-toast";
 import { useUserRoleLists } from "@/hooks/useUserRoleLists";
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { UNKNOWN_CONTACT_ID } from "@/constants/unknownContact";
+import { isAdminRole } from "@/utils/roles";
 
 const resolveContactSchema = z.object({
   first_name: z.string().min(1, "Name is required"),
@@ -187,7 +188,7 @@ export const ResolveContactSection = ({ companyId, taskName, onResolved }: Resol
                   <FormField name="other_department" control={form.control} render={({ field }) => (<FormItem><FormLabel>Specify department</FormLabel><FormControl><Input placeholder="Enter department" {...field} /></FormControl><FormMessage /></FormItem>)} />
                 )}
                 <FormField name="linkedin_profile" control={form.control} render={({ field }) => (<FormItem><FormLabel>LinkedIn Profile URL</FormLabel><FormControl><Input placeholder="https://linkedin.com/in/..." {...field} /></FormControl><FormMessage /></FormItem>)} />
-                {role === "Nirmaan Admin User Profile" && (
+                {isAdminRole(role) && (
                   <FormField name="assigned_sales" control={form.control} render={({ field }) => (<FormItem><FormLabel>Assigned Salesperson</FormLabel><FormControl><ReactSelect options={salesUserOptions} value={salesUserOptions.find(u => u.value === field.value)} onChange={val => field.onChange(val?.value)} placeholder="Select a salesperson..." isLoading={usersLoading} menuPosition="auto" /></FormControl><FormMessage /></FormItem>)} />
                 )}
                 <div className="flex gap-2 justify-end">

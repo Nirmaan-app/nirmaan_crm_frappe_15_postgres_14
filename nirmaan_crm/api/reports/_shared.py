@@ -2,6 +2,8 @@ import json
 
 import frappe
 
+from nirmaan_crm.roles import ADMIN_PROFILE
+
 LOCK_STATUSES = {"Won", "Lost", "Dropped", "Hold", "Negotiation"}
 
 CANONICAL_STATUSES = [
@@ -105,5 +107,5 @@ def _status_at(boq, events, month_end_dt):
 def _resolve_role_profile():
     user = frappe.session.user
     if user == "Administrator":
-        return "Nirmaan Admin User Profile"
+        return ADMIN_PROFILE
     return frappe.db.get_value("CRM Users", user, "nirmaan_role_name")

@@ -533,6 +533,7 @@ import { StatusPill } from "./TasksVariantPage";
 import { formatDate, formatTime12Hour, formatDateWithOrdinal, formatCasualDate } from "@/utils/FormatDate";
 
 import { useTaskEditor } from "@/hooks/useTaskEditor"; // --- CHANGE 1: Import the new hook ---
+import { isAdminRole } from "@/utils/roles";
 
 // A reusable type for tasks that include contact/company names
 type EnrichedTask = CRMTask & {
@@ -854,7 +855,7 @@ export const TaskList = ({ onTaskSelect, activeTaskId }: TaskListProps) => {
         <div className="space-y-4 mb-20">
             <FilterControls onDateRangeChange={setDateRange} dateRange={dateRange} />
             {/* MODIFIED: Conditionally render ONLY for Admin */}
-            {role === 'Nirmaan Admin User Profile' && (
+            {isAdminRole(role) && (
                 <div className="mt-4">
                     <AssignmentFilterControls onFilterChange={setAssignmentFilters} filterType="task" />
                 </div>

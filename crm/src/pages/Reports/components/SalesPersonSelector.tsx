@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useFrappeGetDocList } from 'frappe-react-sdk';
 import ReactSelect from 'react-select';
 import { Label } from '@/components/ui/label';
+import { ADMIN_PROFILE } from "@/utils/roles";
 
 interface SalesUser {
   name: string;
@@ -19,7 +20,7 @@ export const SalesPersonSelector = ({ value, onChange }: Props) => {
     'CRM Users',
     {
       fields: ['name', 'full_name', 'email'],
-      filters: [['nirmaan_role_name', 'in', ['CRM Sales User Profile', 'Nirmaan Admin User Profile']]],
+      filters: [['nirmaan_role_name', 'in', ['CRM Sales User Profile', ADMIN_PROFILE]]],
       orderBy: { field: 'full_name', order: 'asc' },
       limit: 0,
     },

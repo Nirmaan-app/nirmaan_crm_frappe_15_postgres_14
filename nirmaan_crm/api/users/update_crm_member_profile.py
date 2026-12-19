@@ -1,17 +1,20 @@
 import frappe
 
+from nirmaan_crm.roles import ADMIN_PROFILE, is_admin
+
 
 ALLOWED_ROLE_PROFILES = {
     "CRM Sales User Profile",
     "CRM Estimations User Profile",
     "CRM Estimations Lead Profile",
-    "Nirmaan Admin User Profile",
+    ADMIN_PROFILE,
 }
 
 
 def _require_admin_access():
     roles = set(frappe.get_roles())
-    if "System Manager" in roles or "Nirmaan Admin User" in roles:
+    # System Manager is still let in here, as today; replacing it is a separate step (plan A9).
+    if "System Manager" in roles or is_admin():
         return
     frappe.throw(
         "You do not have permission to update team members.",

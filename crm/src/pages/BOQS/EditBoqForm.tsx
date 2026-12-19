@@ -22,6 +22,7 @@ import { parsePackages, serializePackages } from "@/constants/boqPackages";
 import { ReusableAlertDialog } from "@/components/ui/ReusableDialogs";
 import { isCascadeDerivedBoqStatus } from "@/hooks/useStatusStyles";
 import { useUserRoleLists } from "@/hooks/useUserRoleLists";
+import { ADMIN_PROFILE } from "@/utils/roles";
 
 const normalizeStatus = (status?: string) =>
   (status || "")
@@ -57,7 +58,7 @@ export const EditBoqForm = ({ onSuccess }: EditBoqFormProps) => {
 
   const normalizedRole = (localStorage.getItem("role") || "").toLowerCase().trim();
   const canEditAssignedSales =
-    normalizedRole === "nirmaan admin user profile" ||
+    normalizedRole === ADMIN_PROFILE.toLowerCase() ||
     normalizedRole === "crm estimations lead profile";
   const { salesUserOptions, isLoading: salesUsersLoading } = useUserRoleLists();
 

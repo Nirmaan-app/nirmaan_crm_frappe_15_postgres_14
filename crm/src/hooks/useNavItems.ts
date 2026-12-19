@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { items } from "@/constants/navItems";
 import { useAuth } from "@/auth/AuthProvider";
+import { isAdminRole } from "@/utils/roles";
 
 interface NavItem {
   label: string;
@@ -26,7 +27,7 @@ const getFilteredNavItems = (role: string | null): NavItem[] => {
   if (isEstimationsRole) {
     return items.filter(item => ['Home', 'Projects', 'Tasks'].includes(item.label));
   }
-  if (role === 'Nirmaan Admin User Profile') {
+  if (isAdminRole(role)) {
     return items;
   }
   return items.filter(item => !item.adminOnly);

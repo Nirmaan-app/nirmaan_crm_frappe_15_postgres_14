@@ -32,6 +32,7 @@ import { ProjectEstimationsTable, CRMProjectEstimation } from "./components/Proj
 import { FinancialBreakdownDialog } from "./components/FinancialBreakdownDialog";
 import { BoqBcsTaskExport } from "./components/BoqBcsTaskExport";
 import { cn } from "@/lib/utils";
+import { isAdminRole } from "@/utils/roles";
 
 // ============================================================================================
 // START OF CHANGES: Implementing the new Task Creation Handler and Role-Based Filtering
@@ -158,7 +159,7 @@ const BoqTaskDetails = ({ allTasks, boqId, companyId, contactId }: { allTasks: C
     const salesTasks = useMemo(() => allTasks?.filter(task => task.task_profile === 'Sales') || [], [allTasks]);
 
     // Role-based rendering logic
-    if (role === 'Nirmaan Admin User Profile') {
+    if (isAdminRole(role)) {
         return (
             <div className="space-y-6">
                 <TaskListSection title="Sales Tasks" tasks={salesTasks} boqId={boqId} companyId={companyId} contactId={contactId} taskProfile="Sales" disableTaskCreate={true} />
@@ -184,7 +185,7 @@ const ProjectOverviewCard = ({ boq, contact, company, estimations }: { boq: CRMB
     const { getUserFullNameByEmail } = useUserRoleLists();
     const role = localStorage.getItem('role');
     const isSalesProfile = role === 'CRM Sales User Profile';
-    const canManageStatus = role === 'CRM Sales User Profile' || role === 'Nirmaan Admin User Profile' || role === 'CRM Estimations Lead Profile';
+    const canManageStatus = role === 'CRM Sales User Profile' || isAdminRole(role) || role === 'CRM Estimations Lead Profile';
 
     const [financialOpen, setFinancialOpen] = useState(false);
 

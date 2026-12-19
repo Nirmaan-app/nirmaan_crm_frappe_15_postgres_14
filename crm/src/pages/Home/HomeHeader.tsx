@@ -92,6 +92,7 @@ import { useStateSyncedWithParams } from "@/hooks/useSearchParamsManager";
 // import { useUserRoleLists } from '@/hooks/useUserRoleLists'; // Removed as you're using localStorage for role/fullName
 // --- NEW IMPORTS ---
 import { CollapsibleSection } from "@/components/common/CollapsibleSection"; // Import the new component
+import { isAdminRole } from "@/utils/roles";
 
 // Define the interface for your EnrichedCRMTask
 interface EnrichedCRMTask {
@@ -123,7 +124,7 @@ export const HomeHeader = () => {
     const fullName = localStorage.getItem('fullName'); // From your code
     const role = localStorage.getItem('role'); // From your code
 
-    const isAdmin = role === 'Nirmaan Admin User Profile';
+    const isAdmin = isAdminRole(role);
     const isSalesUser = role === 'CRM Sales User Profile';
     const isEstimationsUser =
         role === 'CRM Estimations User Profile' || role === 'Nirmaan Estimates User Profile' || role === 'CRM Estimations Lead Profile' || role === 'CRM Estimations lead Profile'
