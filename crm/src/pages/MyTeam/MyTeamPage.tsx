@@ -6,9 +6,9 @@ import { MemberList } from "./MemberList";
 import { MemberDetails } from "./MemberDetails";
 import { useNavigate } from "react-router-dom";
 import { Plus, Package } from "lucide-react";
-import { useFrappeGetDocList } from "frappe-react-sdk";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDialogStore } from "@/store/dialogStore";
+import { ROLE_FIELD, useCrmPeople } from "@/hooks/useCrmPeople";
 
 // A simple placeholder for the initial view before a member is selected.
 const DesktopPlaceholder = () => (
@@ -24,8 +24,8 @@ export const MyTeamPage = () => {
     const [memberId, setMemberId] = useStateSyncedWithParams<string>("memberId", "");
 
     // The ONLY data this page fetches is the list of team members for the sidebar.
-    const { data: members, isLoading: membersLoading } = useFrappeGetDocList("CRM Users", {
-        fields: ["name", "email", "full_name", "nirmaan_role_name"],
+    const { data: members, isLoading: membersLoading } = useCrmPeople<any>({
+        fields: ["name", "email", "full_name", ROLE_FIELD],
         limit: 0,
     }, "all-members-MyTeamPage");
 

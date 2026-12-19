@@ -1,8 +1,8 @@
 import { useAuth } from "@/auth/AuthProvider";
-import { useFrappeGetDoc } from "frappe-react-sdk";
 import { useEffect } from "react"; // <-- 1. IMPORT useEffect
 import Cookies from 'js-cookie'
 import { ADMIN_PROFILE } from "@/utils/roles";
+import { useCrmPerson } from "@/hooks/useCrmPeople";
 
 
 export const useCurrentUser = () => {
@@ -32,10 +32,9 @@ export const useCurrentUser = () => {
 
     const shouldFetchCrmUser = !!currentUser && currentUser !== 'Administrator';
 
-    const { data: crmUserDoc, isLoading: isCrmUserLoading, error, mutate } = useFrappeGetDoc(
-        'CRM Users',
-        currentUser,
-    );
+    // `currentUser` can be null before sign-in. The cast is type-only: passing null exactly as before keeps
+    // the request unchanged (`undefined` would make the SDK call a different address).
+    const { data: crmUserDoc, isLoading: isCrmUserLoading, error, mutate } = useCrmPerson(currentUser as string);
 
     // --- 2. ADD THIS useEffect HOOK ---
     // This effect runs whenever the `crmUserDoc` data changes (i.e., after it's been fetched).

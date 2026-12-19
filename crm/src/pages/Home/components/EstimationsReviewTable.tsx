@@ -12,6 +12,7 @@ import { StandaloneFacetedFilter } from "@/components/table/standalone-faceted-f
 import { StandaloneDateFilter, DateFilterValue, matchDateFilter } from "@/components/table/standalone-date-filter";
 import { BoqBcsTaskExport } from "../../BOQS/components/BoqBcsTaskExport";
 import { isAdminRole } from "@/utils/roles";
+import { ROLE_FIELD, useCrmPeople } from "@/hooks/useCrmPeople";
 
 type StatusTab = "ALL" | "WIP" | "PENDING" | "COMPLETED";
 
@@ -536,11 +537,10 @@ export const EstimationsReviewTable = () => {
     "home-estimation-review-projects"
   );
 
-  const { data: teamUsers, isLoading: usersLoading } = useFrappeGetDocList<CRMUser>(
-    "CRM Users",
+  const { data: teamUsers, isLoading: usersLoading } = useCrmPeople<CRMUser>(
     {
-      fields: ["name", "full_name", "nirmaan_role_name"],
-      filters: [["nirmaan_role_name", "in", ["CRM Estimations User Profile", "Nirmaan Estimates User Profile", "CRM Estimations lead Profile", "CRM Estimations Lead Profile"]]],
+      fields: ["name", "full_name", ROLE_FIELD],
+      filters: [[ROLE_FIELD, "in", ["CRM Estimations User Profile", "Nirmaan Estimates User Profile", "CRM Estimations lead Profile", "CRM Estimations Lead Profile"]]],
       limit: 0,
     },
     "home-estimation-review-users",

@@ -6,6 +6,7 @@ import json
 from urllib.parse import urlparse
 from frappe.model.document import Document
 from frappe.utils import cint
+from nirmaan_crm.people import get_crm_role
 
 LOCK_STATUSES = {"Won", "Lost", "Dropped", "Hold", "Negotiation"}
 
@@ -47,8 +48,7 @@ class CRMBOQ(Document):
 		if user == "Administrator":
 			pass
 		else:
-			user_doc = frappe.get_doc("CRM Users", user)
-			role_profile = (user_doc.nirmaan_role_name or "").strip().lower()
+			role_profile = (get_crm_role(user) or "").strip().lower()
 			if role_profile in ["crm sales user profile", "crm sales user"]:
 				self.assigned_sales = self.owner
 			elif role_profile in [

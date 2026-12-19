@@ -3,6 +3,7 @@ import json
 import frappe
 
 from nirmaan_crm.roles import ADMIN_PROFILE
+from nirmaan_crm.people import get_crm_role
 
 LOCK_STATUSES = {"Won", "Lost", "Dropped", "Hold", "Negotiation"}
 
@@ -108,4 +109,4 @@ def _resolve_role_profile():
     user = frappe.session.user
     if user == "Administrator":
         return ADMIN_PROFILE
-    return frappe.db.get_value("CRM Users", user, "nirmaan_role_name")
+    return get_crm_role(user, missing_ok=True)

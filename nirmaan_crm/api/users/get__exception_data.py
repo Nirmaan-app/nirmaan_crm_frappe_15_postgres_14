@@ -2,6 +2,7 @@
 
 import frappe
 from frappe.utils import nowdate, add_days
+from nirmaan_crm.people import ROLE_FIELD, list_crm_people
 
 @frappe.whitelist()
 def get_company_exception_report():
@@ -29,9 +30,8 @@ def get_company_exception_report():
     print(f"2. Current Date (Boundary for filtering): {today_str}")
 
     # --- 2. Get All Active Sales Users (CRM Users) ---
-    sales_users = frappe.get_list(
-        "CRM Users", 
-        filters={"nirmaan_role_name": "CRM Sales User Profile"},
+    sales_users = list_crm_people(
+        filters={ROLE_FIELD: "CRM Sales User Profile"},
         fields=["full_name", "email"],
         limit=0
     )

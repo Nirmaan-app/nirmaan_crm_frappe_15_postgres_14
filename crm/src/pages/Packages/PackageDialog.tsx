@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ReactSelect from "react-select";
-import { useFrappeCreateDoc, useFrappeUpdateDoc, useSWRConfig, useFrappeGetDocList } from "frappe-react-sdk";
+import { useFrappeCreateDoc, useFrappeUpdateDoc, useSWRConfig } from "frappe-react-sdk";
 import { toast } from "@/hooks/use-toast";
+import { ROLE_FIELD, useCrmPeople } from "@/hooks/useCrmPeople";
 
 interface PackageDialogProps {
     isOpen: boolean;
@@ -23,9 +24,9 @@ export const PackageDialog = ({ isOpen, onClose, pkg }: PackageDialogProps) => {
     const { mutate } = useSWRConfig();
 
     // Fetch ONLY users with the Estimation Lead Profile role
-    const { data: leads, isLoading: usersLoading } = useFrappeGetDocList("CRM Users", {
+    const { data: leads, isLoading: usersLoading } = useCrmPeople({
         fields: ["name", "full_name"],
-        filters: [["nirmaan_role_name", "=", "CRM Estimations Lead Profile"]],
+        filters: [[ROLE_FIELD, "=", "CRM Estimations Lead Profile"]],
         limit: 0
     });
 
