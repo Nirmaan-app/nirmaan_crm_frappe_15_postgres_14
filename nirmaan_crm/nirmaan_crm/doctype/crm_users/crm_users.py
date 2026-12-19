@@ -40,13 +40,15 @@ def create_user_profile(doc, method=None):
 
 def on_user_update(doc, method=None):
 	create_user_profile(doc)
-	if any(doc.has_value_changed(field) for field in ["first_name","last_name","full_name", "mobile_no", "role_profile_name"]):
+	# The CRM role is NOT copied from the login's role profile any more: it is the CRM's own value, set
+	# through My Team (update_crm_member_profile), and the role service gives its roles (role_service.py).
+	# After the merge the login's profile is the person's Stack profile.
+	if any(doc.has_value_changed(field) for field in ["first_name","last_name","full_name", "mobile_no"]):
 		profile = frappe.get_doc("CRM Users", {"email": doc.email})
 		profile.first_name = doc.first_name
 		profile.last_name = doc.last_name
 		profile.full_name = doc.full_name
 		profile.mobile_no = doc.mobile_no
-		profile.nirmaan_role_name = doc.role_profile_name
 		profile.save(ignore_permissions=True)
 
 # Creating infinite loop if enabled with nirmaan users controller on_trash function
