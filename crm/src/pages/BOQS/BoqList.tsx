@@ -19,7 +19,15 @@ import { useTaskCreationHandler } from "@/hooks/useTaskCreationHandler";
 import { parsePackages } from "@/constants/boqPackages";
 
 
-type EnrichedBoq = CRMBOQ & { "company.company_name"?: string; "contact.first_name"?: string; "contact.last_name"?: string; };
+// The dotted fields are what the list asks for; they come back under their plain names (`sales_reference_name`,
+// `first_name`, `last_name`).
+type EnrichedBoq = CRMBOQ & {
+    "company.sales_reference_name"?: string; "contact.first_name"?: string; "contact.last_name"?: string;
+    sales_reference_name?: string; first_name?: string; last_name?: string;
+};
+
+/** The deal's company as the CRM shows it: its sales reference name, else its ID. */
+const dealCompanyLabel = (boq: EnrichedBoq) => boq.sales_reference_name || boq.company || "";
 interface BoqListProps { onBoqSelect?: (id: string) => void; activeBoqId?: string | null; }
 
 const DesktopBoqListItem = ({ boq, companyName, onSelect, isActive }: { boq: EnrichedBoq, companyName: string, onSelect: () => void, isActive: boolean }) => {
@@ -50,7 +58,7 @@ const MobileBoqListItem = ({ boq }: { boq: EnrichedBoq }) => {
             <div className="flex justify-between items-center">
                 <div className="space-y-1 cursor-pointer" onClick={() => navigate(`/boqs/boq?id=${boq.name}`)}>
                     <p className="font-bold text-blue-600 underline underline-offset-2">{boq.name}</p>
-                    <p className="text-sm text-muted-foreground">{boq.company || 'N/A'}</p>
+                    <p className="text-sm text-muted-foreground">{dealCompanyLabel(boq) || 'N/A'}</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <span className={`text-xs font-semibold px-2 py-1 rounded-md ${getBoqStatusClass(boq.boq_status)}`}>
@@ -104,7 +112,7 @@ export const BoqList = ({ onBoqSelect, activeBoqId }: BoqListProps) => {
     const swrKey = `all-boqs-${JSON.stringify(assignmentFilters)}`;
 
     const { data: boqs, isLoading } = useFrappeGetDocList<EnrichedBoq>("CRM BOQ", {
-        fields: ["name", "boq_name", "boq_status","city","boq_sub_status","boq_submission_date", "boq_type","create_bcs","boq_value", "company", "contact", "boq_size","company.company_name", "contact.first_name","boq_link", "contact.last_name", "modified","assigned_sales"],
+        fields: ["name", "boq_name", "boq_status","city","boq_sub_status","boq_submission_date", "boq_type","create_bcs","boq_value", "company", "contact", "boq_size","company.sales_reference_name", "contact.first_name","boq_link", "contact.last_name", "modified","assigned_sales"],
         filters: assignmentFilters,
         limit: 0,
         orderBy: { field: "modified", order: "desc" }
@@ -119,8 +127,8 @@ export const BoqList = ({ onBoqSelect, activeBoqId }: BoqListProps) => {
 
     const companyOptions = useMemo(() => {
         if (!boqs) return [];
-        const companies = boqs.map(b => b.company || "").filter(Boolean);
-        return Array.from(new Set(companies)).map(c => ({ label: c, value: c }));
+        const labelById = new Map(boqs.flatMap(b => (b.company ? [[b.company, dealCompanyLabel(b)] as const] : [])));
+        return Array.from(labelById, ([value, label]) => ({ label, value }));
     }, [boqs]);
 
     const contactOptions = useMemo(() => {
@@ -167,7 +175,7 @@ export const BoqList = ({ onBoqSelect, activeBoqId }: BoqListProps) => {
                  // For text search fallback (e.g. By Package) - search within parsed packages array
                 case 'By Package': return parsePackages(boq.boq_type).some(pkg => pkg.toLowerCase().includes(lowercasedQuery));
                 // Keep default search behavior for others if select is empty/not used
-                case 'By Company': return boq?.company?.toLowerCase().includes(lowercasedQuery);
+                case 'By Company': return dealCompanyLabel(boq).toLowerCase().includes(lowercasedQuery);
                 case 'By Contact':
                     const contactName = `${boq?.first_name || ''} ${boq?.last_name || ''}`.toLowerCase();
                     return contactName.includes(lowercasedQuery);
@@ -236,7 +244,7 @@ export const BoqList = ({ onBoqSelect, activeBoqId }: BoqListProps) => {
                             <DesktopBoqListItem
                                 key={boq.name}
                                 boq={boq}
-                                companyName={boq.company || 'N/A'}
+                                companyName={dealCompanyLabel(boq) || 'N/A'}
                                 onSelect={() => onBoqSelect(boq.name)}
                                 isActive={boq.name === activeBoqId}
                             />
@@ -247,164 +255,3 @@ export const BoqList = ({ onBoqSelect, activeBoqId }: BoqListProps) => {
         </div>
     );
 };
-
-// // src/pages/BOQS/BoqList.tsx
-// import { Button } from "@/components/ui/button";
-// import { Plus, Search, SquarePen, ChevronRight} from "lucide-react";
-// import { Input } from "@/components/ui/input";
-// import { Separator } from "@/components/ui/separator";
-// import { useDialogStore } from "@/store/dialogStore";
-// import { CRMBOQ } from "@/types/NirmaanCRM/CRMBOQ";
-// import { useStatusStyles } from "@/hooks/useStatusStyles";
-// import { useFrappeGetDocList } from "frappe-react-sdk";
-// import { useMemo,useState } from "react";
-// import { useNavigate } from "react-router-dom";
-// import { subDays, format } from 'date-fns';
-
-// type EnrichedBoq = CRMBOQ & { "company.company_name"?: string };
-
-// interface BoqListProps {
-//     onBoqSelect?: (id: string) => void;
-//     activeBoqId?: string | null;
-// }
-
-// const BoqListItem = ({ boq, onSelect, isActive }: { boq: EnrichedBoq, onSelect: () => void, isActive: boolean }) => {
-//     const getBoqStatusClass = useStatusStyles("boq");
-
-//     return (
-//         <div
-//             role="button"
-//             aria-label={boq.boq_name}
-//             onClick={onSelect}
-//             className={`flex items-center justify-between p-4 cursor-pointer transition-colors rounded-lg ${isActive ? "bg-primary/10" : "hover:bg-secondary"}`}
-//         >
-//             <div>
-//                 <strong className="text-black dark:text-muted-foreground">{boq.boq_name}</strong>
-//                 <p className="text-sm text-muted-foreground">{boq.company || 'N/A'}</p>
-//             </div>
-//             <div className="flex items-center gap-4">
-//                 <span className={`text-xs font-semibold px-2 py-1 rounded-full whitespace-nowrap ${getBoqStatusClass(boq.boq_status)}`}>
-//                     {boq.boq_status || 'N/A'}
-//                 </span>
-//                 <ChevronRight className="md:hidden" />
-//             </div>
-//         </div>
-//     );
-// };
-
-// export const BoqList = ({ onBoqSelect, activeBoqId }: BoqListProps) => {
-//     const navigate = useNavigate();
-//     const { openNewBoqDialog,openNewTaskDialog,openEditBoqDialog ,openDateRangePickerDialog} = useDialogStore();
-//     const getBoqStatusClass=useStatusStyles("boq")
-
-//     const [dateRange, setDateRange] = useState({
-//             from: format(subDays(new Date(), 30), 'yyyy-MM-dd'),
-//             to: format(new Date(), 'yyyy-MM-dd'),
-//         });
-      
-//  const handleSelectRange = () => {
-//         openDateRangePickerDialog({
-//             onConfirm: (range) => {
-//                 setDateRange({
-//                     from: format(range.from, 'yyyy-MM-dd'),
-//                     to: format(range.to, 'yyyy-MM-dd'),
-//                 });
-//             }
-//         });
-//     };
-//     const { data: boqs, isLoading } = useFrappeGetDocList<EnrichedBoq>("CRM BOQ", {
-//         fields: ["name", "boq_status", "company", "creation", "modified"],
-//         limit: 1000,
-//         filters:[
-//                 ["modified", "between", [dateRange.from, dateRange.to]]
-//         ],
-//         orderBy: { field: "modified", order: "desc" }
-//     });
-
-//     const handleSelect = (id: string) => {
-//         if (onBoqSelect) {
-//             onBoqSelect(id);
-//         } else {
-//             navigate(`/boqs/boq?id=${id}`);
-//         }
-//     };
-
-//     if (isLoading) {
-//         return <div>Loading BOQs...</div>;
-//     }
-
-//     return (
-//         <div className="flex flex-col h-full">
-//             <div className="relative mb-4">
-//                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-//                 <Input placeholder="Search BOQ or Company..." className="pl-9" />
-//             </div>
-//             {
-//             <div className="flex items-center justify-between">
-//                             <p className="text-sm text-muted-foreground">Date filter:</p>
-//                             <div className="flex items-center border rounded-md overflow-hidden">
-//                                 <Button variant="ghost" className="bg-gray-800 text-white rounded-none h-8 text-xs">
-//                                     Last 30 days
-//                                 </Button>
-//                                 <Button
-//                                     variant="ghost"
-//                                     className="text-muted-foreground rounded-none h-8 border-l text-xs"
-//                                     onClick={handleSelectRange}
-//                                 >
-//                                     Select range
-//                                 </Button>
-//                             </div>
-//                         </div>
-//             }
-//             <div className="flex-1 overflow-y-auto">
-//                 {boqs?.map((boq, index) => (
-//                     <div key={boq.name}>
-//                       {onBoqSelect?( <BoqListItem
-//                             boq={boq}
-//                             onSelect={() => handleSelect(boq.name)}
-//                             isActive={boq.name === activeBoqId}
-//                         />):(
-//                                   <div className="py-4">
-//             <div className="flex justify-between items-center mb-3 cursor-pointer" onClick={() => navigate(`/boqs/boq?id=${boq.name}`)}>
-//                 <div className="flex flex-col">
-//                     <span className="font-bold text-blue-600 underline underline-offset-2">{boq.name}</span>
-//                     <span className="text-sm text-muted-foreground">{boq.company}</span>
-//                 </div>
-//             </div>
-//             <div className="flex justify-between items-center">
-//                 <span className={`text-xs font-semibold px-3 py-1 rounded-md ${getBoqStatusClass(boq.boq_status)}`}>
-//                     {boq.boq_status || 'N/A'}
-//                 </span>
-//                 <div className="flex items-center gap-2">
-//                     <Button size="sm" className="h-8 bg-white border border-destructive text-destructive hover:bg-destructive/5"
-//                         onClick={(e) => {
-//                             e.stopPropagation();
-//                             openNewTaskDialog({ boqId: boq.name, companyId: boq.company, contactId: boq.contact });
-//                         }}>
-//                         <Plus className="w-4 h-4 mr-1" />
-//                         Add Task
-//                     </Button>
-//                     <Button variant="ghost" size="icon" className="h-8 w-8"
-//                         onClick={(e) => {
-//                             e.stopPropagation();
-//                             openEditBoqDialog({ boqData: boq, mode: 'details' })
-//                         }}>
-//                         <SquarePen className="w-5 h-5 text-muted-foreground" />
-//                     </Button>
-//                 </div>
-//             </div>
-//         </div>
-//                       )}
-                       
-//                         {index < boqs.length - 1 && <Separator />}
-//                     </div>
-//                 ))}
-//             </div>
-//             {/* <div className="mt-4 md:hidden">
-//                 <button onClick={openNewBoqDialog} className="w-full h-12 bg-destructive text-white rounded-lg flex items-center justify-center gap-2">
-//                     <Plus size={20} /> Add New BOQ
-//                 </button>
-//             </div> */}
-//         </div>
-//     );
-// };

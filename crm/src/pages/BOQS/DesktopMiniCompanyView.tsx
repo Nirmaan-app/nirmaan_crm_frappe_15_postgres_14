@@ -1,5 +1,6 @@
 import { useStateSyncedWithParams } from "@/hooks/useSearchParamsManager";
-import { CRMCompany } from "@/types/NirmaanCRM/CRMCompany";
+import { useCompanies } from "@/hooks/useCompanies";
+import { companyLabel } from "@/utils/companyLabel";
 import { CRMPRojects } from "@/types/NirmaanCRM/CRMBOQ";
 import { useFrappeGetDocList } from "frappe-react-sdk";
 import { Plus } from "lucide-react";
@@ -12,10 +13,7 @@ export const DesktopMiniCompanyView = () => {
 
   const [company, setCompany] = useStateSyncedWithParams<string>("company", "")
 
-  const {data : companiesList, isLoading: companiesListLoading} = useFrappeGetDocList<CRMCompany>("CRM Company", {
-      fields: ["name", "company_name"],
-      limit: 1000,
-    }, "CRM Company")
+  const {data : companiesList, isLoading: companiesListLoading} = useCompanies()
 
     const {data : projectsList, isLoading: projectsListLoading} = useFrappeGetDocList<CRMPRojects>("CRM Projects", {
       fields: ["*"],
@@ -44,7 +42,7 @@ export const DesktopMiniCompanyView = () => {
                          className={`flex items-center justify-between border cardBorder shadow rounded-lg p-6 w-full 
                           ${(company === comp?.name) ? "bg-[#E6E6FA]" : ""}
                         `}>
-                              <strong className="text-black dark:text-muted-foreground">{comp.company_name}</strong>
+                              <strong className="text-black dark:text-muted-foreground">{companyLabel(comp)}</strong>
                               <span>{projectsList?.filter(project => project?.project_company === comp?.name)?.length}</span>
                          </div>
                       ))}

@@ -12,7 +12,7 @@ export interface CRMLeads{
 	idx?: number
 	/**	Contact : Link - CRM Contacts	*/
 	contact?: string
-	/**	Company : Link - CRM Company	*/
+	/**	Company : Link - Customers (CUST-####; the company merge)	*/
 	company?: string
 	/**	Project Name : Data	*/
 	project_name?: string

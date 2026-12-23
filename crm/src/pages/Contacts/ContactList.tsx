@@ -29,7 +29,7 @@ const ContactListItem = ({ contact, onSelect, isActive }: { contact: EnrichedCon
     {/* This is the first flex item and will stay on the left. */}
     <div>
         <strong className="text-black text-md dark:text-muted-foreground">{contact.full_name}</strong>
-        <p className="text-sm text-muted-foreground">{contact.company_name}</p>
+        <p className="text-sm text-muted-foreground">{contact.company_label}</p>
     </div>
 
     {/* --- Right Group --- */}
@@ -56,8 +56,14 @@ const ContactListItem = ({ contact, onSelect, isActive }: { contact: EnrichedCon
 </div>
 );
 
-// Define an enriched type to include company_name
-type EnrichedContact = CRMContacts & { full_name: string; company_name: string; };
+// A contact with its full name and its company's shown name (`company.sales_reference_name` comes back as
+// `sales_reference_name`; the contact's `company` is the CUST ID since the company merge).
+type EnrichedContact = CRMContacts & {
+    full_name: string;
+    company_label: string;
+    "company.sales_reference_name"?: string;
+    sales_reference_name?: string;
+};
 
 export const ContactList = ({ onContactSelect, activeContactId }: ContactListProps) => {
     const navigate = useNavigate();
@@ -74,17 +80,19 @@ export const ContactList = ({ onContactSelect, activeContactId }: ContactListPro
 
 
     const { data: contacts, isLoading } = useFrappeGetDocList<EnrichedContact>("CRM Contacts", {
-        fields: ["name", "first_name", "last_name", "company","email","last_meeting"],
+        fields: ["name", "first_name", "last_name", "company", "company.sales_reference_name", "email", "last_meeting"],
         filters: assignmentFilters, // Use the state variable here
         limit: 0,
-        orderBy: { field: "modified", order: "desc" }
+        // Named with its table: the company-name join brings Customers' own `modified` into the query, and Postgres
+        // refuses a bare "modified" there ("column reference is ambiguous").
+        orderBy: { field: "`tabCRM Contacts`.modified", order: "desc" }
     }, swrKey);
 
     const enrichedContacts = useMemo(() =>
         contacts?.map(c => ({
             ...c,
             full_name: `${c.first_name || ''} ${c.last_name || ''}`.trim(),
-            company_name: c.company || 'N/A'
+            company_label: c.sales_reference_name || c.company || 'N/A'
         })) || [],
         [contacts]
     );
@@ -98,7 +106,7 @@ export const ContactList = ({ onContactSelect, activeContactId }: ContactListPro
 
         return enrichedContacts.filter(contact =>
             contact.full_name.toLowerCase().includes(lowercasedQuery) ||
-            contact.company_name.toLowerCase().includes(lowercasedQuery)
+            contact.company_label.toLowerCase().includes(lowercasedQuery)
         );
     }, [enrichedContacts, searchQuery]);
 

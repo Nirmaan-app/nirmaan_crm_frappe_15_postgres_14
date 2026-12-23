@@ -1,72 +1,3 @@
-// // src/pages/Home/HomeHeader.tsx
-// import { Button } from "@/components/ui/button";
-// import { Input } from "@/components/ui/input";
-// import { Calendar, Search } from "lucide-react";
-// import { useNavigate } from "react-router-dom";
-// import { GlobalSearchInput } from "@/components/common/GlobalSearchInput";
-// import { PendingTasks } from "../Home/PendingTasks";
-// import { StatsGrid } from "../Home/StatsGrid";
-// import { useFrappeGetDocList } from "frappe-react-sdk";
-// import { useMemo } from "react";
-// import { EnrichedCRMTask } from "../Tasks/Tasks"; // Reusing this type
-
-
-
-// export const HomeHeader = () => {
-//     const navigate = useNavigate();
-//     const fullName = localStorage.getItem('fullName');
-//      const role = localStorage.getItem('role');
-
-//         const homePageTaskFilter: any = [["status", "in", ["Pending", "Scheduled"]]]
-//         const homePageTaskSWR =  `all-tasks-${JSON.stringify(homePageTaskFilter)}`;
-//         const { data: tasksData, isLoading: tasksLoading } = useFrappeGetDocList<EnrichedCRMTask>("CRM Task", {
-//             fields: ["name", "type", "start_date", "status", "contact", "company", "boq", "contact.first_name", "contact.last_name", "company.company_name","creation","modified"],
-//             filters: homePageTaskFilter,
-//             limit: 0, // Only show a few tasks on the dashboard
-//             orderBy: {
-//             field: "start_date",
-//             order: "asc"
-//         }
-//         }, homePageTaskSWR);
-//         // Process the fetched data to create computed names
-
-//         const enrichedTasks = useMemo(() => {
-//             return tasksData?.map(task => ({
-//                 ...task,
-//                 contact_name: `${task.first_name || ''} ${task.last_name || ''}`.trim() || 'N/A',
-//                 company_name: task.company_name || 'N/A'
-//             })) || [];
-//         }, [tasksData]);
-
-//     return (
-//         <>
-
-//         <div className="space-y-4">
-//             <div className="flex justify-between items-center">
-//                 <h1 className="text-xl md:text-2xl font-bold">Welcome, {fullName}!</h1>
-//                 <Button 
-//                     variant="outline" 
-//                     className="border-destructive text-destructive hover:bg-destructive/5 hover:text-destructive" 
-//                     onClick={() => navigate('/calendar')}
-//                 >
-//                     <Calendar className="w-4 h-4 mr-2" />
-//                     Calendar
-//                 </Button>
-//             </div>
-//             <div className="relative">
-//                  <GlobalSearchInput className="flex-1" /> 
-//                 {/* <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-//                 <Input placeholder="Search Names, Company, Project, etc..." className="pl-10 h-12" /> */}
-//             </div>
-//         </div>
-//          <PendingTasks tasks={enrichedTasks} isLoading={tasksLoading} />
-//          <StatsGrid />
-//          </>
-//     );
-// };
-// src/pages/Home/HomeHeader.tsx - FINALIST COMPONENTS WITH SHADCN TABS
-
-
 import { Button } from "@/components/ui/button";
 import { Calendar, BarChart3 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -106,14 +37,15 @@ interface EnrichedCRMTask {
     boq?: string;
     "contact.first_name"?: string;
     "contact.last_name"?: string;
-    "company.company_name"?: string;
+    "company.sales_reference_name"?: string;
+    sales_reference_name?: string; // what `company.sales_reference_name` comes back as
     first_name?: string;
     last_name?: string;
-    company_name?: string;
+    company_label?: string; // the company's shown name
     creation: string;
     modified: string;
     contact_name: string;
-    company_name_display: string;
+    company_label_display: string;
     task_profile?: string;
 }
 
@@ -175,7 +107,7 @@ export const HomeHeader = () => {
     const homePageTaskFilter: any = [["status", "in", ["Pending", "Scheduled"]]];
     const homePageTaskSWR = `all-tasks-${JSON.stringify(homePageTaskFilter)}`;
     const { data: tasksData, isLoading: tasksLoading } = useFrappeGetDocList<EnrichedCRMTask>("CRM Task", {
-        fields: ["name", "type", "start_date", "status", "contact", "company", "boq", "contact.first_name", "contact.last_name", "company.company_name", "creation", "modified", "task_profile"],
+        fields: ["name", "type", "start_date", "status", "contact", "company", "boq", "contact.first_name", "contact.last_name", "company.sales_reference_name", "creation", "modified", "task_profile"],
         filters: homePageTaskFilter,
         limit: 0,
         orderBy: {
@@ -187,8 +119,9 @@ export const HomeHeader = () => {
     const enrichedTasks = useMemo(() => {
         return tasksData?.map(task => ({
             ...task,
+            company_label: task.sales_reference_name || task.company || 'N/A',
             contact_name: `${task["contact.first_name"] || ''} ${task["contact.last_name"] || ''}`.trim() || 'N/A',
-            company_name_display: task["company.company_name"] || 'N/A'
+            company_label_display: task.sales_reference_name || task.company || 'N/A'
         })) || [];
     }, [tasksData]);
 

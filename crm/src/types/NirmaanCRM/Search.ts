@@ -8,7 +8,7 @@ export type SearchResultItem = {
 };
 
 export type SearchResults = {
-  "CRM Company"?: SearchResultItem[];
+  Customers?: SearchResultItem[]; // companies, since the company merge
   "CRM Contacts"?: SearchResultItem[];
   "CRM BOQ"?: SearchResultItem[];
   "CRM Task"?: SearchResultItem[];

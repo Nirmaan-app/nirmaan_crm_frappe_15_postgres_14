@@ -4,23 +4,6 @@ import frappe
 from nirmaan_crm.people import get_crm_role
 from nirmaan_crm.roles import sees_all_crm_records
 
-def get_company_permission_query_conditions(user):
-    """
-    Applies record-level permissions based on the 'owner' field.
-    - Admins can see all documents.
-    - Sales Users can only see documents they own.
-    - Estimation Users can see all BOQs but are restricted on other doctypes.
-    """
-    if not user:
-        user = frappe.session.user
-
-    # Admin and Estimations see every record (not hooked up in hooks.py today)
-    if sees_all_crm_records(user):
-        return None  # Returning None or an empty string means no conditions are applied
-
-    # General condition for Sales Users
-    return f"`tabCRM Company`.assigned_sales = '{user}'"
-
 def get_contact_permission_query_conditions(user):
     """
     Applies record-level permissions based on the 'owner' field.

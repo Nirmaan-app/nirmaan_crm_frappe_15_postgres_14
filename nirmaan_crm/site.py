@@ -1,8 +1,7 @@
-"""Which site the CRM runs on: its own, or Stack's (the merge). One answer for the whole CRM.
+"""Whether Stack is installed on this site.
 
-On Stack's site the CRM reads people from Stack's Nirmaan Users (people.py), knows Stack's Admin (roles.py), and
-guards /crm (www/crm.py). On its own site it behaves exactly as before. Decided 15 Dec 2026: the switch is
-automatic, on the server only, so one CRM build runs on both sites.
+The CRM runs only on Stack's site since the company merge's release B, so no CRM code branches on this any more. It
+stays because the patch remove_system_manager_from_estimations calls it (patches already shipped are never edited).
 """
 
 import frappe

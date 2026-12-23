@@ -19,7 +19,7 @@ interface BOQType extends Record<string, any> {
   name: string;
   boq_name?: string;
   company?: string;
-  'company.company_name'?: string;
+  sales_reference_name?: string; // the company's shown name (`company` is its CUST ID)
   boq_link?: string;
   boq_status?: string;
   creation?: string;
@@ -81,7 +81,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ boqs }) => {
               to={`/companies/company?id=${row.original.company}`}
               className="text-primary hover:underline truncate block"
             >
-              {row.original['company.company_name'] || row.original.company}
+              {row.original.sales_reference_name || row.original.company}
             </Link>
           ) : (
             <span className="text-muted-foreground">—</span>
@@ -156,7 +156,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ boqs }) => {
   // ─────────────────────────────────────────────────────────────────────────
 
   const renderMobileRow = (row: Row<BOQType>) => {
-    const companyName = row.original['company.company_name'] || row.original.company;
+    const companyName = row.original.sales_reference_name || row.original.company;
 
     return (
       <div className="flex items-center gap-3 w-full">

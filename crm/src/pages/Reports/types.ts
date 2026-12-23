@@ -9,7 +9,7 @@ export interface CohortProjectRow {
   name: string;
   boq_name: string;
   company: string;
-  company_name: string;
+  company_label: string; // the company's shown name
   boq_status: string;
   creation: string;
   boq_value?: string;

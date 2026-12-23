@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useDialogStore } from "@/store/dialogStore";
 import { CRMBOQ } from "@/types/NirmaanCRM/CRMBOQ";
-import { CRMCompany } from "@/types/NirmaanCRM/CRMCompany";
+import type { Company } from "@/types/NirmaanCRM/Company";
+import { useCompany } from "@/hooks/useCompanies";
+import { companyLabel } from "@/utils/companyLabel";
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { CRMNote } from "@/types/NirmaanCRM/CRMNote";
 import { CRMTask } from "@/types/NirmaanCRM/CRMTask";
@@ -179,7 +181,7 @@ const BoqTaskDetails = ({ allTasks, boqId, companyId, contactId }: { allTasks: C
 
 
 // --- NEW COMBINED PROJECT OVERVIEW CARD ---
-const ProjectOverviewCard = ({ boq, contact, company, estimations }: { boq: CRMBOQ, contact?: CRMContacts, company?: CRMCompany, estimations?: CRMProjectEstimation[] }) => {
+const ProjectOverviewCard = ({ boq, contact, company, estimations }: { boq: CRMBOQ, contact?: CRMContacts, company?: Company, estimations?: CRMProjectEstimation[] }) => {
     const { openEditBoqDialog, openRenameBoqNameDialog } = useDialogStore();
     const getBoqStatusClass = useStatusStyles("boq");
     const { getUserFullNameByEmail } = useUserRoleLists();
@@ -353,7 +355,7 @@ const ProjectOverviewCard = ({ boq, contact, company, estimations }: { boq: CRMB
                         open={financialOpen}
                         onOpenChange={setFinancialOpen}
                         projectName={boq?.boq_name || boq?.name || "Project"}
-                        companyName={company?.company_name}
+                        companyName={companyLabel(company)}
                         boqRows={boqRows}
                         bcsRows={bcsRows}
                         totalValue={totalValue}
@@ -407,7 +409,7 @@ const ProjectOverviewCard = ({ boq, contact, company, estimations }: { boq: CRMB
                         <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1">Company Name</p>
                         {company?.name ? (
                             <Link to={`/companies/company?id=${company.name}`} className="text-sm font-semibold text-blue-600 hover:text-blue-800 underline transition-colors">
-                                {company.name}
+                                {companyLabel(company)}
                             </Link>
                         ) : (
                             <p className="text-sm font-semibold text-gray-900">N/A</p>
@@ -477,113 +479,6 @@ const ProjectOverviewCard = ({ boq, contact, company, estimations }: { boq: CRMB
         </div>
     );
 };
-
-// // --- SUB-COMPONENT 2: Task List (Now with rendering logic) ---
-// const BoqTaskDetails = ({ tasks, boqId, companyId, contactId }: { tasks: CRMTask[], boqId: string, companyId: string, contactId: string }) => {
-//     const navigate = useNavigate();
-//     // console.log("tasks",tasks)
-//     const getTaskStatusClass = useStatusStyles("task")
-//     const { isMobile } = useViewport();
-
-
-//     const { openNewTaskDialog } = useDialogStore();
-
-//     return (
-//         <div className="bg-background p-4 rounded-lg border shadow-sm">
-//             <div className="flex justify-between items-center mb-2">
-//                 <h2 className="font-semibold">{"Task Lists"}</h2>
-//                 <Button size="sm" className="bg-destructive hover:bg-destructive/90" onClick={() => openNewTaskDialog({ boqId, companyId, contactId })}>
-//                     <Plus className="w-4 h-4 mr-2" />Add New Task
-//                 </Button>
-//             </div>
-
-//             <div className="max-h-[275px] overflow-y-auto border rounded-md">
-
-//                 <Table>
-//                     <TableHeader>
-
-//                         <TableRow>
-//                             {/* This column is visible on all screen sizes */}
-//                             <TableHead>Task Details</TableHead>
-
-//                             {/* These columns will ONLY appear on desktop (md screens and up) */}
-//                             {/* <TableHead className="hidden md:table-cell">Company</TableHead>
-//                             <TableHead className="hidden md:table-cell">Status</TableHead> */}
-//                             <TableHead className="hidden md:table-cell text-center">Remarks</TableHead>
-//                             <TableHead className="hidden md:table-cell text-center">Scheduled for</TableHead>
-
-
-//                             {/* Chevron column */}
-//                             <TableHead className="w-[5%]"><span className="sr-only">View</span></TableHead>
-//                         </TableRow>
-
-//                     </TableHeader>
-//                     <TableBody >
-//                         {tasks.length > 0 ? (
-//                             tasks.map((task) => (
-//                                 <TableRow key={task.name} onClick={() => isMobile ? navigate(`/tasks/task?id=${task.name}`) : navigate(`/tasks?id=${task.name}`)} className="cursor-pointer">
-
-//                                     {/* --- MOBILE & DESKTOP: Combined Cell --- */}
-//                                     <TableCell>
-//                                         {isMobile ?
-//                                             (<div className="flex items-center gap-3">
-//                                                 <TaskStatusIcon status={task.status} className=" flex-shrink-0" />
-//                                                 <div className="flex flex-col">
-//                                                     <span>                                                <span className="font-semibold">{task?.type}</span>
-//                                                         {/* with <span className="font-semibold">{task?.first_name}
-
-//                                                     </span> */}
-
-
-//                                                     </span>
-//                                                     {/* On mobile, show the date here. Hide it on larger screens. */}
-//                                                     {task.remarks && (<span className="inline-block text-xs   rounded-md  py-0.5 mt-1 md:hidden self-start">
-//                                                         Remarks: {task.remarks}
-//                                                     </span>)}
-//                                                     <span className="inline-block text-xs text-muted-foreground border border-gray-300 dark:border-gray-600 rounded-md px-1.5 py-0.5 mt-1 md:hidden self-start">
-//                                                         Scheduled for: {formatDateWithOrdinal(task.start_date)}
-//                                                     </span>
-//                                                 </div>
-//                                             </div>) : (<div className="flex items-center gap-3">
-//                                                 <TaskStatusIcon status={task.status} className=" flex-shrink-0" />
-//                                                 <div className="flex flex-col">
-//                                                     <span className="font-medium">{`${task.type}`}</span>
-
-
-//                                                 </div>
-//                                             </div>)}
-//                                     </TableCell>
-
-//                                     {/* --- DESKTOP ONLY Cells --- */}
-//                                     {/* <TableCell className="hidden md:table-cell">{task.company_name}</TableCell>
-//                                     <TableCell className="hidden md:table-cell"><StatusPill status={task.status} /></TableCell> */}
-//                                     <TableCell className="hidden md:table-cell text-center">{task.remarks || "--"}</TableCell>
-//                                     <TableCell className="hidden md:table-cell text-right">
-//                                         <div className="flex flex-col items-center">
-//                                             <span>{formatDateWithOrdinal(task.start_date)}</span>
-//                                             <span className="text-xs text-muted-foreground text-center">
-//                                                 {formatTime12Hour(task?.time)}
-//                                             </span>
-//                                         </div>
-//                                     </TableCell>
-
-
-//                                     <TableCell><ChevronRight className="w-4 h-4 text-muted-foreground" /></TableCell>
-//                                 </TableRow>
-//                             ))
-//                         ) : (
-//                             <TableRow>
-//                                 <TableCell colSpan={6} className="text-center h-24">No tasks found in this category.</TableCell>
-//                             </TableRow>
-//                         )}
-//                     </TableBody>
-//                 </Table>
-//             </div>
-//         </div>
-//     );
-// };
-
-// --- SUB-COMPONENT 3: Remarks ---
 const BoqRemarks = ({ remarks, boqId }: { remarks: CRMNote[], boqId: CRMBOQ }) => {
     const { openRemarkBoqDialog } = useDialogStore();
 
@@ -1002,12 +897,12 @@ export const BOQ = () => {
 
 
     const { data: boqData, isLoading: boqLoading } = useFrappeGetDoc<CRMBOQ>("CRM BOQ", id, `BOQ/${id}`);
-    const { data: companyData, isLoading: companyLoading } = useFrappeGetDoc<CRMCompany>("CRM Company", boqData?.company);
+    const { data: companyData, isLoading: companyLoading } = useCompany(boqData?.company);
 
     const { data: contactData, isLoading: contactLoading } = useFrappeGetDoc<CRMContacts>("CRM Contacts", boqData?.contact, boqData?.contact ? undefined : null);
 
 
-    const { data: tasksList, isLoading: tasksLoading } = useFrappeGetDocList<CRMTask>("CRM Task", { filters: { boq: id }, fields: ["name", "status", "start_date", "type", "modified", "company", "contact.first_name", "contact.last_name", "company.company_name", "creation", "remarks", "task_profile"], orderBy: { field: "start_date", order: "desc" }, limit: 0, }, `all-tasks-filterbyBoq-id${id}`);
+    const { data: tasksList, isLoading: tasksLoading } = useFrappeGetDocList<CRMTask>("CRM Task", { filters: { boq: id }, fields: ["name", "status", "start_date", "type", "modified", "company", "contact.first_name", "contact.last_name", "company.sales_reference_name", "creation", "remarks", "task_profile"], orderBy: { field: "start_date", order: "desc" }, limit: 0, }, `all-tasks-filterbyBoq-id${id}`);
 
     const { data: remarksList, isLoading: remarksLoading } = useFrappeGetDocList<CRMNote>("CRM Note", { filters: { reference_doctype: "CRM BOQ", reference_docname: id }, fields: ["name", "title", "content", "creation"], orderBy: { field: "creation", order: "desc" }, limit: 0, }, `all-notes-filterbyBoq-id${id}`);
 

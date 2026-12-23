@@ -2,12 +2,13 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { useDialogStore, CRMCompany, CRMCompanyProgress } from '@/store/dialogStore';
+import { useDialogStore } from '@/store/dialogStore';
+import type { Company } from '@/types/NirmaanCRM/Company';
 
 import { Loader2, TrendingUp } from 'lucide-react'; // Example icons for loading and update
 
 interface CompanyProgressCardProps {
-    company: CRMCompany; // The company for which to show/update progress
+    company: Company; // The company for which to show/update progress
 }
 
 export const CompanyProgressCard = ({ company }: CompanyProgressCardProps) => {
@@ -18,8 +19,13 @@ export const CompanyProgressCard = ({ company }: CompanyProgressCardProps) => {
     const handleUpdateProgressClick = () => {
         if (company) {
             openCompanyProgressDialog({
-                companyId: company.name, // Pass the CRMCompany's ID
-                progressData: company, // Pass the fetched progress data (CRMCompanyProgress type)
+                companyId: company.name,
+                progressData: {
+                    name: company.name,
+                    sales_reference_name: company.sales_reference_name,
+                    priority: company.priority ?? undefined,
+                    expected_boq_count: company.expected_boq_count ?? undefined,
+                },
             });
         }
     };

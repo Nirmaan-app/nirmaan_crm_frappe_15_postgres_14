@@ -3,9 +3,10 @@
 import { useFrappeDocTypeEventListener, useSWRConfig } from 'frappe-react-sdk';
 import { useAuth } from './AuthProvider';
 import { useCallback } from 'react';
+import { COMPANY_DOCTYPE } from '@/hooks/useCompanies';
 
 const DOCTYPES_TO_LISTEN = [
-    'CRM Task', 'CRM Company', 'CRM Contacts', 'CRM BOQ', 'CRM Note',
+    'CRM Task', COMPANY_DOCTYPE, 'CRM Contacts', 'CRM BOQ', 'CRM Note',
 ];
 
 export const RealTimeProvider = ({ children }) => {
@@ -32,7 +33,7 @@ export const RealTimeProvider = ({ children }) => {
 
     // Use the hook for each doctype at the top level
     useFrappeDocTypeEventListener('CRM Task', handleEvent, { enabled: !!currentUser && currentUser !== 'Guest' });
-    useFrappeDocTypeEventListener('CRM Company', handleEvent, { enabled: !!currentUser && currentUser !== 'Guest' });
+    useFrappeDocTypeEventListener(COMPANY_DOCTYPE, handleEvent, { enabled: !!currentUser && currentUser !== 'Guest' });
     useFrappeDocTypeEventListener('CRM Contacts', handleEvent, { enabled: !!currentUser && currentUser !== 'Guest' });
     useFrappeDocTypeEventListener('CRM BOQ', handleEvent, { enabled: !!currentUser && currentUser !== 'Guest' });
     useFrappeDocTypeEventListener('CRM Note', handleEvent, { enabled: !!currentUser && currentUser !== 'Guest' });

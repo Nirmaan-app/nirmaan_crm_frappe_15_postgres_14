@@ -1,13 +1,14 @@
 
 
 import frappe
+from nirmaan_crm.companies import COMPANY_DOCTYPE, COMPANY_NAME_FIELD
 from frappe.utils import nowdate, add_days
 from nirmaan_crm.people import ROLE_FIELD, list_crm_people
 
 @frappe.whitelist()
 def get_company_exception_report():
     """
-    Generates a report based on assigned_sales in CRM Company:
+    Generates a report based on the salesperson (assigned_sales) of each company:
     1. Gets all active Sales Users (CRM Users).
     2. Gets all CRM Companies assigned to these users.
     3. Fetches completed tasks (last 7 days) and pending/scheduled tasks (next 14 days)
@@ -44,9 +45,9 @@ def get_company_exception_report():
 
     # --- 3. Get All CRM Companies Assigned to these Users ---
     assigned_companies = frappe.get_list(
-        "CRM Company",
+        COMPANY_DOCTYPE,
         filters={"assigned_sales": ["in", user_emails]},
-        fields=["name", "company_name", "assigned_sales","priority","last_meeting"], 
+        fields=["name", COMPANY_NAME_FIELD, "assigned_sales", "priority", "last_meeting"],
         limit=0,
         order_by="last_meeting desc"
 
@@ -106,7 +107,7 @@ def get_company_exception_report():
     for company_doc in assigned_companies:
         assigned_email = company_doc.assigned_sales
         company_doc_name = company_doc.name
-        company_display_name = company_doc.company_name or company_doc_name
+        company_display_name = company_doc.get(COMPANY_NAME_FIELD) or company_doc_name
         company_doc_last_meeting_str = company_doc.last_meeting.strftime('%Y-%m-%d') if company_doc.last_meeting else None
 
         if assigned_email not in grouped_report_data:
@@ -157,7 +158,7 @@ def get_company_exception_report():
         
         # --- Assemble Company Row ---
         company_row = {
-            "company_name": company_display_name,
+            "company_label": company_display_name,  # the name Sales use; `company` rows are CUST IDs since the merge
             "priority": company_doc.priority, 
             "last_meeting_company": company_doc_last_meeting_str,
             

@@ -19,13 +19,18 @@ interface ActiveFiltersDisplayProps<TData> {
   className?: string;
 }
 
+type FilterOption = { label: string; value: string };
+
 /**
- * Formats a filter value into a readable string
+ * Formats a filter value into a readable string. A chosen value is shown by its option's label when the column has
+ * one: "Not set" rather than the internal value "__NOT_SET__", a salesperson's name rather than their email.
  */
 function formatFilterValue(
   value: unknown,
-  filterVariant?: string
+  filterVariant?: string,
+  options?: FilterOption[]
 ): string {
+  const label = (v: unknown) => options?.find(option => option.value === v)?.label ?? String(v);
   // Handle date filters
   if (filterVariant === 'date' && typeof value === 'object' && value !== null) {
     const dateFilter = value as DateFilterValue;
@@ -77,14 +82,14 @@ function formatFilterValue(
   // Handle array values (faceted/multi-select filters)
   if (Array.isArray(value)) {
     if (value.length === 0) return '';
-    if (value.length === 1) return String(value[0]);
-    if (value.length === 2) return value.join(', ');
-    return `${value[0]} +${value.length - 1}`;
+    if (value.length === 1) return label(value[0]);
+    if (value.length === 2) return value.map(label).join(', ');
+    return `${label(value[0])} +${value.length - 1}`;
   }
 
   // Handle string values
   if (typeof value === 'string') {
-    return value;
+    return label(value);
   }
 
   return String(value);
@@ -102,6 +107,20 @@ function getColumnTitle<TData>(
 
   const columnDef = column.columnDef as DataTableColumnDef<TData>;
   return columnDef.meta?.title || columnId;
+}
+
+/**
+ * Gets the filter's options (value and label) from the column definition
+ */
+function getFilterOptions<TData>(
+  table: Table<TData>,
+  columnId: string
+): FilterOption[] | undefined {
+  const column = table.getColumn(columnId);
+  if (!column) return undefined;
+
+  const columnDef = column.columnDef as DataTableColumnDef<TData>;
+  return columnDef.meta?.filterOptions;
 }
 
 /**
@@ -145,10 +164,11 @@ function ActiveFiltersDisplayInner<TData>({
     return activeFilters.map((filter) => {
       const title = getColumnTitle(table, filter.id);
       const filterVariant = getFilterVariant(table, filter.id);
-      const formattedValue = formatFilterValue(filter.value, filterVariant);
+      const formattedValue = formatFilterValue(filter.value, filterVariant, getFilterOptions(table, filter.id));
       return { id: filter.id, title, formattedValue };
     }).filter(item => item.formattedValue);
-  }, [activeFilters, table]);
+    // the columns too: a filter's options (its labels) often arrive from the server after the first render
+  }, [activeFilters, table, table.options.columns]);
 
   // Don't render if no filters
   if (formattedFilters.length === 0) {

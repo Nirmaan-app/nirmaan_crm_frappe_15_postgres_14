@@ -33,9 +33,8 @@ interface FrappeDoc {
     boq?: string;
     "contact.first_name"?: string;
     "contact.last_name"?: string;
-    "company.company_name"?: string;
+    sales_reference_name?: string; // the company's shown name (`company.sales_reference_name` comes back under this key)
     company?: string;
-    company_name?: string;
     priority?: string;
     last_meeting?: string;
     date_from?: string;
@@ -107,7 +106,7 @@ const taskNameFormatter = (item: FrappeDoc) => (
                     {' with '}
                     <span className="font-semibold">{item.first_name || '--'}</span>
                     {' from '}
-                    <span className="font-medium">{item["company.company_name"] || item.company || '--'}</span>
+                    <span className="font-medium">{item.sales_reference_name || item.company || '--'}</span>
                 </span>
             ) : (
                 <span className="truncate text-sm">
@@ -133,7 +132,7 @@ const companyNameFormatter = (item: FrappeDoc) => (
                 to={`/companies/company?id=${item.name}`}
                 className="font-semibold text-primary hover:underline"
             >
-                {item.company_name || item.name || 'N/A'}
+                {item.sales_reference_name || item.name || 'N/A'}
             </Link>
             {item.priority && (
                 <div className="flex items-center gap-2 mt-1 text-xs">

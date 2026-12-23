@@ -1,7 +1,9 @@
 // src/pages/Tasks/Task.tsx
 import { Button } from "@/components/ui/button";
 import { useDialogStore } from "@/store/dialogStore";
-import { CRMBOQ, CRMCompany, CRMContacts, CRMNote, CRMTask } from "@/types/NirmaanCRM"; // Assumes an index file for types
+import { CRMBOQ, CRMContacts, CRMNote, CRMTask } from "@/types/NirmaanCRM"; // Assumes an index file for types
+import type { Company } from "@/types/NirmaanCRM/Company";
+import { useCompany } from "@/hooks/useCompanies";
 import { useFrappeGetDoc, useFrappeGetDocList } from "frappe-react-sdk";
 import { ChevronRight, SquarePen,ArrowLeft, Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -17,6 +19,7 @@ import { useViewport } from "@/hooks/useViewPort";
 import * as z from "zod";
 import { FullPageSkeleton } from "@/components/common/FullPageSkeleton";
 import { useTaskEditor } from "@/hooks/useTaskEditor"; // --- CHANGE 1: Import the new hook ---
+import { companyLabel } from "@/utils/companyLabel";
 
 
 export const taskFormSchema = z.object({
@@ -35,7 +38,7 @@ export const taskFormSchema = z.object({
 export type TaskFormValues = z.infer<typeof taskFormSchema>;
 
 // --- SUB-COMPONENT: Task Details Card ---
-const TaskDetailsCard = ({ task, contact, company, boq }: { task: CRMTask, contact?: CRMContacts, company?: CRMCompany, boq?: CRMBOQ }) => {
+const TaskDetailsCard = ({ task, contact, company, boq }: { task: CRMTask, contact?: CRMContacts, company?: Company, boq?: CRMBOQ }) => {
     // --- CHANGE 2: Remove direct use of openEditTaskDialog ---
     // const { openEditTaskDialog } = useDialogStore(); // This is no longer needed directly
 
@@ -104,7 +107,7 @@ const TaskDetailsCard = ({ task, contact, company, boq }: { task: CRMTask, conta
 
             <div className="grid grid-cols-2 gap-y-4 gap-x-2">
                 {task?.task_profile === "Sales" && <DetailItem label="Name" value={contact?.first_name} href={`/contacts/contact?id=${contact?.name}`} />}
-                {task?.task_profile === "Sales" && <DetailItem label="Company" value={task?.company} href={`/companies/company?id=${task?.company}`} />}
+                {task?.task_profile === "Sales" && <DetailItem label="Company" value={companyLabel(company) || task?.company} href={`/companies/company?id=${task?.company}`} />}
                 {task?.task_profile === "Sales" && <DetailItem label="Mobile Number" value={contact?.mobile} href={`tel:${contact?.mobile}`} />}
                 <DetailItem label="Type" value={task?.type} />
                 <DetailItem label="Project" value={task.boq} href={`/boqs/boq?id=${task.boq}`} />
@@ -202,7 +205,7 @@ const TaskHistory = ({ tasks }: { tasks: CRMTask[] }) => {
 
 
                                         {/* --- DESKTOP ONLY Cells --- */}
-                                        {/* <TableCell className="hidden md:table-cell">{task.company_name}</TableCell>
+                                        {/* <TableCell className="hidden md:table-cell">{task.company_label}</TableCell>
                                         <TableCell className="hidden md:table-cell"><StatusPill status={task.status} /></TableCell> */}
                                         <TableCell className="hidden md:table-cell text-center">{task.remarks || "--"}</TableCell>
 
@@ -269,7 +272,7 @@ export const Task = () => {
 
     const { data: contactData, isLoading: contactLoading, mutate: contactMutate } = useFrappeGetDoc<CRMContacts>("CRM Contacts", taskData?.contact);
 
-    const { data: companyData, isLoading: companyLoading, mutate: companyMutate } = useFrappeGetDoc<CRMCompany>("CRM Company", taskData?.company,);
+    const { data: companyData, isLoading: companyLoading, mutate: companyMutate } = useCompany(taskData?.company);
     const { data: boqData, isLoading: boqLoading } = useFrappeGetDoc<CRMBOQ>("CRM BOQ", taskData?.boq,);
 
     const { data: historyTasks, isLoading: historyLoading } = useFrappeGetDocList<CRMTask>(
@@ -278,7 +281,7 @@ export const Task = () => {
             filters: { contact: taskData?.contact, name: ['!=', id] },
             limit: 0,
 
-            fields: ["name", "status", "start_date", "type", "modified", "company", "contact.first_name", "contact.last_name", "company.company_name", "creation", "assigned_sales", "remarks"],
+            fields: ["name", "status", "start_date", "type", "modified", "company", "contact.first_name", "contact.last_name", "company.sales_reference_name", "creation", "assigned_sales", "remarks"],
             orderBy: { field: "start_date", order: "desc" },
 
         }

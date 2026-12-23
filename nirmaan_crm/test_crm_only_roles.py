@@ -14,7 +14,6 @@ from frappe.tests.utils import FrappeTestCase
 
 from nirmaan_crm.hooks import CRM_ROLE_PROFILES
 from nirmaan_crm.role_service import all_crm_roles, crm_only_roles
-from nirmaan_crm.site import on_stack_site
 
 SM = "System Manager"
 HAND_MADE = "crmonly-handmade@example.com"
@@ -51,15 +50,11 @@ class TestCrmOnlyRoles(FrappeTestCase):
         self.assertTrue({"CRM Sales User", "CRM Estimations User"} <= crm_only_roles())
 
     def test_on_stacks_site_system_manager_is_not_the_crms(self):
-        if not on_stack_site():
-            self.skipTest("on the CRM's own site no other profile gives System Manager")
         self.assertIn(SM, all_crm_roles(), "the CRM Admin profile still gives it (decided 15 Dec 2026)")
         self.assertNotIn(SM, crm_only_roles())
 
     def test_on_stacks_site_a_login_given_roles_by_hand_keeps_them(self):
         # The shape of Stack's own test people (TDS stakeholders, Reimbursements): no role profile, roles by hand.
-        if not on_stack_site():
-            self.skipTest("on the CRM's own site a login with no profile has no people record")
         frappe.set_user("Administrator")
         frappe.get_doc({"doctype": "User", "email": HAND_MADE, "first_name": "Handmade",
                         "send_welcome_email": 0}).insert(ignore_permissions=True)
@@ -73,8 +68,6 @@ class TestCrmOnlyRoles(FrappeTestCase):
     @patch.object(User, "send_welcome_mail_to_user", lambda self: None)
     def test_on_stacks_site_clearing_the_crm_role_still_takes_the_crm_roles_off(self):
         # What the clean-up is for: a CRM-only person whose CRM Role is cleared must not keep CRM access on the login.
-        if not on_stack_site():
-            self.skipTest("the CRM Role lives on Nirmaan Users only on Stack's site")
         from nirmaan_stack.api.users import create_user
 
         frappe.set_user("Administrator")

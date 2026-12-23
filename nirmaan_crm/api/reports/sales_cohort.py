@@ -1,6 +1,7 @@
 import calendar
 
 import frappe
+from nirmaan_crm.companies import COMPANY_NAME_FIELD
 from frappe.utils import get_datetime, getdate, nowdate
 
 from nirmaan_crm.api.reports._shared import (
@@ -130,7 +131,7 @@ def get_sales_cohort_report(cohort_months, assigned_sales=None):
             "name",
             "boq_name",
             "company",
-            "company.company_name",
+            f"company.{COMPANY_NAME_FIELD}",
             "boq_status",
             "creation",
             "boq_value",

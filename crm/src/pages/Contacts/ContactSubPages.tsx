@@ -127,7 +127,7 @@
 //                                 </TableCell>
 
 //                                 {/* --- DESKTOP ONLY Cells --- */}
-//                                 {/* <TableCell className="hidden md:table-cell">{task.company_name}</TableCell>
+//                                 {/* <TableCell className="hidden md:table-cell">{task.company_label}</TableCell>
 //                                 <TableCell className="hidden md:table-cell"><StatusPill status={task.status} /></TableCell> */}
 //                                 <TableCell className="hidden md:table-cell text-center">{task.remarks || "--"}</TableCell>
 //                                 <TableCell className="hidden md:table-cell text-right">

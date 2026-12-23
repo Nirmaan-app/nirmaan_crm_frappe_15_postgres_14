@@ -1,6 +1,7 @@
 import json
 
 import frappe
+from nirmaan_crm.companies import COMPANY_NAME_FIELD
 
 from nirmaan_crm.roles import ADMIN_PROFILE
 from nirmaan_crm.people import get_crm_role
@@ -49,7 +50,7 @@ def _project_row(boq):
         "name": boq.get("name"),
         "boq_name": boq.get("boq_name"),
         "company": boq.get("company"),
-        "company_name": boq.get("company_name"),
+        "company_label": boq.get(COMPANY_NAME_FIELD) or boq.get("company"),
         "boq_status": _normalize(boq.get("boq_status")),
         "creation": _serialize_dt(boq.get("creation")),
         "boq_value": boq.get("boq_value"),

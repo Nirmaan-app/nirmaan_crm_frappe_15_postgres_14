@@ -1,3 +1,5 @@
+import { useCompanies } from "@/hooks/useCompanies";
+import { companyLabelWithNickname } from "@/utils/companyLabel";
 
 
 import { Button } from "@/components/ui/button";
@@ -68,14 +70,7 @@ const { data: allContacts } = useFrappeGetDocList("CRM Contacts", {
   const context = isEditMode ? editContact.context.contactData : newContact.context;
   const companyIdFromContext = isEditMode ? initialData?.company : newContact.context.companyId;
 
-   const { data: allCompaniesData, isLoading: companiesLoading } = useFrappeGetDocList<CRMCompany>(
-    "CRM Company",
-   { 
-      fields: ["name", "company_name", "company_nick"],
-      limit: 0,
-      enabled: !companyIdFromContext
-    }
-  );
+   const { data: allCompaniesData, isLoading: companiesLoading } = useCompanies();
 
   // 2. Fetch the full list of companies ONLY if NO ID is passed in the context
 
@@ -83,7 +78,7 @@ const allCompanies = allCompaniesData || [];
   // console.log("All Companies ",allCompanies)
 
   const companyOptions = useMemo(() =>
-    allCompanies?.map(c => ({ label: c.company_nick ? `${c.company_name} (${c.company_nick})` : c.company_name, value: c.name })),
+    allCompanies?.map(c => ({ label: companyLabelWithNickname(c), value: c.name })),
     [allCompanies]
   );
 

@@ -3,37 +3,36 @@
 Server code and the CRM's screens read people (who someone is, their CRM role, lists of people by role) only
 through this module; the screens through `get_crm_people` / `get_crm_person` (crm/src/hooks/useCrmPeople.ts).
 
-Which table depends on the site (`site.on_stack_site`, plan step 2.4, decided 15 Dec 2026):
+The CRM runs on Stack's site (plan step 2.4; its own site retired in the company merge's release B). People live in
+Stack's "Nirmaan Users" and the CRM role in `crm_profile`. A Stack Admin or Software Developer counts as the CRM's
+Admin (`roles.ADMIN_PROFILE`): the CRM trusts Stack's Admin. CRM people hold no Stack role, so they may not read
+Nirmaan Users themselves; these functions read it for them and return only CRM people and only the fields below,
+never the rest of a Stack person's record.
 
-- **The CRM's own site:** the table is "CRM Users" and the role is `nirmaan_role_name`, exactly as before. Lists go
-  through `frappe.get_list`, so each person's read permission applies as it always did.
-- **Stack's site:** people live in Stack's "Nirmaan Users" and the CRM role in `crm_profile`. A Stack Admin or
-  Software Developer counts as the CRM's Admin (`roles.ADMIN_PROFILE`): the CRM trusts Stack's Admin. CRM people
-  hold no Stack role, so they may not read Nirmaan Users themselves; these functions read it for them and return
-  only CRM people and only the fields below, never the rest of a Stack person's record.
-
-Either way, rows name the role `nirmaan_role_name` (`ROLE_FIELD`), so callers and screens need no change.
+Rows name the role `nirmaan_role_name` (`ROLE_FIELD`), the name the CRM always used, so callers and screens need no
+change.
 Setting someone's CRM role (My Team: Add New CRM User, Edit designation) goes through `set_crm_role`.
 """
 
 import frappe
+from nirmaan_crm.companies import COMPANY_DOCTYPE
 from frappe import _
 
 from nirmaan_crm.roles import ADMIN_PROFILE, is_admin
-from nirmaan_crm.site import on_stack_site
 
-PEOPLE_DOCTYPE = "CRM Users"  # the CRM's own site
-STACK_PEOPLE_DOCTYPE = "Nirmaan Users"  # Stack's site
-ROLE_FIELD = "nirmaan_role_name"  # the role's name in rows and filters, on both sites
+STACK_PEOPLE_DOCTYPE = "Nirmaan Users"  # Stack's people table
+ROLE_FIELD = "nirmaan_role_name"  # the role's name in rows and filters
 STACK_ROLE_FIELD = "crm_profile"
 
 #: The CRM records' person fields that hold a plain email (not a link to the login), as (doctype, field). A rename of a
 #: login on Stack's site moves them to the new address (`on_login_rename`, B10); Frappe's rename updates only links,
 #: `owner` and `modified_by`. A new plain-email person field belongs here (test_people_rename checks the list).
+#: A company's salesperson lives on Stack's Customers since the company merge (merge plan decision 35); it stays plain
+#: text while the link to users is postponed (decision 11).
 PERSON_EMAIL_FIELDS = (
     ("CRM BOQ", "assigned_sales"),
     ("CRM BOQ", "assigned_estimations"),
-    ("CRM Company", "assigned_sales"),
+    (COMPANY_DOCTYPE, "assigned_sales"),
     ("CRM Contacts", "assigned_sales"),
     ("CRM Task", "assigned_sales"),
 )
@@ -43,7 +42,8 @@ PERSON_FIELDS = ("name", "email", "first_name", "last_name", "full_name", "mobil
 
 
 def people_doctype() -> str:
-    return STACK_PEOPLE_DOCTYPE if on_stack_site() else PEOPLE_DOCTYPE
+    """Stack's people table. Kept for the patch remove_system_manager_from_estimations, which calls it."""
+    return STACK_PEOPLE_DOCTYPE
 
 
 # --------------------------------------------------------------------------------------------- roles of people
@@ -64,16 +64,12 @@ def get_crm_role(user: str, *, missing_ok: bool = False) -> str | None:
     By default a person with no record raises DoesNotExistError, as the record-ownership checks always
     did (they loaded the whole record). With `missing_ok=True` it returns None instead, as the reports did.
     """
-    if on_stack_site():
-        row = frappe.db.get_value(STACK_PEOPLE_DOCTYPE, user, ["role_profile", STACK_ROLE_FIELD])
-        if not row:
-            if missing_ok:
-                return None
-            raise frappe.DoesNotExistError(_("{0} {1} not found").format(STACK_PEOPLE_DOCTYPE, user))
-        return _stack_crm_role(*row)
-    if missing_ok:
-        return frappe.db.get_value(PEOPLE_DOCTYPE, user, ROLE_FIELD)
-    return frappe.get_doc(PEOPLE_DOCTYPE, user).get(ROLE_FIELD)
+    row = frappe.db.get_value(STACK_PEOPLE_DOCTYPE, user, ["role_profile", STACK_ROLE_FIELD])
+    if not row:
+        if missing_ok:
+            return None
+        raise frappe.DoesNotExistError(_("{0} {1} not found").format(STACK_PEOPLE_DOCTYPE, user))
+    return _stack_crm_role(*row)
 
 
 def crm_role_for_login(user_doc) -> str | None:
@@ -82,8 +78,6 @@ def crm_role_for_login(user_doc) -> str | None:
     On Stack's site the Admin part comes from the login's Stack role as it is in THIS save (a new Admin, or one just
     made Admin, before Stack has copied the role onto the Nirmaan Users record); the CRM Role from Nirmaan Users.
     """
-    if not on_stack_site():
-        return get_crm_role(user_doc.name, missing_ok=True)
     crm_profile = frappe.db.get_value(STACK_PEOPLE_DOCTYPE, user_doc.name, STACK_ROLE_FIELD)
     return _stack_crm_role(user_doc.role_profile_name, crm_profile)
 
@@ -168,15 +162,12 @@ def stack_people(fields=None, filters=None, order_by=None, limit=None) -> list[d
 
 
 def list_crm_people(**kwargs):
-    """Lists of people for server code. On the CRM's own site `frappe.get_list`, so the signed-in person's read
-    permission still applies; on Stack's site the CRM people from Nirmaan Users (callers check access first).
+    """Lists of people for server code: the CRM people from Nirmaan Users (callers check access first).
 
     Filter on the role with `ROLE_FIELD`, e.g. `filters={ROLE_FIELD: "CRM Sales User Profile"}`.
     """
-    if on_stack_site():
-        limit = kwargs.get("limit", kwargs.get("limit_page_length"))
-        return stack_people(kwargs.get("fields"), kwargs.get("filters"), kwargs.get("order_by"), limit)
-    return frappe.get_list(PEOPLE_DOCTYPE, **kwargs)
+    limit = kwargs.get("limit", kwargs.get("limit_page_length"))
+    return stack_people(kwargs.get("fields"), kwargs.get("filters"), kwargs.get("order_by"), limit)
 
 
 # ------------------------------------------------------------------------------------------ for the screens
@@ -187,11 +178,7 @@ def _assert_crm_access() -> None:
 
 @frappe.whitelist()
 def get_crm_people(fields=None, filters=None, order_by=None, limit=None):
-    """People for the CRM's screens (`useCrmPeople`). The CRM's own site: the same list `frappe.get_list` gives
-    today. Stack's site: CRM people only, for a person with CRM access."""
-    if not on_stack_site():
-        return frappe.get_list(PEOPLE_DOCTYPE, fields=fields, filters=filters, order_by=order_by,
-                               limit_page_length=limit)
+    """People for the CRM's screens (`useCrmPeople`): CRM people only, for a person with CRM access."""
     _assert_crm_access()
     return stack_people(fields, filters, order_by, limit)
 
@@ -199,10 +186,6 @@ def get_crm_people(fields=None, filters=None, order_by=None, limit=None):
 @frappe.whitelist()
 def get_crm_person(name: str):
     """One person's record for the CRM's screens (`useCrmPerson`): the signed-in person, or a member on My Team."""
-    if not on_stack_site():
-        doc = frappe.get_doc(PEOPLE_DOCTYPE, name)
-        doc.check_permission("read")
-        return doc.as_dict()
     if name != frappe.session.user:
         _assert_crm_access()
     if not frappe.db.exists(STACK_PEOPLE_DOCTYPE, name):
@@ -233,23 +216,11 @@ def set_crm_role(user_doc, crm_profile: str, crm_member=None) -> None:
 
     Callers set any other fields (name, mobile) on both records before calling; both are saved here.
 
-    The CRM's own site: the CRM record is saved FIRST: saving the login runs the role service, which reads the CRM
-    role and adds its roles, so it must already see the new role. The login's role profile IS the CRM profile
-    there, so it is written too, exactly as before.
-
-    Stack's site: the login's role profile is the person's STACK role and is never written. A new login is saved
+    The login's role profile is the person's STACK role and is never written. A new login is saved
     first (Stack creates its Nirmaan Users record), then the CRM Role is set on that record, then the login is
     saved again so the role service gives the CRM roles. Stack's Admin is the only CRM Admin: the CRM's Admin
     profile is never given as a CRM Role there.
     """
-    if not on_stack_site():
-        if crm_member is not None:
-            crm_member.set(ROLE_FIELD, crm_profile)
-            _save(crm_member)
-        user_doc.role_profile_name = crm_profile
-        _save(user_doc)
-        return
-
     if crm_profile == ADMIN_PROFILE:
         frappe.throw(_("On Stack's site, a CRM Admin is a Stack Admin: give the Admin role in Stack's Users screen."))
     _save(user_doc)  # a new login: Stack's after_insert makes the Nirmaan Users record
@@ -270,14 +241,13 @@ def _save(doc) -> None:
 
 # ------------------------------------------------------------------------------------------- renaming a login
 def on_login_rename(doc, method=None, old_name=None, new_name=None, merge=False):
-    """User `after_rename` (B10, 17 Dec 2026): on Stack's site, move the CRM's plain-email person fields
-    (`PERSON_EMAIL_FIELDS`) from the old address to the new one, so a renamed person keeps their CRM work. Stack's
-    "Rename email" reaches CRM people only on Stack's site; on the CRM's own site nothing changes.
+    """User `after_rename` (B10, 17 Dec 2026): move the CRM's plain-email person fields (`PERSON_EMAIL_FIELDS`) from
+    the old address to the new one, so a person renamed with Stack's "Rename email" keeps their CRM work.
 
     A direct update on purpose: only the email text changes, the CRM has no hook on these fields, and a save per
     record would rewrite thousands of records' `modified`. Frappe's rename already moved links, `owner` and
     `modified_by` before this runs."""
-    if not on_stack_site() or not old_name or not new_name or old_name == new_name:
+    if not old_name or not new_name or old_name == new_name:
         return
     for doctype, field in PERSON_EMAIL_FIELDS:
         frappe.db.sql(

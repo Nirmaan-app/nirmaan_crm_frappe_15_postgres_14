@@ -1,5 +1,6 @@
 import frappe
-from frappe.model.document import Document
+
+from nirmaan_crm.companies import COMPANY_DOCTYPE
 
 def on_meeting_update(doc, method):
     """
@@ -17,17 +18,9 @@ def on_meeting_update(doc, method):
         print(f"--- Task Completed Hook ---")
         print(f"Task '{doc.name}' status changed to Completed. Attempting to update last_meeting.")
         if doc.company:
-            try:
-                company = frappe.get_doc("CRM Company", doc.company)
-                company.last_meeting = doc.start_date
-                company.save(ignore_permissions=True)
-                
-                print(f"Successfully updated last_meeting for Company '{company.name}'.")
-
-            except Exception:
-                # For production, it's better to log the full error
-                print(f"ERROR: Failed to update Company '{doc.company}' for Task '{doc.name}'.")
-                frappe.log_error(frappe.get_traceback(), "Task Completed Hook Error")
+            # Written straight to the row, not by saving the company: a company is Stack's Customers row since the
+            # merge, and a save would run Stack's checks and the CRM's hooks for a meeting date (decision 22).
+            frappe.db.set_value(COMPANY_DOCTYPE, doc.company, "last_meeting", doc.start_date, update_modified=False)
 
         if doc.contact:
             try:

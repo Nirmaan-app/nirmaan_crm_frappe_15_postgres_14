@@ -1,0 +1,281 @@
+suite: CMP
+description: >
+  The company merge (phase 2: CRM Company and Stack Customers become one table, Customers). Each case names its ID
+  in the "Company merge test plan" doc (U-FORM, U-TYPE, U-LINK, U-GUARD, S-01 to S-09, EC-*) and records what the
+  CRM screen shows today (expected) and what it must show after the merge (after_expected). Anything a case does not
+  name under after_expected must look and behave exactly as today (plan S rows, "What must not change").
+  The server-side rules are tested in code: nirmaan_crm/test_company_merge.py here, and in the Stack repo
+  doctype/customers/test_customers.py, api/projects/test_billing_guard.py, api/test_customer_po_customer_match.py,
+  services/company_merge/test_merge_companies.py and frontend/src/pages/customers/companyMerge.test.ts.
+  Company names below are made up (QA-*).
+
+cases:
+- id: CMP-S01-001
+  title: Companies list shows every company in the shared table, with Not set values and filters
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["a customer added in Stack with no CRM type, city or salesperson (F7)", "a CRM company QA-Nimbus Infra"]
+  steps:
+    - "Open /companies"
+    - "Find F7 and QA-Nimbus Infra in the list"
+    - "Open the Type filter, then the City, Salesperson and Priority filters"
+  expected: {admin: "CRM companies only; F7 absent", sales: "own CRM companies only; F7 absent"}
+  check: manual
+  merge: change
+  after_expected:
+    admin: "F7 listed with 'Unassigned', 'City not set', 'Type not set'; each filter offers 'Not set'; columns, sorting, paging and export columns unchanged"
+    sales: "own companies plus Unassigned ones (decision 27); 'Not set' options as for admin; columns unchanged"
+  notes: "Plan S-01, U-TYPE-01, U-TYPE-04, decisions 27 and 33."
+  stories: [US-COMP-01]
+
+- id: CMP-TYPE-002
+  title: The Not set filter lists only companies with no type, and combines with a real type
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["F7 (no type)", "a GC company QA-Arka"]
+  steps:
+    - "Open /companies; Type filter = Not set"
+    - "Add GC to the same filter"
+  expected: {admin: "no Not set option today"}
+  check: manual
+  merge: change
+  after_expected: {admin: "first step: only companies with no type; second step: companies with no type and GC companies"}
+  notes: "Plan U-TYPE-02, U-TYPE-03, U-TYPE-05 (server test in test_company_merge.py)."
+  stories: [US-COMP-01]
+
+- id: CMP-S02-001
+  title: Company page shows a read-only legal name line only when the company has one
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales, est_user]
+  preconditions: ["QA-Arka with a legal name and address (billed in Stack)", "QA-Nimbus Infra with none"]
+  steps: ["Open QA-Arka's company page", "Open QA-Nimbus Infra's company page"]
+  expected: {all: "name, nickname, city, type, salesperson; no legal name line"}
+  check: manual
+  merge: change
+  after_expected:
+    all: "QA-Arka: same fields plus a read-only 'Legal name' line; QA-Nimbus Infra: no legal name line; tabs, tasks, deals and contacts sections unchanged; no Delete button for any role"
+  notes: "Plan S-02, U-GUARD-04, decision 4 (billing fields read-only in the CRM), settled point 3 (no delete in the CRM)."
+  stories: [US-COMP-02]
+
+- id: CMP-S03-001
+  title: Add Company requires a nickname of 2 to 40 characters and keeps symbols in the name
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["Logged in"]
+  steps:
+    - "Open Add Company; leave Nickname empty; fill the rest; Save"
+    - "Nickname 'N' (1 character); Save"
+    - "Nickname of 41 characters; Save"
+    - "Nickname 'QA'; name 'QA R&K Consultants (Kolkata)'; Save"
+    - "Type 'R&K' into the name field and watch it"
+  expected: {all: "saves with no nickname; '&' and brackets stripped from the name as typed"}
+  check: manual
+  merge: change
+  after_expected:
+    all: "steps 1-3 refused with the nickname message; step 4 saves with the name exactly 'QA R&K Consultants (Kolkata)'; step 5 the field shows 'R&K'; other fields and layout unchanged"
+  notes: "Plan S-03, U-FORM-01, U-FORM-02, U-FORM-04, U-FORM-06, decisions 17 and 32."
+  stories: [US-COMP-01]
+
+- id: CMP-S03-002
+  title: Add Company refuses names that are unsafe or out of length
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["Logged in"]
+  steps: ["Try each name: a line break inside, '<script>', one character, 141 characters"]
+  expected: {admin: "refused or stripped as today"}
+  check: manual
+  merge: change
+  after_expected: {admin: "each refused with the matching message from companyNameSchema"}
+  notes: "Plan U-FORM-05, EC-04 (the 140-character limit)."
+  stories: [US-COMP-01]
+
+- id: CMP-DUP-001
+  title: A second company with the same name in the same city is refused; another city is allowed
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["QA-Nimbus Infra in Bengaluru"]
+  steps:
+    - "Add 'qa-nimbus infra pvt ltd' in Bengaluru"
+    - "Add 'QA Nimbus Infra' in Gurgaon"
+    - "Add 'QA-Nimbus Infra' with no city"
+  expected: {all: "client-side check only; both may save"}
+  check: manual
+  merge: change
+  after_expected: {all: "step 1 refused naming the existing company; step 2 saves; step 3 saves with a 'similar company exists' warning"}
+  notes: "Plan U-DUP-01, U-DUP-02, U-DUP-03, EC-02, decision 5 (server check in Stack's customers.py)."
+  stories: [US-COMP-01]
+
+- id: CMP-S04-001
+  title: Edit Company does not check or send the greyed name, and asks for missing nickname, city and type
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["QA-Tatva Interiors & Contractors Pvt. Ltd. (name with symbols)", "F7 (from Stack: no nickname, city or type)"]
+  steps:
+    - "Edit QA-Tatva...; change only the city; Save (watch the request payload)"
+    - "Edit F7; Save without filling anything"
+    - "Fill nickname, city and type on F7; Save"
+  expected: {all: "Edit uses the Add form's checks on the name"}
+  check: manual
+  merge: change
+  after_expected:
+    all: "step 1 saves; payload has no name field; step 2 refused until nickname, city and type are filled; step 3 saves; layout unchanged"
+  notes: "Plan S-04, U-FORM-07, U-TYPE-06, EC-32 (the three-field first edit)."
+  stories: [US-COMP-06]
+
+- id: CMP-S05-001
+  title: Rename changes only the sales reference name; the ID and every link stay
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["QA-Nimbus Infra with a deal, a task and a contact"]
+  steps: ["Rename QA-Nimbus Infra to QA-Nimbus Infra Projects", "Open its deal, task and contact"]
+  expected: {admin: "page reloads on the new ID; project still linked"}
+  check: manual
+  merge: change
+  after_expected: {admin: "URL keeps ?id=CUST-...; name shown is the new sales reference name; deal, task and contact still linked; dialog layout unchanged"}
+  notes: "Plan S-05, decisions 16 and 17."
+  stories: [US-COMP-05]
+
+- id: CMP-S06-001
+  title: Every company name in the CRM is the sales reference name, never blank
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["QA-Nimbus Infra (prospect, no legal name) with a task today and an open deal"]
+  steps: ["Open Home task list, Calendar, New Deal company picker, the mini company view, the Prospects page"]
+  expected: {all: "company name shown from CRM Company"}
+  check: manual
+  merge: change
+  after_expected: {all: "'QA-Nimbus Infra' everywhere, never blank and never the CUST ID; everything else on these screens unchanged"}
+  notes: "Plan S-06, S-09, U-GUARD-06, decision 39."
+  stories: [US-COMP-02]
+
+- id: CMP-GUARD-005
+  title: One company-list request per session
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P3
+  roles: [admin]
+  preconditions: ["Browser network panel open"]
+  steps: ["Open Home, Companies, New Deal and Calendar in one session"]
+  expected: {admin: "a company-list request per screen"}
+  check: manual
+  merge: change
+  after_expected: {admin: "one company-list request (one cache key) for all four"}
+  notes: "Plan U-GUARD-05, decision 39 (useCompanies / useCompany)."
+  stories: [US-COMP-01]
+
+- id: CMP-S07-001
+  title: Global search opens a company by its CUST ID
+  area: feature
+  feature: Search
+  type: ui
+  priority: P1
+  roles: [admin, sales]
+  preconditions: ["QA-Nimbus Infra"]
+  steps: ["Search 'Nimbus' in the CRM global search", "Pick the company"]
+  expected: {all: "opens /companies/company?id=QA-Nimbus Infra"}
+  check: manual
+  merge: change
+  after_expected: {all: "opens /companies/company?id=CUST-...; contacts, deals and tasks results unchanged"}
+  notes: "Plan S-07, U-LINK-06."
+  stories: [US-COMP-02]
+
+- id: CMP-LINK-001
+  title: Old company links still open the right company
+  area: feature
+  feature: Companies
+  type: ui
+  priority: P1
+  roles: [admin]
+  preconditions: ["merge applied on the rehearsal site", "QA-Nimbus Infra (was a CRM company)", "a merged-away duplicate", "a name used in two cities", "CUST-0123"]
+  steps:
+    - "Open /companies/company?id=QA-Nimbus Infra"
+    - "Open ?id=<the merged-away duplicate's old name>"
+    - "Open ?id=<the two-city name>"
+    - "Open ?id=CUST-0123"
+    - "Open ?id=QA Nobody Ltd"
+  expected: {admin: "old names are the IDs today; all open directly"}
+  check: manual
+  merge: change
+  after_expected:
+    admin: "1: redirects to QA-Nimbus Infra's CUST page; 2: name-key fallback opens the kept company; 3: opens company search for that name; 4: opens with no lookup; 5: 'Company not found'"
+  notes: "Plan U-LINK-01 to U-LINK-05, decision 16 (legacy_crm_id, then the name-key fallback)."
+  stories: [US-COMP-02]
+
+- id: CMP-S08-001
+  title: Reports show sales reference names and the same figures
+  area: feature
+  feature: Reports
+  type: ui
+  priority: P2
+  roles: [admin]
+  preconditions: ["Note each report's totals before the merge on the rehearsal copy"]
+  steps: ["Open Sales Performance, Exceptions, Flow and Sales cohort"]
+  expected: {admin: "company names from CRM Company"}
+  check: manual
+  merge: change
+  after_expected: {admin: "company names are sales reference names, none blank; every figure equals the before-merge figure"}
+  notes: "Plan S-08, U-GUARD-07."
+  stories: [US-COMP-01]
+
+- id: CMP-FORM-008
+  title: Deal names keep today's strict rule
+  area: feature
+  feature: Projects
+  type: ui
+  priority: P3
+  roles: [admin]
+  preconditions: ["Logged in"]
+  steps: ["New Deal; name 'QA A&B'"]
+  expected: {admin: "'&' stripped or refused as today"}
+  check: manual
+  merge: keep
+  notes: "Plan U-FORM-08: only company names change their rule."
+  stories: [US-BOQ-01]
+
+- id: CMP-PERM-001
+  title: Sales cannot change a company's legal name, GST or address; Estimations only read
+  area: security
+  feature: Companies
+  type: api
+  priority: P1
+  roles: [sales, est_user]
+  preconditions: ["QA-Arka with billing details"]
+  steps:
+    - "As the role, PUT /api/resource/Customers/<QA-Arka> with company_name, company_gst and company_address changed"
+    - "As the role, PUT the same with only company_city changed"
+  expected: {sales: "n/a: CRM Company has no billing fields", est_user: "n/a"}
+  check: manual
+  merge: change
+  after_expected:
+    sales: "step 1: the three fields are unchanged after save (level-1 lock); step 2 saves"
+    est_user: "both refused (read only)"
+  notes: "Plan U-PERM-02, U-PERM-08 to U-PERM-10, decision 4."
+  stories: [US-COMP-06]

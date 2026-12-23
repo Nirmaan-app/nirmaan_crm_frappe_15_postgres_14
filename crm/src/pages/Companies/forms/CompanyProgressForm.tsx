@@ -12,7 +12,8 @@ import ReactSelect from 'react-select';
 import { useEffect } from "react";
 
 import { CompanyProgressPriorityOptions } from "@/constants/dropdownData";
-import { CRMCompanyProgress } from "@/store/dialogStore"; // CRMCompany no longer needed as parent_company is removed
+import { CRMCompanyProgress } from "@/store/dialogStore";
+import { COMPANIES_CACHE_KEY, COMPANY_DOCTYPE, companyCacheKey } from "@/hooks/useCompanies";
 
 
 // Zod Schema for CompanyProgressForm
@@ -33,7 +34,7 @@ type CompanyProgressFormValues = z.infer<typeof companyProgressFormSchema>;
 interface CompanyProgressFormProps {
   onSuccess?: () => void;
   initialData?: CRMCompanyProgress | null; // Data if editing an existing Company Progress document
-  companyId: string; // The ID of the CRM Company (still useful for cache invalidation)
+  companyId: string; // The company's ID (CUST-####), for refreshing its page
 }
 
 export const CompanyProgressForm = ({
@@ -86,12 +87,12 @@ export const CompanyProgressForm = ({
       }
       
       // Update existing Company Progress document
-      await updateDoc("CRM Company", initialData.name, values);
+      await updateDoc(COMPANY_DOCTYPE, initialData.name, values);
       toast({ title: "Success!", description: "Company progress updated." });
       
 
-      await mutate(`Company/${companyId}`); // Mutate the parent CRM Company to reflect changes
-      await mutate( key => typeof key === 'string' && key.startsWith('all-companies-')); // Mutate relevant lists
+      await mutate(companyCacheKey(companyId)); // the company page
+      await mutate((key) => typeof key === "string" && key.startsWith(COMPANIES_CACHE_KEY)); // every company list
       
       onSuccess?.();
       closeCompanyProgressDialog(); // Close the dialog on success
@@ -106,8 +107,7 @@ export const CompanyProgressForm = ({
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {/* Display company name from fetched data for context */}
-        {/* We use initialData.company_name for displaying, as per your "initialdata has all details" comment. */}
-        <p className="text-sm text-muted-foreground">Updating progress for: <span className="font-semibold">{initialData?.company_name || "Company"}</span></p>
+        <p className="text-sm text-muted-foreground">Updating progress for: <span className="font-semibold">{initialData?.sales_reference_name || "Company"}</span></p>
 
         <FormField
           control={form.control}

@@ -15,7 +15,6 @@ reports a Stack Admin or Software Developer with the CRM's Admin profile, so `is
 
 import frappe
 
-from nirmaan_crm.site import on_stack_site
 
 ADMIN_ROLE = "Nirmaan Admin User"
 ADMIN_PROFILE = "Nirmaan Admin User Profile"
@@ -30,7 +29,7 @@ def is_admin(user: str | None = None) -> bool:
 	role: the CRM trusts Stack's Admin (plan step 2.4). The role service also gives Stack's Admins the CRM Admin
 	profile's roles, but only when their login is next saved; this check does not wait for that."""
 	roles = frappe.get_roles(user or frappe.session.user)
-	return ADMIN_ROLE in roles or (STACK_ADMIN_ROLE in roles and on_stack_site())
+	return ADMIN_ROLE in roles or STACK_ADMIN_ROLE in roles
 
 
 def is_admin_profile(role_profile: str | None) -> bool:

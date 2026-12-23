@@ -3,6 +3,8 @@
 # Pattern: Similar to get_sales_performance.py - server-side data processing
 
 import frappe
+
+from nirmaan_crm.companies import company_labels
 from frappe.utils import cstr
 from nirmaan_crm.people import list_crm_people
 
@@ -60,11 +62,14 @@ def get_sales_tasks(task_profiles="all"):
                 # Joined fields using dot notation
                 "contact.first_name",
                 "contact.last_name",
-                "company.company_name",
             ],
             order_by="start_date desc",
             limit=0,  # Fetch all
         )
+        # Each task's company by its shown name: a task stores the company's CUST ID since the company merge.
+        company_label_by_id = company_labels(task.get("company") for task in tasks)
+        for task in tasks:
+            task["company_label"] = company_label_by_id.get(task.get("company")) or task.get("company")
 
         # ─────────────────────────────────────────────────────────────────────
         # 2. Fetch Active BOQs and Group by Company (Pre-computed)
@@ -119,8 +124,7 @@ def get_sales_tasks(task_profiles="all"):
         for task in tasks:
             # Companies
             if task.get("company"):
-                company_name = task.get("company.company_name") or task.get("company")
-                companies[task.get("company")] = company_name
+                companies[task.get("company")] = task["company_label"]
 
             # Statuses
             if task.get("status"):

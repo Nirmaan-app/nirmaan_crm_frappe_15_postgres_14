@@ -1,3 +1,6 @@
+import type { Company } from "@/types/NirmaanCRM/Company";
+import { useCompanies } from "@/hooks/useCompanies";
+import { companyLabel } from "@/utils/companyLabel";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { format, startOfMonth, endOfMonth } from "date-fns";
@@ -17,7 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 // Type for enriched task with joined contact and company data
 interface CalendarTask extends CRMTask {
   contact?: CRMContacts;
-  company?: { name: string; company_name: string };
+  company?: Company;
 }
 
 interface TaskListProps {
@@ -80,14 +83,7 @@ export const TaskCalendar = () => {
     );
 
   const { data: companiesList, isLoading: companiesListLoading, error: companiesError } =
-    useFrappeGetDocList(
-      "CRM Company",
-      {
-        fields: ["name", "company_name"],
-        limit: 0,
-      },
-      "all-companies-calender"
-    );
+    useCompanies();
 
   // Handle API errors
   useEffect(() => {
@@ -259,7 +255,7 @@ const TaskList: React.FC<TaskListProps> = ({ tasks, selectedDate, hasTasksOnAnyD
       <div className="space-y-2" role="list" aria-label="Task list">
         {tasks.map((task, index) => {
           const taskLabel = task.task_profile === "Sales"
-            ? `${task?.type} with ${task?.contact?.first_name} ${task?.contact?.last_name} from ${task?.company?.company_name}`
+            ? `${task?.type} with ${task?.contact?.first_name} ${task?.contact?.last_name} from ${companyLabel(task?.company)}`
             : `${task?.type} for ${task?.boq}`;
 
           return (
@@ -278,7 +274,7 @@ const TaskList: React.FC<TaskListProps> = ({ tasks, selectedDate, hasTasksOnAnyD
                     {task.task_profile === "Sales" ? (
                       <>
                         {task?.type} with {task?.contact?.first_name}{" "}
-                        {task?.contact?.last_name} from {task?.company?.company_name}
+                        {task?.contact?.last_name} from {companyLabel(task?.company)}
                       </>
                     ) : (
                       <>{task?.type} for {task?.boq}</>

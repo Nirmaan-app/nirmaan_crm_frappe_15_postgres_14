@@ -25,7 +25,7 @@ interface TaskType extends Record<string, any> {
   boq?: string;
   'contact.first_name'?: string;
   'contact.last_name'?: string;
-  'company.company_name'?: string;
+  sales_reference_name?: string; // the company's shown name (`company` is its CUST ID)
   creation?: string;
   modified?: string;
 }
@@ -90,7 +90,7 @@ export const TasksTab: React.FC<TasksTabProps> = ({ tasks }) => {
               to={`/companies/company?id=${row.original.company}`}
               className="text-primary hover:underline truncate block"
             >
-              {row.original['company.company_name'] || row.original.company}
+              {row.original.sales_reference_name || row.original.company}
             </Link>
           ) : (
             <span className="text-muted-foreground">—</span>
@@ -186,7 +186,7 @@ export const TasksTab: React.FC<TasksTabProps> = ({ tasks }) => {
       .filter(Boolean)
       .join(' ');
 
-    const companyName = row.original['company.company_name'];
+    const companyName = row.original.sales_reference_name || row.original.company;
 
     return (
       <div className="flex items-center gap-3 w-full">

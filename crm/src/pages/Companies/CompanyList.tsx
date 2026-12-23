@@ -4,8 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDialogStore } from "@/store/dialogStore";
-import { CRMCompany } from "@/types/NirmaanCRM/CRMCompany";
-import { useFrappeGetDocList } from "frappe-react-sdk";
+import type { Company } from "@/types/NirmaanCRM/Company";
+import { useCompanies } from "@/hooks/useCompanies";
+import { companyLabel } from "@/utils/companyLabel";
 import { ChevronRight, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -17,10 +18,10 @@ interface CompanyListProps {
     activeCompanyId?: string | null;
 }
 
-const CompanyListItem = ({ company, onSelect, isActive }: { company: CRMCompany, onSelect: () => void, isActive: boolean }) => (
+const CompanyListItem = ({ company, onSelect, isActive }: { company: Company, onSelect: () => void, isActive: boolean }) => (
     <div
     role="button"
-    aria-label={company.company_name}
+    aria-label={companyLabel(company)}
     onClick={onSelect}
     // The main container uses the same flexbox layout as the contact item
     className={`flex items-center justify-between p-4 cursor-pointer transition-colors rounded-lg ${isActive ? "bg-primary/10" : "hover:bg-secondary"}`}
@@ -28,7 +29,7 @@ const CompanyListItem = ({ company, onSelect, isActive }: { company: CRMCompany,
     {/* --- Left Group --- */}
     {/* Contains the primary and secondary information */}
     <div>
-        <strong className="text-black dark:text-muted-foreground">{company.company_name}</strong>
+        <strong className="text-black dark:text-muted-foreground">{companyLabel(company)}</strong>
         {/* We can use the company's city as the secondary line of text */}
         <p className="text-sm text-muted-foreground">{company.company_city || 'No location'}</p>
     </div>
@@ -67,16 +68,7 @@ export const CompanyList = ({ onCompanySelect, activeCompanyId }: CompanyListPro
     // NEW: State to hold the filters from our new component
     const [assignmentFilters, setAssignmentFilters] = useState([]);
 
-    const swrKey = `all-companies-${JSON.stringify(assignmentFilters)}`;
-
-
-
-    const { data: companiesList, isLoading } = useFrappeGetDocList<CRMCompany>("CRM Company", {
-        fields: ["name", "company_name","last_meeting","company_city"],
-        filters: assignmentFilters, // Use the state variable here
-        limit: 0,
-        orderBy: { field: "modified", order: "desc" }
-    }, swrKey);
+    const { data: companiesList, isLoading } = useCompanies(assignmentFilters);
 
     // --- STEP 2: IMPLEMENT CLIENT-SIDE FILTERING ---
     const filteredCompanies = useMemo(() => {
@@ -85,7 +77,7 @@ export const CompanyList = ({ onCompanySelect, activeCompanyId }: CompanyListPro
         if (!lowercasedQuery) return companiesList;
 
         return companiesList.filter(company =>
-            company.company_name?.toLowerCase().includes(lowercasedQuery)
+            companyLabel(company).toLowerCase().includes(lowercasedQuery)
         );
     }, [companiesList, searchQuery]);
 

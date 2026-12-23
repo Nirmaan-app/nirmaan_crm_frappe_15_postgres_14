@@ -11,7 +11,8 @@ import {TaskDashboardRow} from "./TaskList"
 type EnrichedTask = CRMTask & {
     "contact.first_name"?: string;
     "contact.last_name"?: string;
-    "company.company_name"?: string;
+    "company.sales_reference_name"?: string;
+    sales_reference_name?: string; // what `company.sales_reference_name` comes back as
 };
 
 // The props interface for the component

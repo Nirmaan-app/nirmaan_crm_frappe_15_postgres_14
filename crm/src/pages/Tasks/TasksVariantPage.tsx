@@ -22,10 +22,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 
 type EnrichedCRMTask = CRMTask & {
     contact_name?: string;
-    company_name?: string;
+    company_label?: string; // the company's shown name
     "contact.first_name"?: string;
     "contact.last_name"?: string;
-    "company.company_name"?: string;
+    "company.sales_reference_name"?: string;
+    sales_reference_name?: string; // what `company.sales_reference_name` comes back as
 };
 
 type TaskVariant = 'all' | 'pending' | 'completed';
@@ -135,7 +136,7 @@ export const TasksVariantPage = ({ variant, from: fromProp, to: toProp }: TasksV
     const swrKey = `all-tasks-todays${JSON.stringify(filters)}`;
 
     const { data: tasksData, isLoading } = useFrappeGetDocList<EnrichedCRMTask>("CRM Task", {
-        fields: ["name", "status", "start_date", "type", "modified", "company", "contact.first_name", "contact.last_name", "company.company_name", "creation", "remarks", "boq", "task_profile"],
+        fields: ["name", "status", "start_date", "type", "modified", "company", "contact.first_name", "contact.last_name", "company.sales_reference_name", "creation", "remarks", "boq", "task_profile"],
         filters: filters,
         limit: 0,
         orderBy: { field: "start_date", order: "desc" }
@@ -148,7 +149,7 @@ export const TasksVariantPage = ({ variant, from: fromProp, to: toProp }: TasksV
         const enriched = tasksData.map(task => ({
             ...task,
             contact_name: `${task.first_name || ''} ${task.last_name || ''}`.trim() || 'N/A',
-            company_name: task["company.company_name"] || task.company || 'N/A'
+            company_label: task.sales_reference_name || task.company || 'N/A'
         }));
 
         let rawOptions: string[] = [];
@@ -158,7 +159,7 @@ export const TasksVariantPage = ({ variant, from: fromProp, to: toProp }: TasksV
                 rawOptions = Array.from(new Set(enriched.map(t => t.contact_name).filter(Boolean)));
                 break;
             case "By Company":
-                rawOptions = Array.from(new Set(enriched.map(t => t.company_name).filter(Boolean)));
+                rawOptions = Array.from(new Set(enriched.map(t => t.company_label).filter(Boolean)));
                 break;
             case "By Type":
                 rawOptions = Array.from(new Set(enriched.map(t => t.type).filter(Boolean)));
@@ -185,7 +186,7 @@ export const TasksVariantPage = ({ variant, from: fromProp, to: toProp }: TasksV
         const enriched = tasksData?.map(task => ({
             ...task,
             contact_name: `${task.first_name || ''} ${task.last_name || ''}`.trim() || 'N/A',
-            company_name: task["company.company_name"] || task.company || 'N/A'
+            company_label: task.sales_reference_name || task.company || 'N/A'
         })) || [];
 
         if (selectedValues.length === 0) return enriched;
@@ -197,7 +198,7 @@ export const TasksVariantPage = ({ variant, from: fromProp, to: toProp }: TasksV
             case "By Contact":
                 return enriched.filter(task => selectedStrings.has(task.contact_name));
             case "By Company":
-                return enriched.filter(task => selectedStrings.has(task.company_name));
+                return enriched.filter(task => selectedStrings.has(task.company_label));
             case "By Type":
                 return enriched.filter(task => selectedStrings.has(task.type));
             default:
@@ -284,7 +285,7 @@ export const TasksVariantPage = ({ variant, from: fromProp, to: toProp }: TasksV
                                                     </div>) : (<div className="flex items-center gap-3">
                                                         <TaskStatusIcon status={task.status} className=" flex-shrink-0" />
                                                         <div >
-                                                            {/* <span className="font-medium">{`${task.type} with ${task.first_name} from ${task.company_name}`}</span> */}
+                                                            {/* <span className="font-medium">{`${task.type} with ${task.first_name} from ${task.company_label}`}</span> */}
                                                             {
                                                                 task.task_profile === "Sales" ? (<span>                                                <span className="font-semibold">{task?.type}</span> with <span className="font-semibold">{task?.first_name}</span>{" "}from  {task?.company} {" "}
 
@@ -298,7 +299,7 @@ export const TasksVariantPage = ({ variant, from: fromProp, to: toProp }: TasksV
                                             </TableCell>
 
                                             {/* --- DESKTOP ONLY Cells --- */}
-                                            {/* <TableCell className="hidden md:table-cell">{task.company_name}</TableCell>
+                                            {/* <TableCell className="hidden md:table-cell">{task.company_label}</TableCell>
                                             <TableCell className="hidden md:table-cell"><StatusPill status={task.status} /></TableCell> */}
                                             <TableCell className="hidden md:table-cell text-center">
                                                 {(() => {

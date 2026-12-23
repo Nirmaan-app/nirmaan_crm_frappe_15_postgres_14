@@ -38,7 +38,7 @@ interface BOQ {
     boq_submission_date: string;
     owner: string; // User email of the creator
     company: string;
-    "company.company_name": string; // Frappe dot notation field, if available and needed
+    company_label?: string; // the company's shown name, added by the server (the row's `company` is its CUST ID)
     salesperson?: string;
     assigned_sales?: string; // Typically user email, needs lookup for display name
     modified: string; // Last modification timestamp
@@ -62,7 +62,10 @@ interface BOQ {
 const PROJECT_LIST_API = 'nirmaan_crm.api.projects_list.get_projects_list';
 const PROJECT_FILTER_OPTIONS_API = 'nirmaan_crm.api.projects_list.get_project_filter_options';
 
-type ProjectFilterOptionsResponse = Record<'company' | 'boq_status' | 'deal_status' | 'assigned_sales', string[]>;
+// The company filter's choices are {value: CUST ID, label: shown name}; the others are plain values.
+type ProjectFilterOptionsResponse = Record<'boq_status' | 'deal_status' | 'assigned_sales', string[]> & {
+    company: { value: string; label: string }[];
+};
 
 const formatChipValues = (values: string[]): string => {
     if (values.length === 0) return '';
@@ -194,7 +197,7 @@ export const BoqTableView = ({
     );
 
     const companyOptions = useMemo(
-        () => (filterOptions?.company || []).map(c => ({ id: c, label: c, value: c })),
+        () => (filterOptions?.company || []).map(c => ({ id: c.value, label: c.label, value: c.value })),
         [filterOptions]
     );
     const statusOptions = useMemo(
@@ -250,7 +253,7 @@ export const BoqTableView = ({
             {
                 accessorKey: "company",
                 meta: { title: "Company Name", filterVariant: 'select', enableSorting: true, filterOptions: companyOptions },
-                cell: ({ row }) => <span className="text-left">{row.original.company || '--'}</span>,
+                cell: ({ row }) => <span className="text-left">{row.original.company_label || row.original.company || '--'}</span>,
                 filterFn: 'faceted',
                 enableSorting: true,
             },
@@ -432,7 +435,7 @@ export const BoqTableView = ({
                 <Link to={`/boqs/boq?id=${row.original.name}`} className="text-primary font-semibold hover:underline text-left">
                     {row.original.boq_name}
                 </Link>
-                <p className="text-sm text-muted-foreground">{row.original.company || '--'}</p>
+                <p className="text-sm text-muted-foreground">{row.original.company_label || row.original.company || '--'}</p>
                 <p className="text-xs text-muted-foreground">Created By: {row.original.owner} </p>
             </div>
             <div className="flex flex-col items-end gap-1.5">
@@ -450,7 +453,14 @@ export const BoqTableView = ({
     const boqExportFields = useMemo<DataTableColumnDef<BOQ>[]>(() => ([
         { accessorKey: "name", meta: { exportHeaderName: "Project ID" } },
         { accessorKey: "boq_name", meta: { exportHeaderName: "Project Name" } },
-        { accessorKey: "company", meta: { exportHeaderName: "Company" } },
+        {
+            accessorKey: "company",
+            meta: {
+                exportHeaderName: "Company",
+                // `company` is the CUST ID since the company merge; export the shown name, as the table cell does.
+                exportValue: (row) => row.company_label || row.company || ''
+            }
+        },
         {
             accessorKey: "contact",
             meta: {

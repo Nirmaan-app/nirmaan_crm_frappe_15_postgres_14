@@ -23,7 +23,7 @@ export const MemberDetails = ({ memberId }) => {
 
     // Fetch TASKS assigned to this member.
     const { data: tasks, isLoading: tasksLoading } = useFrappeGetDocList("CRM Task", {
-       fields: ["name", "type", "start_date","status", "contact", "company", "boq", "contact.first_name", "contact.last_name", "company.company_name","creation","modified"], // TODO: Specify fields like ["name", "status", "type", ...] in production
+       fields: ["name", "type", "start_date","status", "contact", "company", "boq", "contact.first_name", "contact.last_name", "company.sales_reference_name","creation","modified"], // TODO: Specify fields like ["name", "status", "type", ...] in production
         filters: [['assigned_sales', '=', memberEmail]],
         limit: 0,
         // Only fetch tasks if the user is a Sales user.
@@ -33,22 +33,24 @@ export const MemberDetails = ({ memberId }) => {
 
     // Fetch CONTACTS assigned to this member.
     const { data: contacts, isLoading: contactsLoading } = useFrappeGetDocList("CRM Contacts", {
-        fields: ["*"], // TODO: Specify fields in production
+        // What the Contacts tab shows. Named, not "*": Frappe refuses "*" beside a joined field (the company's name).
+        fields: ["name", "first_name", "last_name", "mobile", "last_meeting", "company", "company.sales_reference_name", "creation", "modified"],
         filters: [['assigned_sales', '=', memberEmail]],
         limit: 0,
         // Only fetch contacts if the user is a Sales user.
-        orderBy: { field: "first_name", order: "asc"},
+        orderBy: { field: "`tabCRM Contacts`.first_name", order: "asc"},
         // enabled: !!memberEmail && memberRole === 'CRM Sales User Profile'
     }, `all-contacts-for-member-${memberEmail}`);
 
     // Fetch BOQs based on the user's role.
     const { data: boqs, isLoading: boqsLoading } = useFrappeGetDocList("CRM BOQ", {
-        fields: ["*"], // TODO: Specify fields in production
+        // What the Overview and Projects tabs show. Named, not "*" (as above).
+        fields: ["name", "boq_name", "boq_status", "boq_link", "company", "company.sales_reference_name", "creation"],
         filters: memberRole === 'CRM Estimations User Profile' || memberRole === 'CRM Estimations Lead Profile'
             ? [['assigned_estimations', '=', memberEmail]] // Filter for Estimation users
             : [['assigned_sales', '=', memberEmail]],      // Filter for Sales users
         limit: 0,
-       orderBy: { field: "creation", order: "asc"},
+       orderBy: { field: "`tabCRM BOQ`.creation", order: "asc"}, // named with its table: Customers is joined in
         // This hook should run as long as we have an email and the user is NOT an Admin.
     }, `all-boqs-for-member-${memberEmail}`);
 

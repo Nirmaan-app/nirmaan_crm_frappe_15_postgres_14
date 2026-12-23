@@ -121,6 +121,7 @@ const swrKey = `all-tasks-CIS${JSON.stringify(assignmentFilters)}`;
 | `useViewPort` | Viewport detection for responsive layout |
 | `useUserRoleLists` | Role-based user option lists (Sales+Admin, Estimations+Lead) |
 | `useTaskCreationHandler` | Role-aware task creation dialog routing |
+| `useCompanies` / `useCompany` | The only way to read companies: Stack's `Customers` table, one cache key, typed `Company` (no `company_name`; label with `companyLabel()`) |
 
 ## Styling
 
@@ -206,14 +207,15 @@ Frappe site name: uses `window.frappe.boot.sitename` if in Frappe context, else 
 ```typescript
 import { Button } from '@/components/ui/button';  // @/* → ./src/*
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { CRMCompany } from '@/types/NirmaanCRM/CRMCompany';
+import type { Company } from '@/types/NirmaanCRM/Company';
 import { cn } from '@/lib/utils';
 ```
 
 ## Types
 
 DocType interfaces in `src/types/NirmaanCRM/`:
-- `CRMCompany`, `CRMBOQ`, `CRMTask`, `CRMContacts`, `CRMUsers`, `CRMNote`
+- `Company` (a Customers row since the company merge; has no `company_name`, the legal name), `CRMBOQ`, `CRMTask`, `CRMContacts`, `CRMUsers`, `CRMNote`
+- There is no pre-merge company type any more: every screen reads companies through `useCompanies` / `useCompany`
 
 ## Changelog
 
