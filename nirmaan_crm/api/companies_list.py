@@ -14,6 +14,7 @@ import frappe
 from frappe.utils import add_days, cint, getdate, nowdate
 
 from nirmaan_crm.api.list_date_filters import build_date_range_filters, matches_date_filter
+from nirmaan_crm.companies import COMPANY_DOCTYPE, COMPANY_NAME_FIELD, NICKNAME_FIELD
 from nirmaan_crm.api.list_sorting import sort_rows_like_table
 from nirmaan_crm.api.list_utils import (
 	build_search_or_filters,
@@ -26,21 +27,34 @@ from nirmaan_crm.api.list_utils import (
 	slice_page,
 )
 
+# Since the company merge a company is a Customers row: the CRM shows its sales reference name and nickname
+# (`nirmaan_crm/companies.py`), never its legal name.
 COMPANY_FIELDS = [
 	"name",
-	"company_name",
-	"company_nick",
+	COMPANY_NAME_FIELD,
+	NICKNAME_FIELD,
 	"company_city",
 	"assigned_sales",
 	"priority",
 	"last_meeting",
 	"company_type",
 ]
-SEARCH_FIELDS = ["company_name", "company_nick", "company_city", "assigned_sales", "priority", "company_type"]
+SEARCH_FIELDS = [COMPANY_NAME_FIELD, NICKNAME_FIELD, "company_city", "assigned_sales", "priority", "company_type"]
 MULTISELECT_FILTER_FIELDS = ["company_type", "company_city", "assigned_sales", "priority"]
 
+# "Not set" in a column filter (company merge decisions 27 and 33): companies from Stack start with no type or city,
+# and a company can have no salesperson. The marker is the one Stack's tables use (NOT_SET_FACET_VALUE), so it cannot
+# collide with a real value; each column has its own label for it.
+NOT_SET_FILTER_VALUE = "__NOT_SET__"
+NOT_SET_LABELS = {
+	"company_type": "Not set",
+	"company_city": "Not set",
+	"assigned_sales": "Unassigned",
+	"priority": "Not set",
+}
+
 SORT_FIELDS = {
-	"company_name",
+	COMPANY_NAME_FIELD,
 	"company_type",
 	"company_city",
 	"assigned_sales",
@@ -69,14 +83,30 @@ MAX_BOQS_PER_BADGE = 5  # The Active and Hot BOQ badges list at most this many B
 
 
 def _build_company_filters(column_filters):
-	"""Frappe filters for the company columns stored in the database."""
+	"""Frappe filters for the company columns stored in the database. A column whose choice includes "Not set" is
+	left to `_not_set_choices`: "empty OR one of these values" does not fit one database filter."""
 	db_filters = []
 	for field in MULTISELECT_FILTER_FIELDS:
 		values = normalize_multiselect_values(column_filters.get(field))
-		if values:
+		if values and NOT_SET_FILTER_VALUE not in values:
 			db_filters.append([field, "in", values])
 	db_filters += build_date_range_filters("last_meeting", column_filters.get("last_meeting"))
 	return db_filters
+
+
+def _not_set_choices(column_filters):
+	"""{field: the other values chosen} for each column whose filter includes "Not set"."""
+	choices = {}
+	for field in MULTISELECT_FILTER_FIELDS:
+		values = normalize_multiselect_values(column_filters.get(field)) or []
+		if NOT_SET_FILTER_VALUE in values:
+			choices[field] = {value for value in values if value != NOT_SET_FILTER_VALUE}
+	return choices
+
+
+def _matches_not_set_choices(company, not_set_choices):
+	"""True when, in every such column, the company's value is empty or one of the other values chosen."""
+	return all(not company.get(field) or company.get(field) in others for field, others in not_set_choices.items())
 
 
 def _upcoming_meeting_filters(today):
@@ -282,15 +312,19 @@ def _in_default_order(companies):
 	)
 
 
-def _fetch_matching_companies_sorted(db_filters, search_filters, sort_field, sort_order, next_meeting_date_filter, today):
+def _fetch_matching_companies_sorted(
+	db_filters, search_filters, sort_field, sort_order, next_meeting_date_filter, today, not_set_choices=None
+):
 	"""Every matching company, sorted exactly as the frontend table sorted it."""
 	companies = frappe.get_list(
-		"CRM Company",
+		COMPANY_DOCTYPE,
 		fields=COMPANY_FIELDS,
 		filters=db_filters,
 		or_filters=search_filters,
 		limit=0,
 	)
+	if not_set_choices:
+		companies = [company for company in companies if _matches_not_set_choices(company, not_set_choices)]
 	next_meeting_date_by_company = _next_meeting_date_by_company(today)
 	for company in companies:
 		company["next_meeting_date"] = next_meeting_date_by_company.get(company.name)
@@ -342,6 +376,7 @@ def get_companies_list(page=1, page_size=50, search=None, filters=None, sort_by=
 		sort_order,
 		column_filters.get("next_meeting_date"),
 		today,
+		_not_set_choices(column_filters),
 	)
 	companies = slice_page(matching_companies, limit_start, page_size, export)
 	return paginated_response(_attach_company_details(companies, today), len(matching_companies), page, page_size)
@@ -349,5 +384,13 @@ def get_companies_list(page=1, page_size=50, search=None, filters=None, sort_by=
 
 @frappe.whitelist()
 def get_company_filter_options():
-	"""Distinct values for the multi-select column filters of the company table."""
-	return {field: get_distinct_values("CRM Company", field) for field in MULTISELECT_FILTER_FIELDS}
+	"""The choices of each multi-select column filter of the company table: {field: [{"value", "label"}]}, its
+	distinct values, then "Not set" ("Unassigned" for the salesperson) when some company has none."""
+	return {field: _filter_options(field) for field in MULTISELECT_FILTER_FIELDS}
+
+
+def _filter_options(field):
+	options = [{"value": value, "label": value} for value in get_distinct_values(COMPANY_DOCTYPE, field)]
+	if frappe.get_list(COMPANY_DOCTYPE, filters=[[field, "is", "not set"]], pluck="name", limit=1):
+		options.append({"value": NOT_SET_FILTER_VALUE, "label": NOT_SET_LABELS[field]})
+	return options

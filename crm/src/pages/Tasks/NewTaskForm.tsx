@@ -5,7 +5,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { useDialogStore } from "@/store/dialogStore";
 import { CRMBOQ } from "@/types/NirmaanCRM/CRMBOQ";
-import { CRMCompany } from "@/types/NirmaanCRM/CRMCompany";
+import { useCompanies, useCompany } from "@/hooks/useCompanies";
+import { companyLabel, companyLabelWithNickname } from "@/utils/companyLabel";
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFrappeCreateDoc, useFrappeGetDoc, useFrappeGetDocList, useSWRConfig } from "frappe-react-sdk";
@@ -100,17 +101,17 @@ export const NewTaskForm = ({ onSuccess }: NewTaskFormProps) => {
 
 
   // Step 3: Fetch documents needed for displaying names in disabled fields.
-  const { data: companyDoc, isLoading: companyDocLoading } = useFrappeGetDoc<CRMCompany>("CRM Company");
+  const { data: companyDoc, isLoading: companyDocLoading } = useCompany(companyId);
   // Note: contactDocFromContext is reused for the contact's disabled input display.
 
   // Step 4: Fetch lists for populating dropdowns, only if needed.
-  const { data: allCompanies, isLoading: companiesLoading } = useFrappeGetDocList<CRMCompany>("CRM Company", { fields: ["name", "company_name", "company_nick"], limit: 0 });
+  const { data: allCompanies, isLoading: companiesLoading } = useCompanies();
 
   const { data: contactsList, isLoading: contactsLoading } = useFrappeGetDocList<CRMContacts>("CRM Contacts", { filters: { company: selectedCompanyByUser || companyId }, fields: ["name", "first_name", "last_name"], limit: 0 });
   const { data: boqsList, isLoading: boqsLoading } = useFrappeGetDocList<CRMBOQ>("CRM BOQ", { filters: { contact: selectedContactByUser || contactIdFromContext }, fields: ["name", "boq_name"], limit: 0 });
 
   // --- OPTIONS FOR DROPDOWNS ---
-  const companyOptions = useMemo(() => allCompanies?.map(c => ({ label: c.company_nick ? `${c.company_name} (${c.company_nick})` : c.company_name, value: c.name })) || [], [allCompanies]);
+  const companyOptions = useMemo(() => allCompanies?.map(c => ({ label: companyLabelWithNickname(c), value: c.name })) || [], [allCompanies]);
   const contactOptions = useMemo(() => {
     const options = contactsList?.map(c => ({ label: c.first_name, value: c.name })) || [];
     // Always offer the global "Unknown" placeholder so a task can still be
@@ -188,7 +189,7 @@ export const NewTaskForm = ({ onSuccess }: NewTaskFormProps) => {
         <FormField name="company" control={form.control} render={({ field }) => (<FormItem><FormLabel>Company<sup>*</sup></FormLabel><FormControl>
           {contactIdFromContext ? (
             // If a companyId was derived, show the disabled input with the fetched company name.
-            <Input value={contactDocFromContext?.company || (companyDocLoading ? "Loading..." : "")} disabled />
+            <Input value={companyLabel(companyDoc) || (companyDocLoading ? "Loading..." : "")} disabled />
           ) : (
             // Only if no context was provided at all, show the searchable dropdown.
             <ReactSelect options={companyOptions} isLoading={companiesLoading} value={companyOptions.find(c => c.value === field.value)} onChange={(val) => { field.onChange(val?.value); form.setValue("contact", ""); form.setValue("boq", ""); }} placeholder="Select Company" menuPosition={'auto'} />

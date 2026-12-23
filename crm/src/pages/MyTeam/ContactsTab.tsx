@@ -19,7 +19,7 @@ interface ContactType extends Record<string, any> {
   first_name?: string;
   last_name?: string;
   company?: string;
-  'company.company_name'?: string;
+  sales_reference_name?: string; // the company's shown name (`company` is its CUST ID)
   mobile?: string;
   creation?: string;
   last_meeting?: string;
@@ -71,7 +71,7 @@ export const ContactsTab: React.FC<ContactsTabProps> = ({ contacts }) => {
               to={`/companies/company?id=${row.original.company}`}
               className="text-primary hover:underline truncate block"
             >
-              {row.original['company.company_name'] || row.original.company}
+              {row.original.sales_reference_name || row.original.company}
             </Link>
           ) : (
             <span className="text-muted-foreground">—</span>
@@ -159,7 +159,7 @@ export const ContactsTab: React.FC<ContactsTabProps> = ({ contacts }) => {
     const fullName = [row.original.first_name, row.original.last_name]
       .filter(Boolean)
       .join(' ');
-    const companyName = row.original['company.company_name'] || row.original.company;
+    const companyName = row.original.sales_reference_name || row.original.company;
 
     return (
       <div className="flex items-center gap-3 w-full">

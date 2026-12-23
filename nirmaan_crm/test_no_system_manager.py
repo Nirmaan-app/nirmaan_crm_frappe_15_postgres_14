@@ -17,7 +17,6 @@ from nirmaan_crm.api.users.update_crm_member_profile import update_crm_member_pr
 from nirmaan_crm.nirmaan_crm.permissions import get_boq_permission_query_conditions
 from nirmaan_crm.patches.v0_0 import remove_system_manager_from_estimations as patch_module
 from nirmaan_crm.roles import sees_all_crm_records
-from nirmaan_crm.site import on_stack_site
 
 SM = "System Manager"
 EST_PROFILE = "CRM Estimations User Profile"
@@ -50,18 +49,12 @@ def _remove(email):
 
 
 def _make_person(email, crm_profile=None, stack_profile=None):
-    """A person with a CRM role (and on Stack's site optionally a Stack role), made the way each site makes people."""
-    first = email.split("@")[0]
-    if on_stack_site():
-        from nirmaan_stack.api.users import create_user
+    """A person with a CRM role and optionally a Stack role, made the way Stack's Users screen makes people."""
+    from nirmaan_stack.api.users import create_user
 
-        create_user(first_name=first, last_name="Test", email=email, crm_profile=crm_profile,
-                    role_profile_name=stack_profile)
-        return
-    frappe.get_doc({"doctype": "User", "email": email, "first_name": first, "send_welcome_email": 0,
-                    "role_profile_name": crm_profile}).insert(ignore_permissions=True)
-    frappe.get_doc({"doctype": "CRM Users", "email": email, "first_name": first,
-                    "nirmaan_role_name": crm_profile}).insert(ignore_permissions=True)
+    first = email.split("@")[0]
+    create_user(first_name=first, last_name="Test", email=email, crm_profile=crm_profile,
+                role_profile_name=stack_profile)
 
 
 @patch.object(User, "send_welcome_mail_to_user", lambda self: None)
@@ -76,8 +69,7 @@ class TestNoSystemManager(FrappeTestCase):
             _make_person(EST, EST_PROFILE)
             _make_person(LEAD, LEAD_PROFILE)
             _make_person(SALES, SALES_PROFILE)
-            if on_stack_site():
-                _make_person(STACK_HR, stack_profile=HR_PROFILE)
+            _make_person(STACK_HR, stack_profile=HR_PROFILE)
         frappe.db.commit()
         cls.a_project = frappe.db.get_value("CRM BOQ", {}, "name")
 
@@ -157,17 +149,13 @@ class TestNoSystemManager(FrappeTestCase):
 
     # ---------------------------------------------------------------- Stack's site: both leaks closed
     def test_on_stacks_site_an_estimator_cannot_reach_stacks_tables(self):
-        if not on_stack_site():
-            self.skipTest("Stack's tables exist only on Stack's site")
         for doctype in ("Projects", "Procurement Orders", "Project Payments", "Vendors", "Nirmaan Users"):
             for ptype in ("read", "write", "delete"):
                 self.assertFalse(frappe.has_permission(doctype, ptype, user=EST), f"{doctype} {ptype}")
 
     def test_on_stacks_site_a_stack_person_with_system_manager_cannot_reach_crm_tables(self):
-        if not on_stack_site():
-            self.skipTest("Stack's people exist only on Stack's site")
         self.assertIn(SM, frappe.get_roles(STACK_HR), "the Stack HR profile carries System Manager")
-        for doctype in ("CRM Company", "CRM Contacts", "CRM BOQ", "CRM Task", "CRM Project Estimation"):
+        for doctype in ("CRM Contacts", "CRM BOQ", "CRM Task", "CRM Project Estimation"):
             self.assertFalse(frappe.has_permission(doctype, "read", user=STACK_HR), doctype)
 
     # ---------------------------------------------------------------- the patch
@@ -203,8 +191,6 @@ class TestNoSystemManager(FrappeTestCase):
             frappe.db.commit()
 
     def test_the_patch_leaves_system_manager_that_comes_from_a_stack_profile(self):
-        if not on_stack_site():
-            self.skipTest("only on Stack's site does a person hold a Stack profile beside a CRM role")
         hr_with_crm = "nosm-hr-est@example.com"
         _remove(hr_with_crm)
         try:

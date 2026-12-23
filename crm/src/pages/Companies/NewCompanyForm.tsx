@@ -10,6 +10,7 @@ import * as z from "zod";
 import ReactSelect from 'react-select';
 import { useMemo, useEffect, useState, useCallback } from "react";
 import { CRMCompanyType } from "@/types/NirmaanCRM/CRMCompanyType";
+import type { Company } from "@/types/NirmaanCRM/Company";
 //Getting Role For Assigned
 import { useUserRoleLists } from "@/hooks/useUserRoleLists"
 import { NewCompanyTypeForm } from "./NewCompanyTypeForm";
@@ -23,16 +24,22 @@ import { useViewport } from "@/hooks/useViewPort"; // --- NEW: Import useViewpor
 import { Edit, Plus } from "lucide-react"; // --- NEW: Import Plus icon ---
 import { TeamSizeOptions } from "@/constants/dropdownData";
 import {CompanyProgressPriorityOptions} from "@/constants/dropdownData";
-import { nameValidationSchema, INVALID_NAME_CHARS_REGEX } from "@/constants/nameValidation";
+import { companyNameSchema, companyNicknameSchema } from "@/constants/nameValidation";
+import { COMPANIES_CACHE_KEY, COMPANY_DOCTYPE, companyCacheKey } from "@/hooks/useCompanies";
+import { useSimilarCompanies } from "@/hooks/useSimilarCompanies";
+import { serverErrorMessage } from "@/utils/serverErrorMessage";
+import { SimilarCompaniesList } from "./components/SimilarCompaniesList";
 import { isAdminRole } from "@/utils/roles";
 
 
 
 
 // Zod Schema based on your Frappe Doctype and UI Mockup
-const companyFormSchema = z.object({
-  company_name: nameValidationSchema,
-  company_nick: z.string().max(140, "Nickname too long").optional(),
+// Field names are the Customers columns they save to (company merge). The name is checked only when adding: on Edit it
+// is greyed out and never sent (decision 17), so a company named in Stack, e.g. "L&L Consultants", can be edited.
+const companyFields = z.object({
+  sales_reference_name: z.string(),
+  customer_nickname: companyNicknameSchema,
 
   company_city: z.string().min(1, "Location is required"),
   other_company_city: z.string().optional(),
@@ -62,7 +69,10 @@ const companyFormSchema = z.object({
         .transform(e => ( e === null || e === undefined) ? undefined : Number(e)),
 
 
-}).superRefine((data, ctx) => {
+});
+
+/** The city ("Others" needs its name) and website checks, shared by Add and Edit. */
+const checkCityAndWebsite = (data: z.infer<typeof companyFields>, ctx: z.RefinementCtx) => {
   // --- Custom validation for 'Other' city option ---
   if (data.company_city === "Others" && (!data.other_company_city || data.other_company_city.trim() === "")) {
     ctx.addIssue({
@@ -87,17 +97,20 @@ const companyFormSchema = z.object({
       });
     }
   }
-});
+};
 
 
 
 
-type CompanyFormValues = z.infer<typeof companyFormSchema>;
+const editCompanyFormSchema = companyFields.superRefine(checkCityAndWebsite);
+const newCompanyFormSchema = companyFields.extend({ sales_reference_name: companyNameSchema }).superRefine(checkCityAndWebsite);
+
+type CompanyFormValues = z.infer<typeof companyFields>;
 
 interface NewCompanyFormProps {
   onSuccess?: () => void;
   isEditMode?: boolean;
-  initialData?: CRMCompany | null;
+  initialData?: Company | null;
 }
 
 export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = null }: NewCompanyFormProps) => {
@@ -114,9 +127,6 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
   }, []);
 
   // Add this hook to get all company names for validation
-  const { data: allCompanies } = useFrappeGetDocList("CRM Company", {
-    fields: ["name", "company_name"], limit: 0,
-  }, "all-companies-existornot");
   //Hooks get Sales UserList
   const { salesUserOptions, isLoading: usersLoading } = useUserRoleLists();
 
@@ -131,10 +141,10 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
 
 
   const form = useForm<CompanyFormValues>({
-    resolver: zodResolver(companyFormSchema),
+    resolver: zodResolver(isEditMode ? editCompanyFormSchema : newCompanyFormSchema),
     defaultValues: {
-      company_name: "",
-      company_nick: "",
+      sales_reference_name: "",
+      customer_nickname: "",
       company_city: "",
       other_company_city: "",
       company_type: "",
@@ -148,6 +158,8 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
   });
 
   const selectedCompanyCity = form.watch("company_city");
+  // "Did you mean…?" while adding: existing companies like the typed name (decision 41).
+  const similarCompanies = useSimilarCompanies(isEditMode ? "" : form.watch("sales_reference_name"));
 
   // NEW: Effect to pre-fill the form in edit mode
   useEffect(() => {
@@ -155,10 +167,10 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
       const isStandardCity = LocationOptions.some(opt => opt.value === initialData.company_city);
 
       form.reset({
-        company_name: initialData.company_name || "",
-        company_nick: initialData.company_nick || "",
-        company_city: isStandardCity ? initialData.company_city : "Others", // If not standard, set to "Others"
-        other_company_city: isStandardCity ? "" : initialData.company_city, // If not standard, fill the 'other' field
+        sales_reference_name: initialData.sales_reference_name || "",
+        customer_nickname: initialData.customer_nickname || "",
+        company_city: isStandardCity ? initialData.company_city ?? "" : "Others", // If not standard, set to "Others"
+        other_company_city: isStandardCity ? "" : initialData.company_city ?? "", // If not standard, fill the 'other' field
 
         company_type: initialData.company_type || "",
         company_website: initialData.company_website || "",
@@ -173,7 +185,7 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
     } else {
       // Reset default for new forms
       form.reset({
-        company_name: "", company_nick: "", company_city: "", other_company_city: "",
+        sales_reference_name: "", customer_nickname: "", company_city: "", other_company_city: "",
         company_type: "", company_website: "", assigned_sales: "",
         team_size: undefined, // Reset to undefined
         projects_per_month: undefined,
@@ -185,22 +197,9 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
 
   const onSubmit = async (values: CompanyFormValues) => {
     try {
-      const trimmedNewName = values.company_name.trim();
-
-      const existingCompany = allCompanies?.find(
-        c => c.company_name.toLowerCase() === trimmedNewName.toLowerCase()
-      );
-
-      if (existingCompany && (!isEditMode || (isEditMode && existingCompany.name !== initialData?.name))) {
-        toast({
-          title: "Duplicate Name",
-          description: `A company named "${trimmedNewName}" already exists.`,
-          variant: "destructive"
-        });
-        return; // Stop the submission
-      }
-
-      const dataToSubmit = { ...values };
+      // A duplicate (same name in the same city) is refused by the server, which both apps share (decision 5).
+      const dataToSubmit: Partial<CompanyFormValues> = { ...values };
+      if (isEditMode) delete dataToSubmit.sales_reference_name; // greyed out on Edit: a rename goes through Rename
 
       // 2. City logic: If "Others" is selected, use the value from 'other_company_city'
       if (dataToSubmit.company_city === "Others") {
@@ -221,18 +220,20 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
 
       if (isEditMode) {
         // --- UPDATE LOGIC ---
-        await updateDoc("CRM Company", initialData.name, dataToSubmit);
-        await mutate(`Company/${initialData.name}`); // Mutate specific doc
+        if (!initialData) throw new Error("No company is open, so nothing was saved.");
+        await updateDoc(COMPANY_DOCTYPE, initialData.name, dataToSubmit);
+        await mutate(companyCacheKey(initialData.name)); // the company page
         toast({ title: "Success!", description: "Company updated." });
       } else {
         // --- CREATE LOGIC ---
-        const res = await createDoc("CRM Company", dataToSubmit);
-        toast({ title: "Success!", description: `Company "${res.company_name}" created.` });
+        const created = await createDoc(COMPANY_DOCTYPE, dataToSubmit);
+        toast({ title: "Success!", description: `Company "${created.sales_reference_name}" created.` });
       }
-      await mutate(key => typeof key === 'string' && key.startsWith('all-companies-')); // Mutate the list
+      // every company list: the shared one, and the companies table
+      await mutate(key => typeof key === "string" && (key.startsWith(COMPANIES_CACHE_KEY) || key.startsWith("all-companies")));
       onSuccess?.();
     } catch (error) {
-      toast({ title: "Error", description: (error as Error).message, variant: "destructive" });
+      toast({ title: "Could not save the company", description: serverErrorMessage(error), variant: "destructive" });
     }
   };
 
@@ -246,7 +247,7 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
-            name="company_name"
+            name="sales_reference_name"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Company Name<sup>*</sup></FormLabel>
@@ -255,23 +256,20 @@ export const NewCompanyForm = ({ onSuccess, isEditMode = false, initialData = nu
                     placeholder="e.g. Zepto" 
                     {...field} 
                     disabled={isEditMode}
-                    onChange={(e) => {
-                      const sanitizedValue = e.target.value.replace(INVALID_NAME_CHARS_REGEX, "");
-                      field.onChange(sanitizedValue);
-                    }}
                   />
                 </FormControl>
                 <FormMessage />
+                <SimilarCompaniesList companies={similarCompanies} onOpen={handleCancel} />
               </FormItem>
             )}
           />
 
           <FormField
             control={form.control}
-            name="company_nick"
+            name="customer_nickname"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Company Nickname</FormLabel>
+                <FormLabel>Company Nickname<sup>*</sup></FormLabel>
                 <FormControl>
                   <Input placeholder="e.g. ZPT" {...field} />
                 </FormControl>

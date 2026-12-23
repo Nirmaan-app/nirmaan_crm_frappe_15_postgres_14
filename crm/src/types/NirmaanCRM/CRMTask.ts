@@ -10,8 +10,10 @@ export interface CRMTask{
 	parentfield?: string
 	parenttype?: string
 	idx?: number
-	/**	Company : Link - CRM Company	*/
+	/**	Company : Link - Customers (CUST-####; the company merge)	*/
 	company?: string
+	/**	The company's shown name, when a task list loaded it with the task (`company.sales_reference_name`)	*/
+	sales_reference_name?: string
 	/**	Contact : Link - CRM Contacts	*/
 	contact?: string
 	/**	BOQ : Link - CRM BOQ	*/

@@ -12,6 +12,7 @@ from frappe.utils import cint, flt
 
 from nirmaan_crm.api.list_date_filters import build_date_range_filters
 from nirmaan_crm.api.list_sorting import sort_rows_like_table
+from nirmaan_crm.companies import company_filter_options, company_labels, companies_whose_name_contains
 from nirmaan_crm.api.list_utils import (
 	build_search_or_filters,
 	get_distinct_values,
@@ -152,13 +153,16 @@ def _contact_full_name_by_id(contact_ids):
 
 
 def _attach_project_value_and_contact_name(projects, estimation_total_by_project=None):
-	"""Add `project_value` and `contact_name` to each project row."""
+	"""Add `project_value`, `contact_name` and `company_label` (the company's shown name; the row's `company` is its
+	CUST ID since the company merge) to each project row."""
 	if not projects:
 		return projects
 	if estimation_total_by_project is None:
 		estimation_total_by_project = _boq_estimation_total_by_project([project.name for project in projects])
 	contact_full_name_by_id = _contact_full_name_by_id(project.contact for project in projects)
+	company_label_by_id = company_labels(project.company for project in projects)
 	for project in projects:
+		project["company_label"] = company_label_by_id.get(project.company) or project.company
 		project["project_value"] = _compute_project_value(
 			project.name, project.boq_value, estimation_total_by_project
 		)
@@ -177,6 +181,7 @@ def _project_names_sorted_like_table(db_filters, search_filters, sort_field, sor
 	"""
 	sorting_by_project_value = sort_field == PROJECT_VALUE_SORT_FIELD
 	fields = ["name", "modified"] + (["boq_value"] if sorting_by_project_value else [sort_field])
+	sorting_by_company = sort_field == "company"  # by the company's shown name, not its CUST ID
 	projects = frappe.get_list(
 		"CRM BOQ",
 		fields=list(dict.fromkeys(fields)),
@@ -191,6 +196,11 @@ def _project_names_sorted_like_table(db_filters, search_filters, sort_field, sor
 				project.name, project.boq_value, estimation_total_by_project
 			)
 		projects = sort_rows_like_table(projects, "project_value", sort_order, numeric=True)
+	elif sorting_by_company:
+		company_label_by_id = company_labels(project.company for project in projects)
+		for project in projects:
+			project["company_label"] = company_label_by_id.get(project.company) or project.company or ""
+		projects = sort_rows_like_table(projects, "company_label", sort_order)
 	else:
 		projects = sort_rows_like_table(projects, sort_field, sort_order)
 	return [project.name for project in projects]
@@ -245,7 +255,7 @@ def get_projects_list(
 
 	Returns:
 	    {"data": [...], "total_count": int, "page": int, "page_size": int}
-	    Each row also carries `project_value` and `contact_name`.
+	    Each row also carries `project_value`, `contact_name` and `company_label`.
 	"""
 	column_filters = parse_json(filters, {})
 	export = cint(export)
@@ -266,6 +276,10 @@ def get_projects_list(
 		column_filters, _parse_status_list(status_scope), estimation_matched_project_names
 	)
 	search_filters = build_search_or_filters(search, SEARCH_FIELDS)
+	# A deal stores its company's CUST ID: a search also finds deals of companies whose name matches (decision 31).
+	matching_company_ids = companies_whose_name_contains(search)
+	if matching_company_ids:
+		search_filters.append(["company", "in", matching_company_ids])
 
 	# Project value needs every project's estimation total when sorting by it;
 	# otherwise totals are fetched only for the page's projects.
@@ -286,7 +300,10 @@ def get_projects_list(
 
 @frappe.whitelist()
 def get_project_filter_options(status_scope=None):
-	"""Distinct values for the multi-select column filters of the project table."""
+	"""Distinct values for the multi-select column filters of the project table. The company filter's choices are
+	{value: CUST ID, label: the company's shown name} (decision 31); the others are plain values."""
 	scope = _parse_status_list(status_scope)
 	scope_filters = [["boq_status", "in", scope]] if scope else []
-	return {field: get_distinct_values("CRM BOQ", field, scope_filters) for field in MULTISELECT_FILTER_FIELDS}
+	options = {field: get_distinct_values("CRM BOQ", field, scope_filters) for field in MULTISELECT_FILTER_FIELDS}
+	options["company"] = company_filter_options(options["company"])
+	return options

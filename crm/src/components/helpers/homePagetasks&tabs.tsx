@@ -6,6 +6,8 @@ import { taskFormSchema, TaskFormValues } from "@/pages/Tasks/Task";
 // import { NewTaskForm } from "@/pages/Tasks/NewTaskForm";
 import { formatCasualDate, formatTime12Hour } from "@/utils/FormatDate";
 import { getFilteredTasks } from "@/utils/taskutils";
+import { useCompanies } from "@/hooks/useCompanies";
+import { companyLabel } from "@/utils/companyLabel";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFrappeGetDocCount, useFrappeGetDocList } from "frappe-react-sdk";
 import { ChevronRight, CircleCheck } from "lucide-react";
@@ -58,10 +60,7 @@ export const HomePageTasksAndTabs = () => {
       limit: 10000
   }, "CRM Contacts")
     
-  const {data : companiesList, isLoading: companiesListLoading} = useFrappeGetDocList("CRM Company", {
-      fields: ["name", "company_name"],
-      limit: 1000,
-    }, "CRM Company")
+  const {data : companiesList, isLoading: companiesListLoading} = useCompanies()
 
   const form = useForm<TaskFormValues>({
       resolver: zodResolver(taskFormSchema),
@@ -163,7 +162,7 @@ const handleNewScheduleTask = async (values : TaskFormValues) => {
                           <li 
                           // onClick={() => navigate(`/tasks/task?id=${task?.name}`)} 
                           key={task?.name} className="py-4 flex justify-between items-center">
-                              <span>{task?.type} {task?.contact?.first_name} {task?.contact?.last_name} from {task?.company?.company_name} at {formatTime12Hour(time)}</span>
+                              <span>{task?.type} {task?.contact?.first_name} {task?.contact?.last_name} from {companyLabel(task?.company)} at {formatTime12Hour(time)}</span>
                               {isMobile ? <ChevronRight /> : (
                                 task?.status === "Pending" ? (
                                   <button onClick={() => {

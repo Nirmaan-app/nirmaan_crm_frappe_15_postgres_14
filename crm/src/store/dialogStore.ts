@@ -1,8 +1,7 @@
 // import { create } from 'zustand';
 
 
-import { CRMCompany } from '@/types/NirmaanCRM/CRMCompany'; // Make sure this 
-// import exists
+import type { Company } from '@/types/NirmaanCRM/Company';
 import { CRMContacts } from '@/types/NirmaanCRM/CRMContacts';
 import { CRMBOQ } from '@/types/NirmaanCRM/CRMBOQ';
 import {CRMTask} from '@/types/NirmaanCRM/CRMTask';
@@ -20,6 +19,7 @@ import { create } from 'zustand';
  
  export interface CRMCompanyProgress { // Export this if it's used elsewhere
     name?: string; // Frappe name (doc.name) of the Company Progress document (optional for new)
+    sales_reference_name?: string; // the company's name, shown in the progress dialog
    
     priority?: string;
     expected_boq_count?: number;
@@ -32,7 +32,7 @@ type NewContactContext = { companyId?: string };
 type NewBoqContext = { companyId?: string };
 type NewTaskContext = { companyId?: string; contactId?: string; boqId?: string; taskId?: string; task_profile?: 'Sales' | 'Estimates' };
 //EDIT Type
-type EditCompanyContext = { companyData: CRMCompany | null }; 
+type EditCompanyContext = { companyData: Company | null };
 type EditContactContext = { contactData: CRMContacts | null };
 type EditBoqContext = { 
   boqData: CRMBOQ | null;
@@ -76,8 +76,8 @@ type RenameBoqNameContext = {
     currentDocName: string;
 };
 type RenameCompanyNameContext = {
-    currentDoctype: string;
-    currentDocName: string;
+    companyId: string; // CUST-####: a rename never changes it
+    currentName: string; // the name shown today (sales_reference_name)
 };
 
 type RenameContactNameContext = {
@@ -98,7 +98,7 @@ type EditBcsStatusContext = {
 
 // --- NEW: Context for CompanyProgressForm ---
 type CompanyProgressContext = {
-    companyId: string; // The Frappe 'name' (ID) of the CRM Company
+    companyId: string; // the company's ID (CUST-####)
     progressData?: CRMCompanyProgress | null; // Optional: existing progress data if editing
 };
 
@@ -374,73 +374,3 @@ closeNewUserDialog: () => set({ newUser: { isOpen: false } }),
   closeEditProjectEstimationDialog: () => set({ editProjectEstimation: { isOpen: false, context: null } }),
 
 }));
-
-// // Context types define what data each dialog can receive
-// type NewContactContext = { companyId?: string };
-// type NewBoqContext = { companyId?: string };
-// type NewTaskContext = { companyId?: string; contactId?: string; boqId?: string };
-// type EditCompanyContext = { companyData: CRMCompany }; // Context for editing
-
-// // The state now just holds the isOpen flag and the context data
-// type DialogState = {
-//   newCompany: { isOpen: boolean };
-//   editCompany:{ isOpen: boolean; context: EditCompanyContext };
-//   newContact: { isOpen: boolean; context: NewContactContext };
-//   newBoq: { isOpen: boolean; context: NewBoqContext };
-//   newTask: { isOpen: boolean; context: NewTaskContext };
-// };
-// //Edit Contact 
-
-
-
-// // The actions are now explicit open/close functions
-// type DialogActions = {
-//   openNewCompanyDialog: () => void;
-//   closeNewCompanyDialog: () => void;
-
-// openEditCompanyDialog: (context: EditCompanyContext) => void; // NEW o
-//   closeEditCompanyDialog: () => void; // NEW close action
-
-//   openNewContactDialog: (context?: NewContactContext) => void;
-//   closeNewContactDialog: () => void;
-
-//   openNewBoqDialog: (context?: NewBoqContext) => void;
-//   closeNewBoqDialog: () => void;
-  
-//   openNewTaskDialog: (context?: NewTaskContext) => void;
-//   closeNewTaskDialog: () => void;
-// };
-
-// const initialState: DialogState = {
-//   newCompany: { isOpen: false },
-//     editCompany: { isOpen: false, context: { companyData: null } },
-//   newContact: { isOpen: false, context: {} },
-//   newBoq: { isOpen: false, context: {} },
-//   newTask: { isOpen: false, context: {} },
-// };
-
-// export const useDialogStore = create<DialogState & DialogActions>((set) => ({
-//   ...initialState,
-
-//   // --- Company Dialog ---
-//   openNewCompanyDialog: () => set({ newCompany: { isOpen: true } }),
-//   closeNewCompanyDialog: () => set({ newCompany: { isOpen: false } }),
-
-//   // --- Contact Dialog ---
-//   openNewContactDialog: (context = {}) => 
-//     set({ newContact: { isOpen: true, context } }),
-//   closeNewContactDialog: () => 
-//     set((state) => ({ newContact: { ...state.newContact, isOpen: false } })),
-
-//   // --- BOQ Dialog ---
-//   openNewBoqDialog: (context = {}) => 
-//     set({ newBoq: { isOpen: true, context } }),
-//   closeNewBoqDialog: () => 
-//     set((state) => ({ newBoq: { ...state.newBoq, isOpen: false } })),
-
-//   // --- Task Dialog ---
-//   openNewTaskDialog: (context = {}) => 
-//     set({ newTask: { isOpen: true, context } }),
-//   closeNewTaskDialog: () => 
-//     set((state) => ({ newTask: { ...state.newTask, isOpen: false } })),
-// }));

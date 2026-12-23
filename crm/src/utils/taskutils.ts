@@ -1,8 +1,8 @@
-import { CRMCompany } from "@/types/NirmaanCRM/CRMCompany";
+import type { Company } from "@/types/NirmaanCRM/Company";
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { CRMTask } from "@/types/NirmaanCRM/CRMTask";
 
-export const getFilteredTasks = (tasks : CRMTask[] | undefined, filterDate: string, contacts: CRMContacts[] | undefined, companies: CRMCompany[] | undefined) => {
+export const getFilteredTasks = (tasks : CRMTask[] | undefined, filterDate: string, contacts: CRMContacts[] | undefined, companies: Company[] | undefined) => {
 
   const contactsMap = new Map<string | undefined, any>();
 

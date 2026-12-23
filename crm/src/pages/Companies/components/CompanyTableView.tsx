@@ -15,6 +15,14 @@ import { DataTableServerExportButton } from '@/components/table/data-table-serve
 
 // Cell components
 import { MeetingStatusBadge, BOQsCell, PriorityBadge, RemarksCell } from './cells';
+import { companyCityLabel, companyTypeLabel, NOT_SET_FILTER_VALUE, UNASSIGNED_LABEL } from '@/utils/companyLabel';
+
+/** The tag a company with no salesperson shows (decision 27), so a Sales user can see it is free to take up. */
+const UnassignedTag = () => (
+  <span className="inline-block rounded border border-amber-400 px-1.5 py-0.5 text-xs text-amber-700 dark:text-amber-300">
+    {UNASSIGNED_LABEL}
+  </span>
+);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -35,10 +43,12 @@ interface RemarkItem {
   modified: string | null;
 }
 
-interface CRMCompany {
+// A row of the companies table (`nirmaan_crm/api/companies_list.py`): a Customers row since the company merge, named
+// by its sales reference name; the legal name is not in it.
+interface CompanyTableRow {
   name: string;
-  company_name: string;
-  company_nick?: string;
+  sales_reference_name: string;
+  customer_nickname?: string;
   company_city?: string;
   company_type?: string;
   website?: string;
@@ -70,7 +80,10 @@ interface CompanyTableOptions {
 const COMPANY_LIST_API = 'nirmaan_crm.api.companies_list.get_companies_list';
 const COMPANY_FILTER_OPTIONS_API = 'nirmaan_crm.api.companies_list.get_company_filter_options';
 
-type CompanyFilterOptionsResponse = Record<'assigned_sales' | 'company_city' | 'company_type' | 'priority', string[]>;
+// Each filter's choices from the server: a column's values, plus "Not set" / "Unassigned" (NOT_SET_FILTER_VALUE) when
+// some company has none.
+type FilterOption = { value: string; label: string };
+type CompanyFilterOptionsResponse = Record<'assigned_sales' | 'company_city' | 'company_type' | 'priority', FilterOption[]>;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Hook: Column filter options (distinct values across all companies, from the backend)
@@ -85,15 +98,15 @@ export const useCompanyTableOptions = (): CompanyTableOptions => {
   );
 
   const options = useMemo(() => {
-    const toOptions = (values?: string[]) => (values || []).map(v => ({ label: v, value: v }));
     return {
-      assignedSalesOptions: (raw?.assigned_sales || []).map(email => ({
-        label: getUserFullNameByEmail(email)?.split(' ')[0] || email,
-        value: email,
+      // a salesperson is shown by first name; "Unassigned" keeps its label
+      assignedSalesOptions: (raw?.assigned_sales || []).map(option => option.value === NOT_SET_FILTER_VALUE ? option : ({
+        label: getUserFullNameByEmail(option.value)?.split(' ')[0] || option.value,
+        value: option.value,
       })),
-      companyCityOptions: toOptions(raw?.company_city),
-      companyTypeOptions: toOptions(raw?.company_type),
-      companyPriorityOptions: toOptions(raw?.priority),
+      companyCityOptions: raw?.company_city || [],
+      companyTypeOptions: raw?.company_type || [],
+      companyPriorityOptions: raw?.priority || [],
     };
   }, [raw, getUserFullNameByEmail]);
 
@@ -132,7 +145,7 @@ export const CompanyTableView = () => {
     isFetching,
     error,
     fetchAllRows: fetchAllCompaniesForExport,
-  } = useServerList<CRMCompany>({
+  } = useServerList<CompanyTableRow>({
     method: COMPANY_LIST_API,
     params: serverState.queryParams,
     cacheKeyPrefix: swrKey,
@@ -150,11 +163,11 @@ export const CompanyTableView = () => {
   // Column Definitions - 9 columns
   // ─────────────────────────────────────────────────────────────────────────
 
-  const columns = useMemo<DataTableColumnDef<CRMCompany>[]>(
+  const columns = useMemo<DataTableColumnDef<CompanyTableRow>[]>(
     () => [
       // 1. Company Name
       {
-        accessorKey: 'company_name',
+        accessorKey: 'sales_reference_name',
         meta: { title: 'Company', enableSorting: true },
         cell: ({ row }) => (
           <div className="min-w-0">
@@ -162,10 +175,10 @@ export const CompanyTableView = () => {
               to={`/companies/company?id=${row.original.name}`}
               className="text-primary font-medium hover:underline block truncate"
             >
-              {row.original.company_name}
-              {row.original.company_nick && (
+              {row.original.sales_reference_name}
+              {row.original.customer_nickname && (
                 <span className="text-[11px] text-muted-foreground ml-1">
-                  ({row.original.company_nick})
+                  ({row.original.customer_nickname})
                 </span>
               )}
             </Link>
@@ -185,7 +198,7 @@ export const CompanyTableView = () => {
         },
         cell: ({ row }) => (
           <span className="text-sm text-muted-foreground truncate block">
-            {row.original.company_type || '—'}
+            {companyTypeLabel(row.original.company_type)}
           </span>
         ),
         filterFn: 'faceted',
@@ -202,7 +215,7 @@ export const CompanyTableView = () => {
         },
         cell: ({ row }) => (
           <span className="text-sm text-muted-foreground truncate block">
-            {row.original.company_city || '—'}
+            {companyCityLabel(row.original.company_city)}
           </span>
         ),
         filterFn: 'faceted',
@@ -222,7 +235,7 @@ export const CompanyTableView = () => {
             {row.original.assigned_sales
               ? getUserFullNameByEmail(row.original.assigned_sales)?.split(' ')[0] ||
               row.original.assigned_sales
-              : '—'}
+              : <UnassignedTag />}
           </span>
         ),
         filterFn: 'faceted',
@@ -305,7 +318,7 @@ export const CompanyTableView = () => {
   // Table Configuration
   // ─────────────────────────────────────────────────────────────────────────
 
-  const tableLogic = useDataTableLogic<CRMCompany>({
+  const tableLogic = useDataTableLogic<CompanyTableRow>({
     data: companies,
     columns,
     serverSide: { state: serverState, totalCount },
@@ -316,11 +329,11 @@ export const CompanyTableView = () => {
   // Export Configuration
   // ─────────────────────────────────────────────────────────────────────────
 
-  const companyExportFields = useMemo<DataTableColumnDef<CRMCompany>[]>(
+  const companyExportFields = useMemo<DataTableColumnDef<CompanyTableRow>[]>(
     () => [
       { accessorKey: 'name', meta: { exportHeaderName: 'Company ID' } },
-      { accessorKey: 'company_name', meta: { exportHeaderName: 'Company Name' } },
-      { accessorKey: 'company_nick', meta: { exportHeaderName: 'Nickname' } },
+      { accessorKey: 'sales_reference_name', meta: { exportHeaderName: 'Company Name' } },
+      { accessorKey: 'customer_nickname', meta: { exportHeaderName: 'Nickname' } },
       { accessorKey: 'company_type', meta: { exportHeaderName: 'Company Type' } },
       { accessorKey: 'company_city', meta: { exportHeaderName: 'City' } },
       {
@@ -382,7 +395,7 @@ export const CompanyTableView = () => {
   // Mobile Row Renderer
   // ─────────────────────────────────────────────────────────────────────────
 
-  const renderMobileRow = (row: Row<CRMCompany>) => (
+  const renderMobileRow = (row: Row<CompanyTableRow>) => (
     <div className="space-y-3">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
@@ -391,12 +404,11 @@ export const CompanyTableView = () => {
             to={`/companies/company?id=${row.original.name}`}
             className="font-semibold text-primary hover:underline block"
           >
-            {row.original.company_name}
-            {row.original.company_nick && ` (${row.original.company_nick})`}
+            {row.original.sales_reference_name}
+            {row.original.customer_nickname && ` (${row.original.customer_nickname})`}
           </Link>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {row.original.company_type || 'No type'}
-            {row.original.company_city && ` · ${row.original.company_city}`}
+            {companyTypeLabel(row.original.company_type)} · {companyCityLabel(row.original.company_city)}
           </p>
         </div>
         <PriorityBadge priority={row.original.priority} />
@@ -408,7 +420,9 @@ export const CompanyTableView = () => {
           <span>
             Sales:{' '}
             <span className="text-foreground font-medium">
-              {getUserFullNameByEmail(row.original.assigned_sales)?.split(' ')[0] || '—'}
+              {row.original.assigned_sales
+                ? getUserFullNameByEmail(row.original.assigned_sales)?.split(' ')[0] || row.original.assigned_sales
+                : <UnassignedTag />}
             </span>
           </span>
         </div>

@@ -20,7 +20,6 @@ from frappe.core.doctype.user.user import User
 from frappe.tests.utils import FrappeTestCase
 
 from nirmaan_crm.role_service import crm_only_roles, crm_role_changed, on_people_update
-from nirmaan_crm.site import on_stack_site
 
 SALES_PROFILE = "CRM Sales User Profile"
 EST_PROFILE = "CRM Estimations User Profile"
@@ -106,8 +105,6 @@ class TestPeopleUpdateOnStack(FrappeTestCase):
     """What a person's login sees on Stack's site."""
 
     def setUp(self):
-        if not on_stack_site():
-            self.skipTest("Nirmaan Users and Stack's people screens exist only on Stack's site")
         frappe.set_user("Administrator")
         self.made = []
 

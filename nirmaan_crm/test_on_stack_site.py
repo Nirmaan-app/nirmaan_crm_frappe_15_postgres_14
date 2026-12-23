@@ -14,7 +14,6 @@ from frappe.tests.utils import FrappeTestCase
 
 from nirmaan_crm import people, roles
 from nirmaan_crm.role_service import crm_profile_roles
-from nirmaan_crm.site import on_stack_site
 from nirmaan_crm.www import crm as page
 
 SALES_PROFILE = "CRM Sales User Profile"
@@ -43,8 +42,6 @@ def _remove(email):
 class TestTheCrmOnStacksSite(FrappeTestCase):
     @classmethod
     def setUpClass(cls):
-        if not on_stack_site():
-            raise unittest.SkipTest("runs only where Stack is installed (the merge rehearsal site)")
         super().setUpClass()
         from nirmaan_stack.api.users import create_user
 
@@ -107,11 +104,22 @@ class TestTheCrmOnStacksSite(FrappeTestCase):
 
     # ------------------------------------------------------------------------------- the /crm door
     def test_the_door(self):
-        self.assertIsNone(page.door(CRM_ONLY, "/crm/boqs", on_stack=True))
-        self.assertIsNone(page.door(ADMIN, "/crm/boqs", on_stack=True))
-        self.assertEqual(page.door(PM, "/crm/boqs", on_stack=True), "/frontend")
-        self.assertEqual(page.door("Guest", "/crm", on_stack=True), "/frontend/login")
-        self.assertEqual(page.door(CRM_ONLY, "/crm/login", on_stack=True), "/crm")
+        self.assertIsNone(page.door(CRM_ONLY, "/crm/boqs"))
+        self.assertIsNone(page.door(ADMIN, "/crm/boqs"))
+        self.assertEqual(page.door(PM, "/crm/boqs"), "/frontend")
+        self.assertEqual(page.door("Guest", "/crm"), "/frontend/login")
+        self.assertEqual(page.door(CRM_ONLY, "/crm/login"), "/crm")
+        self.assertEqual(page.door(CRM_ONLY, "/crm/login/"), "/crm")
+
+    def test_the_page_sends_a_visitor_to_stacks_sign_in(self):
+        frappe.set_user("Guest")
+        try:
+            with self.assertRaises(frappe.Redirect):
+                page.get_context(frappe._dict())
+            self.assertEqual(frappe.local.flags.redirect_location, "/frontend/login")
+        finally:
+            frappe.local.flags.redirect_location = None
+            frappe.set_user("Administrator")
 
     # ------------------------------------------------------------------- what the screens are given
     def test_the_screens_list_crm_people_only_with_admin_as_the_crms_admin(self):

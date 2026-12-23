@@ -56,7 +56,7 @@ nirmaan_crm/
 
 | DocType | Purpose |
 |---------|---------|
-| CRM Company | Lead/company records with assigned sales, priority |
+| Customers (Stack's) | Companies since the company merge: CUST-####, named by `sales_reference_name`; read through `nirmaan_crm/companies.py` / `useCompanies` |
 | CRM Contacts | Contact persons linked to companies (incl. global `unknown@nirmaan.app` placeholder — see Unknown Contact Placeholder) |
 | CRM BOQ | Project container with package-based estimation pipeline (UI: 'Projects') |
 | CRM Project Estimation | Per-package estimation child of CRM BOQ (BOQ/BCS per package) |
@@ -88,7 +88,7 @@ nirmaan_crm/
 
 Whitelisted methods in `nirmaan_crm/api/`:
 - `add_crm_user.py` - User profile creation
-- `get_modified_crm_company.py` - Modified company records
+- `companies_list.py` - The companies table (paginated, filtered, sorted)
 - `global_search.py` - Cross-doctype search
 - `users/get_sales_performance.py` - Sales metrics
 - `update_crm_member_profile.py` - Admin-only team member profile updates

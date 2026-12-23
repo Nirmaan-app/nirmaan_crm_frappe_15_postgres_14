@@ -31,7 +31,7 @@ const PendingTaskRow = ({ task }: { task: EnrichedCRMTask }) => {
                         {task.task_profile==="Sales"?(
                             <div>
                             
-                            <span className="font-semibold">{task?.type}</span> with <span className="font-semibold">{task?.first_name}</span>{" "} from {task?.company_name} {" "}
+                            <span className="font-semibold">{task?.type}</span> with <span className="font-semibold">{task?.first_name}</span>{" "} from {task?.company_label} {" "}
                             <p className="text-xs inline-block text-muted-foreground p-0 m-0">
                                {formatCasualDate(task.start_date)}
                             </p>

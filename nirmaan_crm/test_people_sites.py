@@ -1,9 +1,6 @@
-"""Plan step 2.4: the CRM reads people through one place (people.py) that knows which site it runs on.
-
-On the CRM's own site everything reads CRM Users exactly as before; that part runs against the real tables here.
-On Stack's site people come from Stack's Nirmaan Users. This site has no Nirmaan Users table, so the Stack part is
-checked with Stack's rows and Stack's profile helpers stood in for; it runs for real on the merge rehearsal site
-(QA_ENV=after). All people here are made up (`*@example.com`).
+"""Plan step 2.4: the CRM reads people through one place (people.py), from Stack's Nirmaan Users (the CRM's own site
+was retired in the company merge's release B). Stack's rows and profile helpers are stood in for here; they run for
+real in test_on_stack_site. All people here are made up (`*@example.com`).
 """
 
 import sys
@@ -15,7 +12,6 @@ import unittest
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from nirmaan_crm.site import on_stack_site
 
 from nirmaan_crm import people, roles
 from nirmaan_crm.roles import ADMIN_PROFILE
@@ -46,46 +42,9 @@ STACK_ROWS = [
 ]
 
 
-class TestOnTheCrmsOwnSite(FrappeTestCase):
-    @classmethod
-    def setUpClass(cls):
-        if on_stack_site():
-            raise unittest.SkipTest("CRM-site test: its people are CRM Users records (Stack's site: test_on_stack_site)")
-        super().setUpClass()
-
-    """Nothing changes on the CRM's own site: the same rows and records as before."""
-
-    def setUp(self):
-        frappe.set_user("Administrator")
-
-    def test_lists_are_what_get_list_gives(self):
-        filters = [[people.ROLE_FIELD, "in", [SALES_PROFILE, ADMIN_PROFILE]]]
-        fields = ["name", "full_name", people.ROLE_FIELD]
-        expected = frappe.get_list(people.PEOPLE_DOCTYPE, fields=fields, filters=filters, order_by="full_name asc")
-        got = people.get_crm_people(fields=frappe.as_json(fields), filters=frappe.as_json(filters),
-                                    order_by="full_name asc")
-        self.assertEqual([dict(r) for r in got], [dict(r) for r in expected])
-
-    def test_one_record_is_the_crm_users_record(self):
-        name = frappe.get_all(people.PEOPLE_DOCTYPE, pluck="name", limit=1)
-        if not name:
-            self.skipTest("no CRM Users record on this site")
-        record = people.get_crm_person(name[0])
-        self.assertEqual(record["name"], name[0])
-        self.assertIn(people.ROLE_FIELD, record)
-
-    def test_admin_is_the_crm_admin_role_only(self):
-        with patch.object(frappe, "get_roles", return_value=["Nirmaan Admin"]):
-            self.assertFalse(roles.is_admin("x@example.com"), "Stack's role means nothing off Stack's site")
-        with patch.object(frappe, "get_roles", return_value=[roles.ADMIN_ROLE]):
-            self.assertTrue(roles.is_admin("x@example.com"))
-
-
 class TestOnStacksSite(FrappeTestCase):
     def setUp(self):
         frappe.set_user("Administrator")
-        self.stack = patch("nirmaan_crm.people.on_stack_site", return_value=True)
-        self.stack.start()
         self.rows = patch("nirmaan_crm.people._stack_people", return_value=[dict(r) for r in STACK_ROWS])
         self.rows.start()
 
@@ -143,6 +102,5 @@ class TestOnStacksSite(FrappeTestCase):
             people.set_crm_role(frappe._dict(), ADMIN_PROFILE)
 
     def test_admin_also_means_stacks_admin_role(self):
-        with patch("nirmaan_crm.roles.on_stack_site", return_value=True):
-            with patch.object(frappe, "get_roles", return_value=["Nirmaan Admin"]):
-                self.assertTrue(roles.is_admin("x@example.com"))
+        with patch.object(frappe, "get_roles", return_value=["Nirmaan Admin"]):
+            self.assertTrue(roles.is_admin("x@example.com"))

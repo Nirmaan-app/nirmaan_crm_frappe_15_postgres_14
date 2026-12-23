@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { useDialogStore } from "@/store/dialogStore";
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
-import { CRMCompany } from "@/types/NirmaanCRM/CRMCompany";
+import { useCompanies } from "@/hooks/useCompanies";
+import { companyLabelWithNickname } from "@/utils/companyLabel";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFrappeGetDocList, useFrappeUpdateDoc, useSWRConfig } from "frappe-react-sdk";
 import { useForm } from "react-hook-form";
@@ -63,10 +64,7 @@ export const EditBoqForm = ({ onSuccess }: EditBoqFormProps) => {
   const { salesUserOptions, isLoading: salesUsersLoading } = useUserRoleLists();
 
   // 1. Fetch ALL companies to populate the company dropdown.
-  const { data: allCompanies, isLoading: companiesLoading } = useFrappeGetDocList<CRMCompany>(
-    "CRM Company",
-    { fields: ["name", "company_name", "company_nick"], limit: 0 }
-  );
+  const { data: allCompanies, isLoading: companiesLoading } = useCompanies();
 
   // 2. Fetch estimations to check if we should show manual value input
   const { data: estimations } = useFrappeGetDocList<any>(
@@ -89,7 +87,7 @@ export const EditBoqForm = ({ onSuccess }: EditBoqFormProps) => {
       .reduce((sum, e) => sum + (Number(e.value) || 0), 0);
   }, [estimations]);
 
-  const companyOptions = useMemo(() => allCompanies?.map(c => ({ label: c.company_nick ? `${c.company_name} (${c.company_nick})` : c.company_name, value: c.name })) || [], [allCompanies]);
+  const companyOptions = useMemo(() => allCompanies?.map(c => ({ label: companyLabelWithNickname(c), value: c.name })) || [], [allCompanies]);
 
   const form = useForm<EditBoqFormValues>({
     resolver: zodResolver(mode === 'status' ? boqStatusOnlySchema : boqDetailsSchema),

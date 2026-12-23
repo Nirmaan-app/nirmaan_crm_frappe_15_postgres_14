@@ -1,16 +1,16 @@
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
 import { useStateSyncedWithParams } from "@/hooks/useSearchParamsManager";
 import { CRMBOQ } from "@/types/NirmaanCRM/CRMBOQ";
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { CRMTask } from "@/types/NirmaanCRM/CRMTask";
-import { useFrappeDeleteDoc, useFrappeGetDoc, useFrappeGetDocList, useSWRConfig } from "frappe-react-sdk";
-import { useCallback, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { useFrappeGetDocList } from "frappe-react-sdk";
+import { useCompany } from "@/hooks/useCompanies";
+import type { Company as CompanyRecord, CompanyLegalName } from "@/types/NirmaanCRM/Company";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, SquarePen, ChevronRight, Plus } from "lucide-react";
 // Import the new child components
 import { CompanyDetailsCard } from "./CompanyDetailsCard";
+import { OldCompanyLink } from "./components/OldCompanyLink";
 import { DynamicCompanyStats } from "./DynamicCompanyStats";
 import { CompanySubPages } from "./CompanySubPages";
 import {CompanyProgressCard} from "./components/CompanyProgressCard"
@@ -22,16 +22,12 @@ import { FullPageSkeleton } from "@/components/common/FullPageSkeleton";
 
 export const Company = () => {
     const navigate = useNavigate();
-    const { mutate } = useSWRConfig();
     const [id] = useStateSyncedWithParams<string>("id", "");
       const { openEditCompanyDialog, openRenameCompanyNameDialog } = useDialogStore();
-    // --- State for Dialogs ---
-   
-    const [deleteDialog, setDeleteDialog] = useState(false);
-    const toggleDeleteDialog = useCallback(() => setDeleteDialog(p => !p), []);
-
     // --- Data Fetching ---
-    const { data: companyData, isLoading: companyLoading } = useFrappeGetDoc("CRM Company", id,`Company/${id}`);
+    // Since the company merge a company is a Customers row (CUST-####). No delete here: companies are deleted only in
+    // Stack, as today (merge plan, settled point 3).
+    const { data: companyData, isLoading: companyLoading } = useCompany(id);
 
        // CORRECTED: Pass doctype as the first argument, and options object as the second.
     const { data: contactsList, isLoading: contactsLoading } = useFrappeGetDocList<CRMContacts>(
@@ -58,7 +54,7 @@ export const Company = () => {
         const { data: tasksList, isLoading: tasksLoading } = useFrappeGetDocList<CRMTask>(
         "CRM Task", 
         {
-               fields: ["name", "status","start_date","type", "modified", "company", "contact.first_name", "contact.last_name" ,"company.company_name","creation","remarks"],
+               fields: ["name", "status","start_date","type", "modified", "company", "contact.first_name", "contact.last_name" ,"company.sales_reference_name","creation","remarks"],
                limit:0,
             filters: { company: id },
             orderBy: { field: "start_date", order: "desc"},
@@ -66,23 +62,13 @@ export const Company = () => {
           
         },`all-tasks-filterbyCompany-id${id}`
     );
-    const { deleteDoc } = useFrappeDeleteDoc();
-
-    const handleConfirmDelete = async () => {
-        try {
-            await deleteDoc("CRM Company", companyData?.name);
-            await mutate("CRM Company");
-            toast({ title: "Success!", description: "Company deleted successfully!", variant: "success" });
-            navigate('/companies');
-        } catch (error) {
-            toast({ title: "Error", description: "Failed to delete company.", variant: "destructive" });
-        } finally {
-            toggleDeleteDialog();
-        }
-    };
     
     if (companyLoading || contactsLoading || boqsLoading) {
         return <FullPageSkeleton />
+    }
+    // No company has this ID: an old link from before the company merge, or a wrong one (decision 16).
+    if (id && !companyData) {
+        return <OldCompanyLink oldId={id} />
     }
     const INACTIVE_STATUSES = ['Won', 'Lost','Dropped'];
 
@@ -124,7 +110,7 @@ const active=activeProjectsfilter()
                             </div>
             
                             <div className="flex items-center gap-2">
-                                <Button variant="ghost" size="sm" className="text-destructive" onClick={() => openEditCompanyDialog({ companyData: companyData })}>
+                                <Button variant="ghost" size="sm" className="text-destructive" onClick={() => openEditCompanyDialog({ companyData: companyData ?? null })}>
                                     <SquarePen className="w-4 h-4 mr-2" />
                                     EDIT
                                 </Button>
@@ -132,6 +118,7 @@ const active=activeProjectsfilter()
                 </div>
             <CompanyDetailsCard
                 company={companyData}
+                legalName={(companyData as (CompanyRecord & CompanyLegalName) | undefined)?.company_name}
                 totalProjects={boqsList?.length || 0}
                 totalContacts={contactsList?.length || 0}
                 activeProjects={active?.length||0}
@@ -146,21 +133,6 @@ const active=activeProjectsfilter()
                 tasks={tasksList || []} 
             />
 
-            {/* Delete Dialog */}
-            <AlertDialog open={deleteDialog} onOpenChange={toggleDeleteDialog}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete the company.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <div className="flex gap-2 justify-end">
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <Button variant="destructive" onClick={handleConfirmDelete}>Delete</Button>
-                    </div>
-                </AlertDialogContent>
-            </AlertDialog>
             <div className="pb-16"/>
         </div>
     );

@@ -21,6 +21,8 @@ import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { UNKNOWN_CONTACT_ID, UNKNOWN_CONTACT_OPTION } from "@/constants/unknownContact";
 import { ResolveContactSection } from "./ResolveContactSection";
 import { isAdminRole } from "@/utils/roles";
+import { useCompany } from "@/hooks/useCompanies";
+import { companyLabel } from "@/utils/companyLabel";
 
 
 // A flexible schema for all modes
@@ -115,6 +117,10 @@ export const EditTaskForm = ({ onSuccess }: { onSuccess?: () => void }) => {
   );
   // Prefer the just-resolved contact so the header updates without a refetch.
   const displayContactName = resolvedContact?.first_name || contactDoc?.first_name;
+  // The task's company by its name, not its CUST ID (company merge, round 3 gap 3): the name the task list loaded
+  // with the task when there is one (shown at once), else the company's own record; the ID only as a last resort.
+  const { data: companyDoc } = useCompany(taskData?.company);
+  const displayCompanyName = taskData?.sales_reference_name || companyLabel(companyDoc) || taskData?.company;
   const form = useForm<EditTaskFormValues>({
     resolver: zodResolver(editTaskSchema),
     defaultValues: {},
@@ -329,7 +335,7 @@ export const EditTaskForm = ({ onSuccess }: { onSuccess?: () => void }) => {
                   {taskData?.company && (
                     <div className="flex items-center gap-1.5">
                       <Building2 className="w-3.5 h-3.5" />
-                      <span>{taskData.company}</span>
+                      <span>{displayCompanyName}</span>
                     </div>
                   )}
                   {/* <div className="flex items-center gap-1.5">
@@ -387,7 +393,7 @@ export const EditTaskForm = ({ onSuccess }: { onSuccess?: () => void }) => {
         {mode === 'updateStatus' && (
           <>
             <div className="flex justify-between items-start text-sm mb-4 border-b pb-4">
-              <div className="flex flex-col gap-2"><p className="font-semibold">{taskData?.type} for {displayContactName}</p><div className="flex items-center gap-4 text-xs text-muted-foreground"><div className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /><span>{formatDateWithOrdinal(taskData?.start_date)}</span></div>{taskData?.company && (<div className="flex items-center gap-1.5"><Building2 className="w-3.5 h-3.5" /><span>{taskData.company}</span></div>)}</div></div>
+              <div className="flex flex-col gap-2"><p className="font-semibold">{taskData?.type} for {displayContactName}</p><div className="flex items-center gap-4 text-xs text-muted-foreground"><div className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /><span>{formatDateWithOrdinal(taskData?.start_date)}</span></div>{taskData?.company && (<div className="flex items-center gap-1.5"><Building2 className="w-3.5 h-3.5" /><span>{displayCompanyName}</span></div>)}</div></div>
               <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap">{taskData?.status}</span>
             </div>
 

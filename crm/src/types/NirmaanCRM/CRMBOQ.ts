@@ -10,7 +10,7 @@ export interface CRMBOQ{
 	parentfield?: string
 	parenttype?: string
 	idx?: number
-	/**	Company : Link - CRM Company	*/
+	/**	Company : Link - Customers (CUST-####; the company merge)	*/
 	company?: string
 	/**	Contact : Link - CRM Contacts	*/
 	contact?: string

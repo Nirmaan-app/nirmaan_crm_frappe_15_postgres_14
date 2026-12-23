@@ -107,7 +107,7 @@ app_license = "mit"
 # }
 #
 permission_query_conditions = {
-    # "CRM Company": "nirmaan_crm.nirmaan_crm.permissions.get_company_permission_query_conditions",
+    # Companies (Customers rows) have no CRM visibility rule: every CRM person sees every company (decision 27).
     # "CRM Contacts": "nirmaan_crm.nirmaan_crm.permissions.get_contact_permission_query_conditions",
     "CRM Task": "nirmaan_crm.nirmaan_crm.permissions.get_task_permission_query_conditions",
     "CRM BOQ": "nirmaan_crm.nirmaan_crm.permissions.get_boq_permission_query_conditions",
@@ -150,6 +150,12 @@ doc_events = {
     # Stack's people table, on Stack's site only (plan step 2.4): a changed CRM Role reaches the login's roles.
     "Nirmaan Users": {
         "on_update": "nirmaan_crm.role_service.on_people_update",
+    },
+    # A CRM company is a row of Stack's Customers table since the company merge (decision 22). No validate hook: the
+    # duplicate check is Stack's.
+    "Customers": {
+        "before_insert": "nirmaan_crm.integrations.controllers.company_salesperson.assign_creating_salesperson",
+        "on_update": "nirmaan_crm.integrations.controllers.company_salesperson.hand_over_records_on_change",
     },
     "CRM Task": {
         "on_update": "nirmaan_crm.integrations.controllers.last_meeting_on.on_meeting_update",

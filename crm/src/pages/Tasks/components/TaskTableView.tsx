@@ -34,7 +34,7 @@ interface CRMTask {
     owner: string;
     "contact.first_name"?: string;
     "contact.last_name"?: string;
-    "company.company_name"?: string;
+    company_label?: string; // the company's shown name, added by the server
 }
 
 interface BOQItem {
@@ -137,7 +137,7 @@ export const TaskTableView = ({
             cell: ({ row }) => (
                 row.original.company
                     ? <Link to={`/companies/company?id=${row.original.company}`} className="text-primary hover:underline">
-                        {row.original["company.company_name"] || row.original.company}
+                        {row.original.company_label || row.original.company}
                     </Link>
                     : '--'
             ),
@@ -328,7 +328,7 @@ export const TaskTableView = ({
                     </span>
                 </Link>
                 <p className="text-sm text-muted-foreground">
-                    {row.original["company.company_name"] || row.original.company || '--'} - {row.original["contact.first_name"] || '--'}
+                    {row.original.company_label || row.original.company || '--'} - {row.original["contact.first_name"] || '--'}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                     Start Date: {row.original.start_date ? formatDateWithOrdinal(new Date(row.original.start_date), 'dd-MMM-yyyy') : '--'}

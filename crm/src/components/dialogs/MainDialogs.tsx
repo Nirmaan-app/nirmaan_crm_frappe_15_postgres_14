@@ -307,14 +307,14 @@ export const MainDialogs = () => {
                 isOpen={renameCompanyName.isOpen}
                 onClose={closeRenameCompanyNameDialog}
                 // Dynamically set title, showing current doc name
-                title={renameCompanyName.context?.currentDocName ? `Rename Company ID "${renameCompanyName.context.currentDocName}"` : "Rename Company"}
+                title="Rename Company"
                 className="max-w-lg"
             >
                 {/* Render only when dialog is open and context is available */}
                 {renameCompanyName.isOpen && renameCompanyName.context && (
                     <RenameCompanyName
-                        currentDoctype={renameCompanyName.context.currentDoctype}
-                        currentDocName={renameCompanyName.context.currentDocName}
+                        companyId={renameCompanyName.context.companyId}
+                        currentName={renameCompanyName.context.currentName}
                         onSuccess={closeRenameCompanyNameDialog}
                     />
                 )}

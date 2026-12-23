@@ -17,15 +17,21 @@ import frappe
 from frappe.core.doctype.user.user import User
 from frappe.tests.utils import FrappeTestCase
 
+from nirmaan_crm.companies import COMPANY_DOCTYPE
 from nirmaan_crm.people import PERSON_EMAIL_FIELDS
-from nirmaan_crm.site import on_stack_site
 
 OLD = "rename-test-old@example.com"
 NEW = "rename-test-new@example.com"
 OTHER = "rename-test-other@example.com"
 ADMIN = "rename-test-admin@example.com"
+# Companies are Customers rows since the company merge: named by their sales reference name, found by it (their ID is
+# a CUST number given at insert).
 COMPANY = "Rename Test Company"
 OTHER_COMPANY = "Rename Test Other Company"
+
+
+def _company_id(sales_reference_name):
+    return frappe.db.get_value(COMPANY_DOCTYPE, {"sales_reference_name": sales_reference_name}, "name")
 PROJECT = "Rename Test Project"
 CONTACT = "rename-test-contact@example.com"
 
@@ -36,7 +42,7 @@ def _remove_everything():
     frappe.db.delete("CRM Task", {"title": ["like", "Rename Test%"]})
     frappe.db.delete("CRM BOQ", {"boq_name": PROJECT})
     frappe.db.delete("CRM Contacts", {"name": CONTACT})
-    frappe.db.delete("CRM Company", {"name": ["in", [COMPANY, OTHER_COMPANY]]})
+    frappe.db.delete(COMPANY_DOCTYPE, {"sales_reference_name": ["in", [COMPANY, OTHER_COMPANY]]})
     frappe.db.commit()
     for email in (OLD, NEW, OTHER, ADMIN):
         for dt in ("Nirmaan Users", "User"):
@@ -51,8 +57,6 @@ def _remove_everything():
 @patch.object(User, "send_welcome_mail_to_user", lambda self: None)
 class TestRenameKeepsCrmWork(FrappeTestCase):
     def setUp(self):
-        if not on_stack_site():
-            self.skipTest("Stack's rename of a person exists only on Stack's site")
         from nirmaan_stack.api.users import create_user
 
         _remove_everything()
@@ -61,16 +65,16 @@ class TestRenameKeepsCrmWork(FrappeTestCase):
         create_user(first_name="Rename", last_name="Old", email=OLD, crm_profile="CRM Sales User Profile")
         create_user(first_name="Rename", last_name="Other", email=OTHER, crm_profile="CRM Sales User Profile")
         create_user(first_name="Rename", last_name="Admin", email=ADMIN, role_profile_name="Nirmaan Admin Profile")
-        frappe.get_doc({"doctype": "CRM Company", "company_name": COMPANY, "assigned_sales": OLD}).insert(
-            ignore_permissions=True)
-        frappe.get_doc({"doctype": "CRM Company", "company_name": OTHER_COMPANY, "assigned_sales": OTHER}).insert(
-            ignore_permissions=True)
-        frappe.get_doc({"doctype": "CRM Contacts", "email": CONTACT, "first_name": "Rename", "company": COMPANY,
+        self.company = frappe.get_doc({"doctype": COMPANY_DOCTYPE, "sales_reference_name": COMPANY,
+                                       "assigned_sales": OLD}).insert(ignore_permissions=True).name
+        self.other_company = frappe.get_doc({"doctype": COMPANY_DOCTYPE, "sales_reference_name": OTHER_COMPANY,
+                                             "assigned_sales": OTHER}).insert(ignore_permissions=True).name
+        frappe.get_doc({"doctype": "CRM Contacts", "email": CONTACT, "first_name": "Rename", "company": self.company,
                         "assigned_sales": OLD}).insert(ignore_permissions=True)
-        self.project = frappe.get_doc({"doctype": "CRM BOQ", "boq_name": PROJECT, "company": COMPANY,
+        self.project = frappe.get_doc({"doctype": "CRM BOQ", "boq_name": PROJECT, "company": self.company,
                                        "city": "Bengaluru", "assigned_sales": OLD,
                                        "assigned_estimations": OLD}).insert(ignore_permissions=True).name
-        self.task = frappe.get_doc({"doctype": "CRM Task", "title": "Rename Test Task", "company": COMPANY,
+        self.task = frappe.get_doc({"doctype": "CRM Task", "title": "Rename Test Task", "company": self.company,
                                     "assigned_sales": OLD}).insert(ignore_permissions=True).name
         frappe.db.commit()
 
@@ -87,7 +91,7 @@ class TestRenameKeepsCrmWork(FrappeTestCase):
         for doctype, field in PERSON_EMAIL_FIELDS:
             with self.subTest(field=f"{doctype}.{field}"):
                 self.assertFalse(frappe.db.exists(doctype, {field: OLD}), "nothing keeps the old address")
-        self.assertEqual(frappe.db.get_value("CRM Company", COMPANY, "assigned_sales"), NEW)
+        self.assertEqual(frappe.db.get_value(COMPANY_DOCTYPE, self.company, "assigned_sales"), NEW)
         self.assertEqual(frappe.db.get_value("CRM Contacts", CONTACT, "assigned_sales"), NEW)
         self.assertEqual(frappe.db.get_value("CRM BOQ", self.project, ["assigned_sales", "assigned_estimations"]),
                          (NEW, NEW))
@@ -101,13 +105,14 @@ class TestRenameKeepsCrmWork(FrappeTestCase):
 
     def test_other_peoples_records_are_left_alone(self):
         self._rename()
-        self.assertEqual(frappe.db.get_value("CRM Company", OTHER_COMPANY, "assigned_sales"), OTHER)
+        self.assertEqual(frappe.db.get_value(COMPANY_DOCTYPE, self.other_company, "assigned_sales"), OTHER)
 
     def test_the_fields_list_covers_every_crm_email_field(self):
         # A new plain-email person field on a CRM record must be added to PERSON_EMAIL_FIELDS, or a rename misses it.
+        # The CRM's records are its own doctypes plus the companies on Customers.
+        crm_doctypes = frappe.get_all("DocType", filters={"module": "Nirmaan CRM", "istable": 0}, pluck="name")
         found = set()
-        for doctype in frappe.get_all("DocType", filters={"module": "Nirmaan CRM", "istable": 0},
-                                      pluck="name"):
+        for doctype in crm_doctypes + [COMPANY_DOCTYPE]:
             for df in frappe.get_meta(doctype).fields:
                 if df.fieldtype == "Data" and df.fieldname.startswith("assigned_"):
                     found.add((doctype, df.fieldname))

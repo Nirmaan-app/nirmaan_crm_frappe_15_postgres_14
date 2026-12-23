@@ -16,7 +16,7 @@ import { formatDateWithOrdinal } from "@/utils/FormatDate";
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface CompanyReportRow {
-    company_name: string;
+    company_label: string; // the company's shown name
     last_meeting_status: 'YES' | 'NO';
     last_meeting_date: string | null;
     next_meeting_status: 'YES' | 'NO';
@@ -249,7 +249,7 @@ export const ExceptionReportForCompanies: React.FC<ExceptionReportForCompaniesPr
                         ) : (
                             group.companies.map((company, idx) => (
                                 <div key={idx} className="p-3 space-y-2">
-                                    <div className="font-medium text-sm">{company.company_name}</div>
+                                    <div className="font-medium text-sm">{company.company_label}</div>
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex flex-col gap-1">
                                             <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -398,7 +398,7 @@ export const ExceptionReportForCompanies: React.FC<ExceptionReportForCompaniesPr
                                                         {/* Company name */}
                                                         <div className="px-4 py-2.5 border-l border-border/40">
                                                             <span className="text-sm font-medium">
-                                                                {company.company_name}
+                                                                {company.company_label}
                                                             </span>
                                                         </div>
 

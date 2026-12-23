@@ -63,7 +63,7 @@
    "fieldname": "company",
    "fieldtype": "Link",
    "label": "Company",
-   "options": "CRM Company"
+   "options": "Customers"
   },
   {
    "fieldname": "designation",
@@ -98,7 +98,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-15 18:44:16.579671",
+ "modified": "2026-12-21 21:08:42.908156",
  "modified_by": "Administrator",
  "module": "Nirmaan CRM",
  "name": "CRM Contacts",

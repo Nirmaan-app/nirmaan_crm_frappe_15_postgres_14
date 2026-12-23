@@ -8,7 +8,8 @@ import {
   TableRow
 } from "@/components/ui/table";
 import { useApplicationContext } from "@/contexts/ApplicationContext";
-import { CRMCompany } from "@/types/NirmaanCRM/CRMCompany";
+import { useCompanies } from "@/hooks/useCompanies";
+import { companyLabel } from "@/utils/companyLabel";
 import { CRMContacts } from "@/types/NirmaanCRM/CRMContacts";
 import { CRMTask } from "@/types/NirmaanCRM/CRMTask";
 import { formatTime12Hour } from "@/utils/FormatDate";
@@ -116,10 +117,7 @@ export const TasksTableByDate = ({ date} : { date : string}) => {
           limit: 0,
       }, 'all-contacts-count-update')
   
-  const {data : companiesList, isLoading: companiesListLoading} = useFrappeGetDocList<CRMCompany>("CRM Company", {
-      fields: ["name", "company_name"],
-      limit: 0,
-    }, 'all-companies-count-update')
+  const {data : companiesList, isLoading: companiesListLoading} = useCompanies()
 
   const filteredTasks = useMemo(() => getFilteredTasks(tasks, date, contactsList, companiesList), [tasks, contactsList, companiesList, date])
 
@@ -154,7 +152,7 @@ export const TasksTableByDate = ({ date} : { date : string}) => {
                   filteredTasks?.map(task => (
                       <TableRow key={task?.name}>
                         <TableCell className="font-bold text-primary underline">{task?.contact?.first_name}</TableCell>
-                        <TableCell className="font-bold text-primary underline">{task?.company?.company_name}</TableCell>
+                        <TableCell className="font-bold text-primary underline">{companyLabel(task?.company)}</TableCell>
                         <TableCell className="font-bold">{formatTime12Hour(task?.start_date?.split(" ")[1])}</TableCell>
                         <TableCell className="font-bold">{task?.type}</TableCell>
                         <TableCell className="font-bold">{task?.status || "--"}</TableCell>
