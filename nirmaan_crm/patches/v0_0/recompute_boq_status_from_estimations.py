@@ -1,8 +1,6 @@
 import frappe
-from nirmaan_crm.nirmaan_crm.doctype.crm_boq.crm_boq import (
-    recompute_parent_project_status,
-    LOCK_STATUSES,
-)
+from nirmaan_stack.services.crm.project_rollup import recompute_status as recompute_parent_project_status
+from nirmaan_stack.services.crm.project_status import LOCK_STATUSES
 
 
 def execute():
