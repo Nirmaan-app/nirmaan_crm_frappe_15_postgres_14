@@ -106,12 +106,7 @@ app_license = "mit"
 # 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
 # }
 #
-permission_query_conditions = {
-    # "CRM Company": "nirmaan_crm.nirmaan_crm.permissions.get_company_permission_query_conditions",
-    # "CRM Contacts": "nirmaan_crm.nirmaan_crm.permissions.get_contact_permission_query_conditions",
-    "CRM Task": "nirmaan_crm.nirmaan_crm.permissions.get_task_permission_query_conditions",
-    "CRM BOQ": "nirmaan_crm.nirmaan_crm.permissions.get_boq_permission_query_conditions",
-}
+# CRM privacy rules moved to Stack's CRM module (stage 4): nirmaan_stack/integrations/controllers/crm_access.py.
 # has_permission = {
 # 	"Event": "frappe.desk.doctype.event.event.has_permission",
 # }
@@ -137,29 +132,9 @@ permission_query_conditions = {
 # }
 
 doc_events={
-  "User": {
-        "after_insert": "nirmaan_crm.nirmaan_crm.doctype.crm_users.crm_users.create_user_profile",
-		"on_update": "nirmaan_crm.nirmaan_crm.doctype.crm_users.crm_users.on_user_update",
-  },
-  "CRM Users": {
-        "on_trash": [
-            "nirmaan_crm.integrations.controllers.crm_users.on_trash",
-            # "nirmaan_crm.integrations.controllers.delete_doc_versions.generate_versions",
-        ],
-    },
-    "User Permission": {
-        "after_insert": [
-            "nirmaan_crm.integrations.controllers.user_permission.after_insert",
-            # "nirmaan_crm.integrations.controllers.user_permission.add_crm_user_permissions"
-        ],
-        # "on_trash": "nirmaan_crm.integrations.controllers.user_permission.on_trash"
-    },
-    "CRM Task": {
-		"on_update": "nirmaan_crm.integrations.controllers.last_meeting_on.on_meeting_update",
-  },
-    "CRM Project Estimation": {
-        "on_update": "nirmaan_crm.integrations.controllers.crm_project_estimation.on_estimation_update",
-    }
+    # User, CRM Users and User Permission hooks removed (CRM into Stack, stage 3): people are Stack logins with a
+    # Stack role profile; CRM Users is a frozen copy the old screens read until they move into Stack.
+    # CRM Task and CRM Project Estimation hooks moved to Stack's CRM module (nirmaan_stack/hooks.py).
 }
 
 # Scheduled Tasks
@@ -282,7 +257,7 @@ fixtures = [
     {"dt": "Role", "filters": [["name", "in", CRM_ROLES]]},
     {"dt": "Role Profile", "filters": [["name", "in", CRM_ROLE_PROFILES]]},
     {"dt": "Portal Menu Item", "filters": [["title", "=", "Nirmaan CRM"]]},
-    "CRM Company Type",
+    # "CRM Company Type" fixture moved to Stack (the table is in Stack's CRM module).
 ]
 
 
