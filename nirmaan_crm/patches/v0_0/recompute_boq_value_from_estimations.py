@@ -1,5 +1,5 @@
 import frappe
-from nirmaan_crm.nirmaan_crm.doctype.crm_boq.crm_boq import recompute_parent_project_value
+from nirmaan_stack.services.crm.project_rollup import recompute_value as recompute_parent_project_value
 
 
 def execute():
